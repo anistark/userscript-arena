@@ -1,0 +1,31 @@
+{%- from "components/ui.njk" import band -%}
+{#- The tasks, newest first. Each row opens the task's own page (explorer-task.njk). -#}
+{%- set siteDot = { "Wikipedia": "bg-ink", "Discourse": "bg-amber", "GitHub": "bg-accent" } -%}
+{% call band("tasks", "", "What each model was asked to do", "Newest first. The bar is the share of runs that passed every event, so a short bar means a hard task.", "md", false) %}
+<div class="overflow-hidden rounded-2xl border bg-panel">
+  <div class="grid grid-cols-[minmax(0,1fr)_88px_200px_96px] items-center gap-4 border-b px-4 py-2.5 text-xs font-bold tracking-[.04em] text-mute uppercase max-md:hidden" aria-hidden="true">
+    <span>Task</span><span class="text-right">Events</span><span>Perfect runs</span><span class="text-right">First run</span>
+  </div>
+  <ol>
+    {%- for t in derived.taskPages %}
+    <li class="border-b last:border-b-0">
+      <a class="grid grid-cols-[minmax(0,1fr)_88px_200px_96px] items-center gap-4 px-4 py-3.5 text-ink no-underline hover:bg-raised/60 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-2" href="/explorer/tasks/{{ t.id }}/" data-keep-place>
+        <span class="min-w-0">
+          <span class="flex items-center gap-2 text-xs font-semibold text-mute"><span class="size-2 rounded-full {{ siteDot[t.site] or 'bg-mute' }}" aria-hidden="true"></span>{{ t.site }}</span>
+          <b class="mt-0.5 block text-[16px]">{{ t.title }}</b>
+          <span class="mt-0.5 block truncate text-sm text-soft">“{{ t.request }}”</span>
+        </span>
+        <span class="text-right text-sm text-soft tabular-nums max-md:hidden" title="{{ t.events | length }} events check the script">{{ t.events | length }}</span>
+        <span class="max-md:col-span-2" title="{{ t.perfect }} of {{ t.runs }} runs passed every event">
+          {%- if t.runs %}
+          <span class="flex items-center gap-2.5"><span class="h-2 flex-1 overflow-hidden rounded-full bg-bg"><span class="block h-full rounded-full {{ 'bg-ok' if t.pct >= 50 else ('bg-amber' if t.pct >= 20 else 'bg-no') }}" style="width: {{ t.pct }}%"></span></span><b class="w-10 text-right text-sm tabular-nums">{{ t.pct }}%</b></span>
+          <span class="mt-0.5 block text-xs text-mute tabular-nums">{{ t.perfect }} of {{ t.runs }} runs</span>
+          {%- else %}<span class="text-sm text-mute">No runs yet</span>{% endif %}
+        </span>
+        <time class="text-right text-sm text-mute tabular-nums max-md:hidden" datetime="{{ t.added }}">{{ t.addedLabel }}</time>
+      </a>
+    </li>
+    {%- endfor %}
+  </ol>
+</div>
+{% endcall %}

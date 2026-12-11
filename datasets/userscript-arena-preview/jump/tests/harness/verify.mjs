@@ -1,0 +1,89 @@
+// Harbor verifier for a Userscript Arena task. Runs the task's scorer on the submitted bundle and writes the rewards.
+// Usage: node verify.mjs [--config task.json] [--answer /app/answer.json] [--out /logs/verifier]
+//
+// task.json: { "id", "scorer": "v0" | "pilot2" | "pilot3", "scorerTask", "entry": bool, "events": ["after", ...] }
+// Writes to --out:
+//   reward.json   numbers only, as Harbor requires:
+//                   reward             1 if every applicable event passed (the durable edit rate counts these), else 0
+//                   event_share        share of applicable events passed (the dense reward)
+//                   events_passed, events_applicable, harness_error, and event.<name> = 1 or 0 per applicable event
+//   details.json  the scorer's full output, and why any event counted as failed
+//   answer.json   a copy of what was scored
+// Events the harness couldn't run fairly come back as pass: null. They're dropped, never counted as passes.
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const args = { config: join(here, '..', 'task.json'), answer: '/app/answer.json', out: '/logs/verifier' };
+const av = process.argv.slice(2);
+for (let i = 0; i < av.length; i += 2) args[av[i].replace(/^--/, '')] = av[i + 1];
+
+const cfg = JSON.parse(readFileSync(args.config, 'utf8'));
+mkdirSync(args.out, { recursive: true });
+const details = { task: cfg.id, answer: args.answer, problems: [] };
+
+// The last JSON object a scorer printed on stdout
+const runScorer = (file, task) => {
+  const r = spawnSync(process.execPath, [join(here, 'scorers', file), task, args.answer], { encoding: 'utf8', maxBuffer: 64 << 20 });
+  const line = (r.stdout || '').trim().split('\n').reverse().find((l) => l.startsWith('{'));
+  if (!line) {
+    details.problems.push(`${file} printed no result (exit ${r.status}): ${(r.stderr || '').trim().slice(-400)}`);
+    return null;
+  }
+  return JSON.parse(line);
+};
+
+let res = {};
+let bundleOk = false;
+if (!existsSync(args.answer)) details.problems.push('No answer was submitted.');
+else {
+  try {
+    const b = JSON.parse(readFileSync(args.answer, 'utf8'));
+    if (!Array.isArray(b.match) || typeof (b.css ?? '') !== 'string' || typeof (b.js ?? '') !== 'string')
+      details.problems.push('The answer must be a JSON object with "match" (array), "css" and "js" (strings).');
+    else bundleOk = true;
+    copyFileSync(args.answer, join(args.out, 'answer.json'));
+  } catch (e) {
+    details.problems.push(`The answer is not valid JSON: ${e.message}`);
+  }
+}
+
+if (bundleOk) {
+  const main = runScorer(`${cfg.scorer}.mjs`, cfg.scorerTask);
+  res = main?.res ?? {};
+  details.summary = main?.summary;
+  if (cfg.entry) {
+    const entry = runScorer('v0-entry.mjs', cfg.scorerTask);
+    if (entry) res.entry = entry;
+  }
+}
+details.res = res;
+
+const rewards = {};
+let passed = 0;
+let applicable = 0;
+for (const name of cfg.events) {
+  const v = res[name];
+  if (v && v.pass === null) continue; // not applicable on this run
+  applicable++;
+  const ok = !!v && v.pass === true;
+  if (ok) passed++;
+  else if (bundleOk && !v) details.problems.push(`Event ${name} has no result.`);
+  rewards[`event.${name}`] = ok ? 1 : 0;
+}
+const harnessError = res.harnessError ? 1 : 0;
+if (res.harnessError) details.problems.push(`Harness error: ${res.harnessError}`);
+const reward = {
+  reward: applicable > 0 && passed === applicable ? 1 : 0,
+  event_share: applicable ? passed / applicable : 0,
+  events_passed: passed,
+  events_applicable: applicable,
+  harness_error: harnessError,
+  ...rewards,
+};
+writeFileSync(join(args.out, 'details.json'), `${JSON.stringify(details, null, 2)}\n`);
+writeFileSync(join(args.out, 'reward.json'), `${JSON.stringify(reward, null, 2)}\n`);
+console.log(`${cfg.id}: ${passed}/${applicable} events passed, reward ${reward.reward}`);
+for (const p of details.problems) console.log(`  ${p}`);

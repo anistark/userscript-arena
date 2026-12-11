@@ -1,0 +1,15 @@
+{
+  "id": "github-sidebar",
+  "scorer": "v0",
+  "scorerTask": "t5",
+  "entry": true,
+  "events": [
+    "after",
+    "reload",
+    "scroll",
+    "inAppNavBack",
+    "rerender",
+    "unseen",
+    "entry"
+  ]
+}

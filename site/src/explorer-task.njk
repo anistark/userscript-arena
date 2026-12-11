@@ -1,0 +1,22 @@
+---
+layout: layouts/base.njk
+# One page per task: /explorer/tasks/<id>/, under the explorer's tabs with Tasks current
+pagination:
+  data: derived.taskPages
+  size: 1
+  alias: task
+permalink: "/explorer/tasks/{{ task.id }}/"
+view: explorer
+script: /assets/tabs.js
+footerNote: Userscript Arena · explorer · Dec 2026
+tab:
+  key: tasks
+eleventyComputed:
+  title: "Userscript Arena · {{ task.title }}"
+  description: "{{ task.title }}: the request, the trap, and how each model did on it in Userscript Arena."
+---
+<main class="text-base">
+{% include "sections/explorer/hero.njk" %}
+{% include "components/tabs.njk" %}
+<div class="min-h-[calc(100svh-7rem)]">{% include "sections/explorer/task.njk" %}</div>
+</main>

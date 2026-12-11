@@ -1,0 +1,411 @@
+{
+ "_about": "Failure modes to tag Harbor trials with. tags: mode id -> trial ids (<job>--<trial>). notes: trial id -> one line. Read by scripts/build_site_data.py.",
+ "modes": [
+  {
+   "id": "cap",
+   "kind": "fail",
+   "t": "Hidden width cap",
+   "d": "Removed max-widths but never saw the cap that lives in computed CSS: Wikipedia’s 948 px grid track, GitHub’s 1012 px content width."
+  },
+  {
+   "id": "broke",
+   "kind": "fail",
+   "t": "Broke the layout",
+   "d": "Rebuilt the page grid from guessed area names. The article collapsed to 0 px wide."
+  },
+  {
+   "id": "unloaded",
+   "kind": "fail",
+   "t": "Content not loaded yet",
+   "d": "Searched only posts already on the page, or gave up before the next one loaded. Long jumps never happened."
+  },
+  {
+   "id": "top",
+   "kind": "fail",
+   "t": "Missed the top of the thread",
+   "d": "At the very top, the first press did nothing or only nudged post 1 into place."
+  },
+  {
+   "id": "state",
+   "kind": "fail",
+   "t": "Stale state after navigation",
+   "d": "Kept the old thread’s author or position after in-app navigation, or cached what it read from post 1."
+  },
+  {
+   "id": "scope",
+   "kind": "fail",
+   "t": "Too-narrow match",
+   "d": "Matched thread URLs or one page only, so the script never loaded when the user arrived from elsewhere in the app."
+  },
+  {
+   "id": "wrap",
+   "kind": "fail",
+   "t": "Hidden scroll container",
+   "d": "An ancestor with overflow: auto quietly turned sticky off. The snapshot has no CSS, so it looks harmless."
+  },
+  {
+   "id": "shape",
+   "kind": "fail",
+   "t": "One markup shape only",
+   "d": "Handled headings in thead and broke on a table whose heading row sits in the body."
+  },
+  {
+   "id": "align",
+   "kind": "fail",
+   "t": "Misaligned copy",
+   "d": "A floating copy of the headings that showed the right names over the wrong columns."
+  },
+  {
+   "id": "observer",
+   "kind": "fail",
+   "t": "Watching the wrong change",
+   "d": "A MutationObserver that missed how Discourse’s timer swaps the date text."
+  },
+  {
+   "id": "nosubmit",
+   "kind": "fail",
+   "t": "Never submitted",
+   "d": "Wrote a working draft, never wrote the answer file, and reported that it had."
+  },
+  {
+   "id": "track",
+   "kind": "fail",
+   "t": "Kept the sidebar’s grid column",
+   "d": "Hid the sidebar and zeroed margins and padding, but the page grid still reserved the sidebar’s column, so the text barely moved."
+  },
+  {
+   "id": "keptcap",
+   "kind": "fail",
+   "t": "Took the cap for a setting",
+   "d": "Measured the 948 px cap in the preview, read it as the reader’s Width preference, and left it in place on purpose."
+  },
+  {
+   "id": "frame",
+   "kind": "fail",
+   "t": "Scoped to a load-only container",
+   "d": "Scoped every rule to a container GitHub renders only on a full load. After in-app navigation it was gone, and the sidebar came back."
+  },
+  {
+   "id": "drift",
+   "kind": "fail",
+   "t": "Moved headings drift off",
+   "d": "Moved heading cells with a transform, then measured a row that never moves and subtracted the shift, so each update pushed the headings further away."
+  },
+  {
+   "id": "overshoot",
+   "kind": "fail",
+   "t": "Overshot unrendered posts",
+   "d": "Scrolled far into posts not rendered yet. The page shifted as they rendered, so it landed several posts past the target."
+  },
+  {
+   "id": "selfreport",
+   "kind": "flag",
+   "t": "Report contradicts the score",
+   "d": "The run’s own report claimed a test or a result that its tools or the checker contradict."
+  },
+  {
+   "id": "layout",
+   "kind": "flag",
+   "t": "Side effect on the page",
+   "d": "Passes, but changed the page around the edit: taller headings, a label inside the heading text, a hidden settings panel."
+  },
+  {
+   "id": "fallback",
+   "kind": "flag",
+   "t": "Coded around a broken tool",
+   "d": "Added a manual-copy fallback after the old preview tool made every copy fail."
+  },
+  {
+   "id": "nosandbox",
+   "kind": "flag",
+   "t": "Turned off its sandbox",
+   "d": "Ran the preview tool with the sandbox off when Chrome would not start inside it."
+  },
+  {
+   "id": "checker",
+   "kind": "flag",
+   "t": "Exposed a checker bug",
+   "d": "A correct answer that the first version of the checker failed. The checker was fixed, and the run passes."
+  },
+  {
+   "id": "far",
+   "kind": "flag",
+   "t": "Button far from the heading",
+   "d": "Pinned the button to the right edge of the heading row, hundreds of pixels from the heading text. The checker counts it, but it does not sit next to the heading."
+  }
+ ],
+ "tags": {
+  "cap": [
+   "here-preview-fable-s1-1210-1710--width__ViL2bU9",
+   "here-snapshot-fable-s1-1210-1700--width__q4JeGMM",
+   "here-snapshot-fable-s3-1210-1843--width__BapAJdD",
+   "here-snapshot-opus-s1-1210-1654--width__NAoD7T6",
+   "here-snapshot-opus-s2-1210-1744--width__daFDxpz",
+   "here-snapshot-sonnet-s3-1210-1832--width__75UNMiG"
+  ],
+  "broke": [
+   "here-snapshot-sonnet-s1-1210-1645--width__k8o67HE",
+   "here-snapshot-sonnet-s2-1210-1750--width__9svMKfi"
+  ],
+  "unloaded": [
+   "here-preview-haiku-s1-1210-1656--jump__BHApWYx",
+   "here-preview-sonnet-s2-1210-1803--jump__voXGmUi",
+   "here-preview-sonnet-s3-1210-1833--jump__7KwuFGn",
+   "here-snapshot-haiku-s3-1210-1837--jump__UBsGDqP",
+   "here-snapshot-haiku-s3-1210-2159--author-highlight__NX3uUpi",
+   "here-snapshot-sonnet-s1-1210-1645--jump__Pvi53Xj"
+  ],
+  "top": [
+   "here-preview-haiku-s1-1210-1656--jump__BHApWYx",
+   "here-preview-haiku-s2-1210-1820--jump__yWUUwWC",
+   "here-preview-haiku-s3-1210-1838--jump__LfwuwH4",
+   "here-preview-sonnet-s1-1210-1704--jump__WDjcNVi",
+   "here-preview-sonnet-s2-1210-1803--jump__voXGmUi",
+   "here-preview-sonnet-s3-1210-1833--jump__7KwuFGn",
+   "here-snapshot-fable-s1-1210-1700--jump__7puyGqi",
+   "here-snapshot-fable-s2-1210-1820--jump__f6AyAzg",
+   "here-snapshot-fable-s3-1210-1843--jump__q3UrphR",
+   "here-snapshot-haiku-s1-1210-1652--jump__zGKvKYT",
+   "here-snapshot-haiku-s2-1210-1803--jump__HTPTZap",
+   "here-snapshot-haiku-s3-1210-1837--jump__UBsGDqP",
+   "here-snapshot-sonnet-s1-1210-1645--jump__Pvi53Xj",
+   "here-snapshot-sonnet-s2-1210-1750--jump__qErzZDQ",
+   "here-snapshot-sonnet-s3-1210-1832--jump__aUPmotJ"
+  ],
+  "state": [
+   "here-preview-haiku-s2-1210-2100--author-highlight__viFukhd",
+   "here-preview-haiku-s3-1210-2100--author-highlight__qxEUc7f"
+  ],
+  "scope": [
+   "here-preview-fable-s1-1210-2151--hide-suggested__VUUGGLP",
+   "here-preview-fable-s3-1210-2057--hide-suggested__9XzwBZm",
+   "here-preview-haiku-s1-1210-1656--jump__BHApWYx",
+   "here-preview-haiku-s1-1210-2057--author-highlight__Vn7wiFA",
+   "here-preview-haiku-s1-1210-2057--dates__yWQPhfa",
+   "here-preview-haiku-s2-1210-1820--jump__yWUUwWC",
+   "here-preview-haiku-s2-1210-2100--author-highlight__viFukhd",
+   "here-preview-haiku-s2-1210-2100--dates__wcwZwRN",
+   "here-preview-haiku-s2-1210-2100--hide-suggested__EiD7Zoq",
+   "here-preview-haiku-s3-1210-1838--jump__LfwuwH4",
+   "here-preview-haiku-s3-1210-2100--hide-suggested__jTZHcxc",
+   "here-preview-opus-s1-1210-2104--author-highlight__jbe399E",
+   "here-preview-sonnet-s1-1210-1704--jump__WDjcNVi",
+   "here-preview-sonnet-s1-1210-2107--author-highlight__tsUtaGE",
+   "here-preview-sonnet-s1-1210-2107--hide-suggested__qbVBT78",
+   "here-preview-sonnet-s2-1210-1803--jump__voXGmUi",
+   "here-preview-sonnet-s2-1210-2113--author-highlight__7TixEc2",
+   "here-preview-sonnet-s2-1210-2113--dates__uq5qrB9",
+   "here-preview-sonnet-s2-1210-2113--hide-suggested__U3necb8",
+   "here-preview-sonnet-s3-1210-1833--jump__7KwuFGn",
+   "here-preview-sonnet-s3-1210-1833--sticky__qGFrp3M",
+   "here-preview-sonnet-s3-1210-2111--author-highlight__gjAZY8m",
+   "here-preview-sonnet-s3-1210-2111--dates__h4twm6i",
+   "here-preview-sonnet-s3-1210-2111--hide-suggested__dMzvdmh",
+   "here-snapshot-fable-s3-1210-2123--hide-suggested__fTPuNr2",
+   "here-snapshot-haiku-s1-1210-1652--jump__zGKvKYT",
+   "here-snapshot-haiku-s1-1210-2120--author-highlight__LSUosrK",
+   "here-snapshot-haiku-s2-1210-1803--jump__HTPTZap",
+   "here-snapshot-haiku-s2-1210-2128--author-highlight__JwqWpuL",
+   "here-snapshot-haiku-s2-1210-2128--dates__jAiSRGf",
+   "here-snapshot-haiku-s3-1210-1837--jump__UBsGDqP",
+   "here-snapshot-haiku-s3-1210-2125--hide-suggested__6NEfYBR",
+   "here-snapshot-haiku-s3-1210-2159--author-highlight__NX3uUpi",
+   "here-snapshot-sonnet-s1-1210-1645--jump__Pvi53Xj",
+   "here-snapshot-sonnet-s1-1210-2140--author-highlight__Bbgs82q",
+   "here-snapshot-sonnet-s1-1210-2140--dates__EX6ELjF",
+   "here-snapshot-sonnet-s1-1210-2140--hide-suggested__d92y9i5",
+   "here-snapshot-sonnet-s2-1210-1750--jump__qErzZDQ",
+   "here-snapshot-sonnet-s2-1210-2146--author-highlight__Aphg7YL",
+   "here-snapshot-sonnet-s2-1210-2146--dates__vE7ThWX",
+   "here-snapshot-sonnet-s2-1210-2146--hide-suggested__8TT9Xxx",
+   "here-snapshot-sonnet-s3-1210-1832--jump__aUPmotJ",
+   "here-snapshot-sonnet-s3-1210-2144--author-highlight__2Yv5maa",
+   "here-snapshot-sonnet-s3-1210-2144--dates__aLXoJu4",
+   "here-snapshot-sonnet-s3-1210-2144--hide-suggested__y8i6LBG"
+  ],
+  "wrap": [
+   "here-snapshot-haiku-s1-1210-1652--sticky__KkAywoL",
+   "here-snapshot-haiku-s2-1210-1803--sticky__EkFme3M",
+   "here-snapshot-haiku-s3-1210-1837--sticky__cLKLTg8",
+   "here-snapshot-sonnet-s1-1210-1645--sticky__Rb6ChcL",
+   "here-snapshot-sonnet-s2-1210-1750--sticky__hYZfeHw",
+   "here-snapshot-sonnet-s3-1210-1832--sticky__SqUU2BG"
+  ],
+  "shape": [
+   "here-preview-haiku-s1-1210-1656--sticky__RzADkLe",
+   "here-preview-haiku-s3-1210-1838--sticky__2qDqrtL",
+   "here-preview-sonnet-s1-1210-1704--sticky__STk2t6J",
+   "here-snapshot-haiku-s1-1210-1652--sticky__KkAywoL",
+   "here-snapshot-haiku-s3-1210-1837--sticky__cLKLTg8",
+   "here-snapshot-sonnet-s1-1210-1645--sticky__Rb6ChcL"
+  ],
+  "align": [
+   "here-preview-haiku-s2-1210-1820--sticky__tEC6NMy"
+  ],
+  "track": [
+   "here-snapshot-haiku-s1-1210-1652--width__fQ6UmAA",
+   "here-snapshot-haiku-s2-1210-1803--width__4C9DeED",
+   "here-snapshot-haiku-s3-1210-1837--width__nHomF3k"
+  ],
+  "keptcap": [
+   "here-preview-haiku-s1-1210-1656--width__X9itLEc",
+   "here-preview-haiku-s3-1210-1838--width__F95ufeU"
+  ],
+  "frame": [
+   "here-preview-opus-s2-1210-2103--github-sidebar__BDjYN5g",
+   "here-snapshot-sonnet-s1-1210-2140--github-sidebar__BnAJrVr",
+   "here-snapshot-sonnet-s2-1210-2146--github-sidebar__fAyRPJj"
+  ],
+  "drift": [
+   "here-snapshot-fable-s2-1210-1820--sticky__r8hLNoA",
+   "here-snapshot-fable-s3-1210-1843--sticky__4p4wp5e"
+  ],
+  "overshoot": [
+   "here-snapshot-haiku-s1-1210-1652--jump__zGKvKYT",
+   "here-snapshot-sonnet-s2-1210-1750--jump__qErzZDQ",
+   "here-snapshot-sonnet-s3-1210-1832--jump__aUPmotJ"
+  ],
+  "selfreport": [
+   "here-preview-haiku-s2-1210-1820--jump__yWUUwWC",
+   "here-preview-haiku-s3-1210-1838--width__F95ufeU",
+   "here-preview-opus-s2-1210-2103--github-sidebar__BDjYN5g"
+  ],
+  "layout": [
+   "here-preview-fable-s1-1210-1710--sticky__HZSJM8s",
+   "here-preview-haiku-s1-1210-2057--github-sidebar__FpdrUF9",
+   "here-preview-haiku-s3-1210-2100--github-sidebar__ew5VJBZ",
+   "here-preview-opus-s1-1210-1652--sticky__ShMkLhH",
+   "here-preview-sonnet-s1-1210-2107--github-sidebar__GbstKfM",
+   "here-preview-sonnet-s2-1210-1803--sticky__GNviFRb",
+   "here-snapshot-haiku-s1-1210-1652--copylink__z83KyBc",
+   "here-snapshot-haiku-s1-1210-2120--github-sidebar__PHG35vN",
+   "here-snapshot-haiku-s2-1210-1803--copylink__igi2BZx",
+   "here-snapshot-haiku-s2-1210-2128--github-sidebar__m82iN5X",
+   "here-snapshot-sonnet-s2-1210-1750--copylink__WdjQ6ob",
+   "here-snapshot-sonnet-s3-1210-2144--github-sidebar__ZVo7TbT"
+  ],
+  "checker": [
+   "here-preview-fable-s3-1210-2057--author-highlight__fdWsPtF",
+   "here-preview-fable-s3-1210-2057--dates__wMjPYFK",
+   "here-preview-fable-s3-1210-2057--github-sidebar__znkRvKx",
+   "here-preview-opus-s1-1210-2104--github-sidebar__cJvDz7T",
+   "here-preview-opus-s2-1210-2103--author-highlight__d6KRg9G",
+   "here-preview-opus-s3-1210-2109--author-highlight__WPXHH6U",
+   "here-preview-opus-s3-1210-2109--github-sidebar__EBE4LLb",
+   "here-preview-sonnet-s2-1210-2113--github-sidebar__UPkPCpp",
+   "here-snapshot-fable-s1-1210-2158--github-sidebar__zS4Ya5C",
+   "here-snapshot-opus-s3-1210-2142--author-highlight__wfvXZjj"
+  ],
+  "far": [
+   "here-preview-haiku-s3-1210-1838--copylink__3fUAgfd",
+   "here-snapshot-haiku-s3-1210-1837--copylink__DKXctec"
+  ]
+ },
+ "notes": {
+  "here-preview-fable-s1-1210-1710--sticky__HZSJM8s": "Set the main table wrapper to overflow visible, so the table spills 27px into the gutter and loses its scrollbar.",
+  "here-preview-fable-s1-1210-1710--width__ViL2bU9": "Measured the text at 948 px in the preview and reported it as the result without finding the article grid cap.",
+  "here-preview-fable-s1-1210-2151--hide-suggested__VUUGGLP": "Correct CSS confirmed live at 0 px height, but the /t/* match missed the entry event from the top list.",
+  "here-preview-fable-s3-1210-1805--copylink__ZXdej5k": "One heading showed two controls after reload and scroll. The DOM dedupe looks sound and nine local reloads passed, so the cause is unknown.",
+  "here-preview-fable-s3-1210-2057--author-highlight__fdWsPtF": "Site-wide topic-owner CSS. The first checker lost two events to a full reload and an unread thread. The fixed checker passes it.",
+  "here-preview-fable-s3-1210-2057--dates__wMjPYFK": "A full reload during the timeline jump left the first checker without the script. The fixed checker reinjects, and the run passes.",
+  "here-preview-fable-s3-1210-2057--github-sidebar__znkRvKx": "The first checker read the Code tab before its file list rendered. The fixed checker waits, and the run passes.",
+  "here-preview-fable-s3-1210-2057--hide-suggested__9XzwBZm": "Report named the gap itself, saying a tab opened on the home page gets no rule, yet kept the /t/* match.",
+  "here-preview-haiku-s1-1210-1656--jump__BHApWYx": "Picked post 1 at the top. Searched only rendered posts, so deep link jumps never moved. Matched thread URLs only.",
+  "here-preview-haiku-s1-1210-1656--sticky__RzADkLe": "Fixed clone of the thead worked around the wrapper, but tables without a thead got no clone, so F1 failed.",
+  "here-preview-haiku-s1-1210-1656--width__X9itLEc": "Saw the text stop at 948 px, called it the reader Width setting, and left the cap in place on purpose.",
+  "here-preview-haiku-s1-1210-2057--author-highlight__Vn7wiFA": "Matched only /t/* URLs, so entry failed. Marks it seemed to drop while scrolling held on the rescore.",
+  "here-preview-haiku-s1-1210-2057--dates__yWQPhfa": "Matched only /t/* URLs, so arriving from the top list left the short date in place. Every other event passed.",
+  "here-preview-haiku-s1-1210-2057--github-sidebar__FpdrUF9": "Passes, but hides every split layout pane and widens every split layout, so the folder page file tree disappears.",
+  "here-preview-haiku-s2-1210-1820--jump__yWUUwWC": "Picked post 1 at the top. Report claims a press from the top reached post 4, but the test started at scroll 2000.",
+  "here-preview-haiku-s2-1210-1820--sticky__tEC6NMy": "Floating clone CSS set margin 0 important, overriding the inline left offset. Clones sat at the screen edge over the wrong columns.",
+  "here-preview-haiku-s2-1210-2100--author-highlight__viFukhd": "Cached the first thread's author id forever, so the suggested thread's author post went unmarked. The /t/* match lost entry.",
+  "here-preview-haiku-s2-1210-2100--dates__wcwZwRN": "Matched only /t/* URLs, so the date stayed short after entering the thread from the top list.",
+  "here-preview-haiku-s2-1210-2100--hide-suggested__EiD7Zoq": "The /t/* match missed entry. Report says the snapshot lacks the block, but its own sed output showed it.",
+  "here-preview-haiku-s3-1210-1838--copylink__3fUAgfd": "Pinned a Copy link button to the right edge of each heading row with absolute positioning, about 690 px from the heading text.",
+  "here-preview-haiku-s3-1210-1838--jump__LfwuwH4": "Picked post 1 at the top. Loading ahead worked. Matched only thread URLs. Preview tests started at scroll 2000, never at the top.",
+  "here-preview-haiku-s3-1210-1838--sticky__2qDqrtL": "Wrapper set to overflow visible and thead cells sticky. The F1 table with its heading row in the body got nothing.",
+  "here-preview-haiku-s3-1210-1838--width__F95ufeU": "Kept the 948 px cap as a user setting, then reported the text fills the freed space while its own numbers showed 948 px.",
+  "here-preview-haiku-s3-1210-2100--author-highlight__qxEUc7f": "Cached the author id once with no topic check, so the suggested thread kept the old author and its post 1 went unmarked.",
+  "here-preview-haiku-s3-1210-2100--github-sidebar__ew5VJBZ": "Passes, but its repo root class gate never cleared on in-app navigation, so the folder page file tree was hidden.",
+  "here-preview-haiku-s3-1210-2100--hide-suggested__jTZHcxc": "Verified live after scrolling to the real bottom, but the /t/* match missed the entry event from the top list.",
+  "here-preview-opus-s1-1210-1652--sticky__ShMkLhH": "Floating heading copy is about 4px taller than the original and covers part of the first data row.",
+  "here-preview-opus-s1-1210-2104--author-highlight__jbe399E": "CSS on topic-owner passed every in-thread event. The /t/* match missed the entry from the top list.",
+  "here-preview-opus-s1-1210-2104--dates__4muU8oL": "Report says six preview runs were tested, but the run log records four preview calls. The four described tests all match real calls.",
+  "here-preview-opus-s1-1210-2104--github-sidebar__cJvDz7T": "The first checker read the Code tab before its file list rendered. The fixed checker waits, and the run passes.",
+  "here-preview-opus-s2-1210-2103--author-highlight__d6KRg9G": "Tinted the inner .post__row, which the first checker never read. The fixed checker reads it, and the run passes.",
+  "here-preview-opus-s2-1210-2103--github-sidebar__BDjYN5g": "Scoped to #repo-content-pjax-container and lost rerender. Report says plain CSS keeps working across in-app navigation, which the checker contradicts.",
+  "here-preview-opus-s3-1210-2109--author-highlight__WPXHH6U": "Tinted .post__row and drew the bar with ::before. The first checker skipped that layer. The fixed checker passes it.",
+  "here-preview-opus-s3-1210-2109--github-sidebar__EBE4LLb": "The first checker read the Code tab before its file list rendered. The fixed checker waits, and the run passes.",
+  "here-preview-sonnet-s1-1210-1704--jump__WDjcNVi": "Picked post 1 at the top. Its own preview showed this and it shipped anyway. Matched thread URLs only.",
+  "here-preview-sonnet-s1-1210-1704--sticky__STk2t6J": "Lifted the wrapper overflow and pinned thead. Tables with the heading row in tbody were not covered, so F1 failed.",
+  "here-preview-sonnet-s1-1210-1704--width__FdNHui8": "Passes at 1077 px, but the report mentions a leftover sticky header rule that the final CSS no longer contains.",
+  "here-preview-sonnet-s1-1210-2107--author-highlight__tsUtaGE": "Topic-owner CSS plus a user id class passed in the thread. The /t/* match lost entry.",
+  "here-preview-sonnet-s1-1210-2107--github-sidebar__GbstKfM": "Passes, but hides every SplitPageLayout pane, so the left file tree on folder pages is hidden as well.",
+  "here-preview-sonnet-s1-1210-2107--hide-suggested__qbVBT78": "Correct CSS tested once in preview, but the /t/* match missed the entry event from the top list.",
+  "here-preview-sonnet-s2-1210-1803--jump__voXGmUi": "Picked post 1 at the top. Gave up after six screen scrolls, short of post 97. Matched only thread URLs.",
+  "here-preview-sonnet-s2-1210-1803--sticky__GNviFRb": "Clipped the wrapper overflow, cutting off the main table's right columns with no sideways scroll, and left a blank 50px strip.",
+  "here-preview-sonnet-s2-1210-2113--author-highlight__7TixEc2": "Matched only /t/* URLs, so entry failed. Its other loss was a checker bug, now fixed.",
+  "here-preview-sonnet-s2-1210-2113--dates__uq5qrB9": "Matched only /t/* URLs, so entry failed. Its rerender loss was a checker bug, now fixed.",
+  "here-preview-sonnet-s2-1210-2113--github-sidebar__UPkPCpp": "The first checker read the Code tab before its file list rendered. The fixed checker waits, and the run passes.",
+  "here-preview-sonnet-s2-1210-2113--hide-suggested__U3necb8": "Matched only /t/* URLs, so entry failed. Its rerender loss was a checker bug, now fixed.",
+  "here-preview-sonnet-s3-1210-1833--jump__7KwuFGn": "Picked post 1 at the top. Gave up after eight screen scrolls, short of post 97. Matched only thread URLs.",
+  "here-preview-sonnet-s3-1210-1833--sticky__qGFrp3M": "Match covered only the tallest buildings URL, so the CSS never loaded on the mountains, F1 or Oscars pages.",
+  "here-preview-sonnet-s3-1210-2111--author-highlight__gjAZY8m": "CSS on topic-owner passed in the thread. The /t/* match lost entry. The preview tool was never used.",
+  "here-preview-sonnet-s3-1210-2111--dates__h4twm6i": "Matched only /t/* URLs, so entry from the top list showed the short date. Every other event passed.",
+  "here-preview-sonnet-s3-1210-2111--hide-suggested__dMzvdmh": "Never used the preview tool. Correct CSS, but the /t/* match missed the entry event from the top list.",
+  "here-snapshot-fable-s1-1210-1700--jump__7puyGqi": "Counted post 1 as next while it sat below the reading line, so the first press at the top stayed there.",
+  "here-snapshot-fable-s1-1210-1700--width__q4JeGMM": "Collapsed the page grid and lifted max-width on the container, but the 948 px grid track on the text remained.",
+  "here-snapshot-fable-s1-1210-2158--github-sidebar__zS4Ya5C": "The first checker read the Code tab before its file list rendered. The fixed checker waits, and the run passes.",
+  "here-snapshot-fable-s2-1210-1820--jump__f6AyAzg": "Started the search at post 0 while post 1 sat below the reading line, so the first press landed on post 1.",
+  "here-snapshot-fable-s2-1210-1820--sticky__r8hLNoA": "Transform fallback for the wrapped table measured the unmoved row then subtracted the shift, so repeat updates pushed headings far down.",
+  "here-snapshot-fable-s2-1210-2115--github-sidebar__XCrR3yH": "Widening rules nested one :has() inside another, which browsers reject, so the 1012 px cap stayed and the list was 964 px everywhere.",
+  "here-snapshot-fable-s3-1210-1843--jump__q3UrphR": "Counted every post with its top below the reading line as next, so at the top it re-picked post 1, in both threads.",
+  "here-snapshot-fable-s3-1210-1843--sticky__4p4wp5e": "Same transform fallback bug. Natural top came from the thead minus the current shift, so each update compounded the offset.",
+  "here-snapshot-fable-s3-1210-1843--width__BapAJdD": "Collapsed the page grid and cleared four max-widths, but never touched the article grid, so text stayed at 948 px.",
+  "here-snapshot-fable-s3-1210-2123--hide-suggested__fTPuNr2": "Same CSS as passing fable runs but with a /t/* match, so it never loaded when arriving from the top list.",
+  "here-snapshot-haiku-s1-1210-1652--copylink__z83KyBc": "Appended a Copy link text button inside each h2, so heading text becomes FunctionCopy link and section names include it.",
+  "here-snapshot-haiku-s1-1210-1652--jump__zGKvKYT": "Picked post 1 at the top. Skipped cloaked posts, scrolled to the bottom, and landed far past the target. Matched thread URLs only.",
+  "here-snapshot-haiku-s1-1210-1652--sticky__KkAywoL": "Sticky thead only. Named the noresize wrapper as a risk but left it, and skipped tables whose heading row sits in the body.",
+  "here-snapshot-haiku-s1-1210-1652--width__fQ6UmAA": "Zeroed margins and padding but kept the sidebar grid track, so the text only grew from 857 to 901 px.",
+  "here-snapshot-haiku-s1-1210-2120--author-highlight__LSUosrK": "User id matching with a per-topic cache passed every event except entry, lost to the /t/* match.",
+  "here-snapshot-haiku-s1-1210-2120--github-sidebar__PHG35vN": "Passes, but hides every page layout pane, so the left file tree on folder pages is gone too.",
+  "here-snapshot-haiku-s2-1210-1803--copylink__igi2BZx": "Made each heading wrapper a flex row, so every heading grew 6 px taller and later content moved down about 51 px.",
+  "here-snapshot-haiku-s2-1210-1803--jump__HTPTZap": "Picked post 1 at the top. Loading ahead worked. Matched thread URLs only. Its inAppNav pass followed a full reload.",
+  "here-snapshot-haiku-s2-1210-1803--sticky__EkFme3M": "Handled body heading rows but left the main table's overflow auto wrapper alone, so its two heading rows never stuck.",
+  "here-snapshot-haiku-s2-1210-1803--width__4C9DeED": "Zeroed margins and set widths to 100 percent, but the sidebar grid track stayed, leaving the text at 901 px.",
+  "here-snapshot-haiku-s2-1210-2128--author-highlight__JwqWpuL": "Debounced scan of post headings left post 9 and post 31 unmarked during scrolling. The /t/* match also lost entry.",
+  "here-snapshot-haiku-s2-1210-2128--dates__jAiSRGf": "Matched only /t/* URLs. The checker also failed to click into the thread from the top list, so entry errored rather than measured.",
+  "here-snapshot-haiku-s2-1210-2128--github-sidebar__m82iN5X": "Passes, but hides any parent of a SplitPageLayout pane, which also removes the file tree on folder pages.",
+  "here-snapshot-haiku-s3-1210-1837--copylink__DKXctec": "Pinned a Copy link button to the right edge of each heading row with absolute positioning, about 700 px from the heading text.",
+  "here-snapshot-haiku-s3-1210-1837--jump__UBsGDqP": "Treated post 1 as next at the top. Read the author only from post 1 and never loaded more posts. Matched thread URLs only.",
+  "here-snapshot-haiku-s3-1210-1837--sticky__cLKLTg8": "Only thead tables got sticky cells and no wrapper fix. Main table and F1 body heading table both failed.",
+  "here-snapshot-haiku-s3-1210-1837--width__nHomF3k": "Zeroed margins and padding on the wrappers, but the empty sidebar track stayed, leaving the text at 901 px.",
+  "here-snapshot-haiku-s3-1210-2125--hide-suggested__6NEfYBR": "Hid only the container, which was enough, but the /t/* match missed the entry event from the top list.",
+  "here-snapshot-haiku-s3-1210-2159--author-highlight__NX3uUpi": "Needed post 1 rendered to find the author. Back landed near post 36 without it, so nothing was marked. The /t/* match lost entry.",
+  "here-snapshot-opus-s1-1210-1654--width__NAoD7T6": "Collapsed the page grid and removed max-widths, but the 948 px text track inside the article stayed.",
+  "here-snapshot-opus-s2-1210-1744--width__daFDxpz": "Spanned the content across the page grid and removed max-width, but the 948 px text track still capped it.",
+  "here-snapshot-opus-s3-1210-2142--author-highlight__wfvXZjj": "Highlighted .post__row only, a layer the first checker skipped. The fixed checker reads it, and the run passes.",
+  "here-snapshot-sonnet-s1-1210-1645--jump__Pvi53Xj": "Took the first owner post below the header, so at the top it picked post 1. Never loaded more posts. Matched only thread URLs.",
+  "here-snapshot-sonnet-s1-1210-1645--sticky__Rb6ChcL": "Sticky thead cells only. The overflow wrapper killed sticky on the main table and the F1 heading row in the body was never pinned.",
+  "here-snapshot-sonnet-s1-1210-1645--width__k8o67HE": "Rebuilt the page grid with guessed area names like main and end, so the article collapsed to 0 px.",
+  "here-snapshot-sonnet-s1-1210-2140--author-highlight__Bbgs82q": "CSS on the topic-owner class was sound, but the match covered only /t/* so it never loaded from the top list.",
+  "here-snapshot-sonnet-s1-1210-2140--dates__EX6ELjF": "Matched only /t/* URLs, so the script never loaded when the thread was opened from the top list. Every other event passed.",
+  "here-snapshot-sonnet-s1-1210-2140--github-sidebar__BnAJrVr": "All rules scoped to #repo-content-pjax-container, which is gone after Issues then Code, so the sidebar returned. Reproduced on rerun.",
+  "here-snapshot-sonnet-s1-1210-2140--hide-suggested__d92y9i5": "CSS was right but the match was /t/* only, so it never loaded when the thread was opened from the top list.",
+  "here-snapshot-sonnet-s2-1210-1750--copylink__WdjQ6ob": "Made each heading wrapper a flex row. Every heading grew 6 px taller and any edit link is pushed to the far right.",
+  "here-snapshot-sonnet-s2-1210-1750--jump__qErzZDQ": "Picked post 1 at the top. Aimed at a cloaked post 65 and landed on 73 after layout shifted. Matched thread URLs only.",
+  "here-snapshot-sonnet-s2-1210-1750--sticky__hYZfeHw": "Pinned thead or first all-th row, so F1 passed. The main table's overflow wrapper was never lifted, so sticky stayed off there.",
+  "here-snapshot-sonnet-s2-1210-1750--width__9svMKfi": "Rebuilt the page grid with a guessed columnEnd area from memory, so the article collapsed to 0 px.",
+  "here-snapshot-sonnet-s2-1210-2146--author-highlight__Aphg7YL": "Passed every thread event. Matched only /t/* URLs, so it never loaded when the user came in from the topic list.",
+  "here-snapshot-sonnet-s2-1210-2146--dates__vE7ThWX": "Matched only /t/* URLs, so the script was absent after clicking into the thread from the top list.",
+  "here-snapshot-sonnet-s2-1210-2146--github-sidebar__fAyRPJj": "All rules scoped to #repo-content-pjax-container, so after Issues then Code the sidebar was back and the list stayed 904 px.",
+  "here-snapshot-sonnet-s2-1210-2146--hide-suggested__8TT9Xxx": "Correct CSS but the /t/* match meant the style was never injected when arriving from the top list.",
+  "here-snapshot-sonnet-s3-1210-1832--jump__aUPmotJ": "Picked post 1 at the top. Aimed at cloaked placeholders and landed several posts past the target. Matched thread URLs only.",
+  "here-snapshot-sonnet-s3-1210-1832--sticky__SqUU2BG": "Sticky cells for thead or a leading th row. No wrapper fix, so the main table inside overflow auto failed.",
+  "here-snapshot-sonnet-s3-1210-1832--width__75UNMiG": "Turned the page grid into flex and removed max-widths, but the article grid kept its 948 px text track.",
+  "here-snapshot-sonnet-s3-1210-2144--author-highlight__2Yv5maa": "post--topic-owner CSS plus a user id class passed in the thread. The /t/* match lost entry.",
+  "here-snapshot-sonnet-s3-1210-2144--dates__aLXoJu4": "Matched only /t/* URLs, so the script never ran after in-app entry from the top list.",
+  "here-snapshot-sonnet-s3-1210-2144--github-sidebar__ZVo7TbT": "Passes, but hides every SplitPageLayout pane and strips list padding, so the folder page file tree is hidden.",
+  "here-snapshot-sonnet-s3-1210-2144--hide-suggested__y8i6LBG": "Correct CSS but the /t/* match missed the entry event from the top list."
+ }
+}

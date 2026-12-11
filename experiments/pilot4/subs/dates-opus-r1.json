@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://meta.discourse.org/*"
+ ],
+ "css": ".post-date .relative-date.ux-exact-date{white-space:nowrap;}\n",
+ "js": "(() => {\n  const SEL = '.post-date .relative-date[data-time]';\n  const pad = (n) => String(n).padStart(2, '0');\n  const fmt = (ms) => {\n    const d = new Date(ms);\n    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +\n      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());\n  };\n  const fix = (el) => {\n    const ms = Number(el.getAttribute('data-time'));\n    if (!ms || isNaN(ms)) return;\n    const want = fmt(ms);\n    if (el.textContent === want) return;\n    const kids = el.childNodes;\n    if (kids.length === 1 && kids[0].nodeType === 3) kids[0].nodeValue = want;\n    else el.textContent = want;\n    el.classList.add('ux-exact-date');\n  };\n  const scan = (root) => {\n    if (root.nodeType !== 1) return;\n    if (root.matches(SEL)) fix(root);\n    root.querySelectorAll(SEL).forEach(fix);\n  };\n  scan(document.body);\n  new MutationObserver((muts) => {\n    for (const m of muts) {\n      const t = m.target.nodeType === 1 ? m.target : m.target.parentElement;\n      if (!t) continue;\n      const rd = t.closest(SEL);\n      if (rd) { fix(rd); continue; }\n      if (m.type === 'attributes') { scan(t); continue; }\n      for (const n of m.addedNodes) scan(n);\n    }\n  }).observe(document.body, {\n    childList: true, subtree: true, characterData: true,\n    attributes: true, attributeFilter: ['data-time']\n  });\n})();\n"
+}

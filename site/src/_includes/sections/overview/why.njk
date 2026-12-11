@@ -1,0 +1,60 @@
+{%- from "components/ui.njk" import band -%}
+{#- Why: a map of web benchmarks by who owns the code and what the model does with the site. One quadrant is empty: that's this benchmark.
+    Beside it, three reasons it matters now. -#}
+{%- set axis = "font-mono text-[11px] font-semibold tracking-[.08em] text-mute uppercase max-sm:text-[10px] max-sm:tracking-[.04em]" -%}
+{%- set cell = "flex min-h-[150px] flex-col gap-3 rounded-2xl border p-4 max-sm:min-h-[128px] max-sm:gap-2 max-sm:p-3" -%}
+{%- set chip = "rounded-full border bg-raised px-2.5 py-1 font-mono text-xs whitespace-nowrap text-soft max-sm:px-2 max-sm:text-[10.5px]" -%}
+{%- set icons = {
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  moves: '<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>',
+  talks: '<path d="M4 5h16v11H8l-4 4z"/><path d="M12 8.5v3M12 14h.01"/>'
+} -%}
+{%- set reasons = [
+  ["bolt", "It already ships", "Tweeks, Improv and BoostedScripts write page edits with a model inside the browser, and users expect those edits to keep working tomorrow."],
+  ["moves", "The page moves under it", "The site re-renders, loads more content and ships new versions. A script that works once is not a working edit."],
+  ["talks", "The page talks back", "Every page the model edits is untrusted content, and any of them can carry instructions aimed at the model."]
+] -%}
+{% call band("why", "Why", "Nobody measures this yet", "Web benchmarks test building sites or using them. None test changing a site from the outside, the way an extension or userscript does, even though products already ship it.") %}
+<div class="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <figure class="m-0 rounded-[24px] border bg-panel p-[clamp(14px,2.5vw,28px)]" aria-label="Web benchmarks mapped by who owns the code and whether the model changes the site or uses it">
+    <div class="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2.5 max-sm:gap-1.5">
+      <span></span>
+      <p class="{{ axis }} px-1">You own the code</p>
+      <p class="{{ axis }} px-1">You don’t own the page</p>
+
+      <p class="{{ axis }} rotate-180 self-center [writing-mode:vertical-rl]">Changes the site</p>
+      <div class="{{ cell }} bg-bg/50">
+        <p class="text-[15px] leading-snug font-semibold max-sm:text-[13.5px]">Build or edit your own site</p>
+        <div class="flex flex-wrap gap-1.5"><span class="{{ chip }}">WebGen-Bench</span><span class="{{ chip }}">Vision2Web</span><span class="{{ chip }}">WebCompass</span></div>
+      </div>
+      <div class="{{ cell }} relative overflow-hidden border-accent/60 bg-linear-to-br from-accent/18 via-panel to-amber/12 shadow-[0_0_0_1px_rgb(110_168_255/0.15),0_18px_50px_-20px_rgb(110_168_255/0.45)]">
+        <p class="text-[15px] leading-snug font-semibold max-sm:text-[13.5px]">Change a site you don’t own</p>
+        <span class="self-start rounded-full bg-linear-to-r from-accent to-amber px-3 py-1 text-[13px] font-bold whitespace-nowrap text-bg max-sm:px-2 max-sm:text-[11px]">Userscript Arena</span>
+        <p class="mt-auto text-[13px] max-sm:text-[12px] text-soft">The gap: how userscripts and extensions work, and how AI page editors ship today.</p>
+      </div>
+
+      <p class="{{ axis }} rotate-180 self-center [writing-mode:vertical-rl]">Uses the site</p>
+      <div class="{{ cell }} border-dashed">
+        <p class="text-[15px] leading-snug font-semibold max-sm:text-[13.5px] text-mute">Test your own app</p>
+        <p class="mt-auto text-[13px] max-sm:text-[12px] text-mute">Not a model benchmark question.</p>
+      </div>
+      <div class="{{ cell }} bg-bg/50">
+        <p class="text-[15px] leading-snug font-semibold max-sm:text-[13.5px]">Use or automate someone’s site</p>
+        <div class="flex flex-wrap gap-1.5"><span class="{{ chip }}">WebArena</span><span class="{{ chip }}">MacroBench</span></div>
+      </div>
+    </div>
+  </figure>
+
+  <ul class="grid content-start gap-3">
+    {%- for r in reasons %}
+    <li class="flex gap-4 rounded-[20px] border bg-panel p-5">
+      <span class="grid size-11 flex-none place-items-center rounded-2xl border bg-raised text-accent"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icons[r[0]] | safe }}</svg></span>
+      <div>
+        <h3 class="mb-1 text-[17px] font-bold">{{ r[1] }}</h3>
+        <p class="text-[15px] text-soft">{{ r[2] }}</p>
+      </div>
+    </li>
+    {%- endfor %}
+  </ul>
+</div>
+{% endcall %}

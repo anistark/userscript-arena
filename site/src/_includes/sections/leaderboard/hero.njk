@@ -1,0 +1,46 @@
+{#- Wide screens: the intro on the left, a bento of three cards on the right (the preview card spans two rows). Narrower: the cards under the intro. -#}
+{%- set lb = derived.leaderboard -%}
+{%- set card = "flex flex-col rounded-[18px] border bg-panel p-5" -%}
+{%- set cardLabel = "text-[13px] font-semibold text-mute" -%}
+{%- set big = "mt-1.5 block text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight font-extrabold tracking-[-.02em]" -%}
+<header class="bg-glow-runs px-pad pt-[clamp(28px,4vw,56px)] pb-[clamp(24px,3vw,40px)] nav:grid nav:grid-cols-[minmax(0,1fr)_minmax(560px,1.1fr)] nav:items-center nav:gap-[clamp(32px,4vw,64px)]">
+  <div>
+    <p class="mb-2 text-sm font-semibold text-accent">Leaderboard</p>
+    <h1 class="mb-4 text-[clamp(2.4rem,6vw,4.4rem)] leading-none font-extrabold tracking-[-.035em]">How each model did, task by task</h1>
+    <p class="text-[clamp(1rem,1.4vw,1.15rem)] text-soft">A run counts as perfect only if it passes every event. Each cell shows perfect runs out of the runs made, snapshot only on the left and with the preview on the right. Tap a cell to list its runs in the explorer.</p>
+  </div>
+
+  {%- if lb.top %}
+  <div class="mt-6 grid gap-3 sm:grid-cols-2 nav:mt-0" aria-label="The leaderboard so far">
+    <div class="{{ card }} sm:col-start-2 sm:row-start-1" title="{{ lb.top.perfect }} of {{ lb.top.runs }} runs passed every event">
+      <p class="{{ cardLabel }}">Top model</p>
+      <b class="{{ big }} text-accent">{{ lb.top.name }}</b>
+      <p class="mt-1 text-sm text-soft"><b class="text-ink tabular-nums">{{ lb.top.pct }}%</b> of runs perfect <span class="text-mute tabular-nums">· {{ lb.top.perfect }} of {{ lb.top.runs }}</span></p>
+      <span class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true"><span class="block h-full rounded-full bg-accent" style="width: {{ lb.top.pct }}%"></span></span>
+      {%- if lb.runnerUp %}<p class="pt-2.5 text-xs text-mute">Next: {{ lb.runnerUp.name }} at {{ lb.runnerUp.pct }}%, <span class="tabular-nums">{{ lb.runnerUp.perfect }} of {{ lb.runnerUp.runs }}</span></p>{% endif %}
+    </div>
+
+    {%- if lb.lift %}
+    <div class="{{ card }} justify-center sm:col-start-1 sm:row-span-2 sm:row-start-1" title="Perfect runs on the hard tasks (copy link left out), same model and task pairs in both conditions, {{ lb.lift.of }} runs each">
+      <p class="{{ cardLabel }}">What the preview adds</p>
+      <b class="mt-2 block text-[clamp(2.2rem,3.2vw,3rem)] leading-none font-extrabold tracking-[-.03em] tabular-nums"><span class="text-mute">{{ lb.lift.snapshot }}%</span> <span class="text-[.7em] text-mute">→</span> <span class="text-amber">{{ lb.lift.preview }}%</span></b>
+      <p class="mt-2 text-sm text-soft">of runs perfect on the hard tasks</p>
+      <span class="mt-4 grid gap-2.5 text-xs text-mute">
+        <span class="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-2.5">Snapshot<span class="h-2 overflow-hidden rounded-full bg-bg"><span class="block h-full rounded-full bg-track" style="width: {{ lb.lift.snapshot }}%"></span></span></span>
+        <span class="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-2.5">Preview<span class="h-2 overflow-hidden rounded-full bg-bg"><span class="block h-full rounded-full bg-amber" style="width: {{ lb.lift.preview }}%"></span></span></span>
+      </span>
+    </div>
+    {%- endif %}
+
+    {%- if lb.hardest %}
+    <a class="{{ card }} text-ink no-underline hover:border-accent sm:col-start-2 sm:row-start-2" href="/explorer/tasks/{{ lb.hardest.id }}/" title="{{ lb.hardest.perfect }} of {{ lb.hardest.runs }} runs passed every event">
+      <p class="{{ cardLabel }}">Hardest task</p>
+      <b class="mt-1.5 block text-[clamp(1.05rem,1.3vw,1.25rem)] leading-snug font-extrabold">{{ lb.hardest.title }}</b>
+      <p class="mt-1 text-sm text-soft"><b class="text-no tabular-nums">{{ lb.hardest.pct }}%</b> of runs perfect</p>
+      <span class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true"><span class="block h-full rounded-full bg-no" style="width: {{ lb.hardest.pct }}%"></span></span>
+      <p class="pt-2.5 text-xs text-mute">Open the task →</p>
+    </a>
+    {%- endif %}
+  </div>
+  {%- endif %}
+</header>

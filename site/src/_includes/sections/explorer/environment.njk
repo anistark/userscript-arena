@@ -1,0 +1,26 @@
+{%- from "components/ui.njk" import band, stat -%}
+{%- set meta = derived.explorer.meta -%}
+{%- set env = [
+  ["Task", "A plain-language request about a page the model doesn’t own. One reasonable reading, no selectors. Tasks are chosen for a trap: computed CSS, virtualized lists, state that has to survive navigation."],
+  ["Observation", "Snapshot condition: one trimmed DOM snapshot at 1400×900, with scripts and styles removed. Preview condition: the snapshot plus a tool that opens the live page and returns JSON from any expression and a screenshot."],
+  ["Actions", "Shell-style tool calls (read the snapshot, write drafts, call the preview tool) and one final submission: a JSON bundle of <code>match</code> patterns, <code>css</code> and <code>js</code>. No extension APIs and no network requests in the final script."],
+  ["Episode and termination", "One task, one attempt. The episode ends when the answer file is written, or the run stops without one, which scores zero. The preview tool is capped at 20 calls. Median runs took 4 to 16 tool calls."],
+  ["Transition after submission", "The scorer injects the bundle like an MV3 content script: isolated world, every full page load whose URL the match covers, never on in-app navigation. Then it replays the task’s events on live pages."],
+  ["Reward", "A check runs after every event. Dense reward: share of events passed. Sparse reward: all events passed. Events the harness couldn’t run fairly are marked not applicable and dropped, never counted as passes."],
+  ["Verifier", "Programmatic checks only, with ground truth from the app’s own API where possible. Every checker is tested against a reference, an empty answer and deliberately wrong answers before any model is scored."],
+  ["Variance", "Three seeds per model, task and condition. Single runs mislead: Opus 5.5 scored 7/7, 7/7 and 4/7 on the same sticky-headings prompt. Report pass@1 next to pass^3, and treat live sites as a noise source."],
+  ["Reward bugs found so far", "Six checker bugs in two days, four of them penalizing legitimate answers that worked differently from the reference: CSS-drawn text, pinned copies of headings, zero-size text. A policy trained on the first checkers would have learned to avoid correct techniques."],
+  ["Exploits to guard against", "Previewing the exact held-out page the checker uses, hiding neighbouring UI to win a width check, and self-reports that claim tests the tools don’t reproduce. One run turned its own sandbox off when a tool failed. Held-out pages and a preservation check are on the plan."],
+  ["What a good policy does", "Measures before it edits, finds the hidden constraint, tests the hard case rather than the visible one, scopes its match to the whole app, and hands in what it tested. The preview runs separate models mostly on that habit."],
+  ["Not yet modelled", "The app’s next version, prompt injection planted in the page, point-at-it requests and multi-turn chains. These are v1 tracks on self-hosted apps, where the environment can be reset and versioned."]
+] -%}
+{% call band("env", "", "Reading the benchmark as an environment", "Each task is a short episode with a verifiable reward and no judge model. These are the parts that matter if you want to train or evaluate a policy on it.", "md", false) %}
+<div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3">
+  {%- for e in env %}
+  <div class="rounded-[14px] border bg-panel p-4">
+    <h3 class="mb-1.5 text-[15px] font-bold text-accent">{{ e[0] }}</h3>
+    <p class="text-[14.5px] text-soft [&_code]:text-[13px] [&_code]:text-ink">{{ e[1] | safe }}</p>
+  </div>
+  {%- endfor %}
+</div>
+{% endcall %}

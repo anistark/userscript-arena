@@ -1,0 +1,77 @@
+{%- from "components/ui.njk" import band, stat -%}
+{%- set meta = derived.explorer.meta -%}
+{%- set h = derived.hero -%}
+{%- set card = "rounded-[18px] border bg-panel" -%}
+{%- set cardLabel = "text-[13px] font-semibold text-mute" -%}
+{%- set smallNumber = "mt-1 block text-[clamp(1.8rem,2.4vw,2.3rem)] leading-none font-extrabold tracking-[-.03em] tabular-nums" -%}
+{%- set bigNumber = "mt-1.5 block text-[clamp(2.2rem,3vw,2.8rem)] leading-none font-extrabold tracking-[-.03em] tabular-nums" -%}
+{%- set small = [
+  ["Runs", h.runs, "scored by event", "text-accent"],
+  ["Tasks", h.tasks, "on " + h.siteCount + " sites", "text-ink"],
+  ["Models", h.models | length, "all Claude", "text-ink"],
+  ["Fixes", h.fixes, h.checkerFixes + " checker, " + h.harnessFixes + " harness", "text-ink"]
+] -%}
+{#- Wide screens: the intro on the left, a panel of numbers on the right. Narrower: the numbers as pills under the intro. -#}
+<header class="bg-glow-runs px-pad pt-[clamp(28px,4vw,56px)] pb-[clamp(36px,5vw,64px)] nav:grid nav:grid-cols-[minmax(0,1fr)_minmax(440px,0.8fr)] nav:items-center nav:gap-[clamp(40px,5vw,88px)]">
+  <div>
+    <p class="mb-2 text-sm font-semibold text-accent">Run explorer</p>
+    <h1 class="mb-4 text-[clamp(2.4rem,6vw,4.4rem)] leading-none font-extrabold tracking-[-.035em]">Every run, every event</h1>
+    <p class="mb-[26px] text-[clamp(1rem,1.4vw,1.15rem)] text-soft nav:mb-0">Each row is one model solving one task once, then facing the events. Open a run to see the exact request, the checks it passed and failed, the script it handed in, and every step it took to get there.</p>
+    {%- if h.runs %}
+    <div class="flex flex-wrap gap-2.5 nav:hidden">{% for s in derived.stats %}{{ stat(s[0], s[1], "md") }}{% endfor %}</div>
+    {%- endif %}
+  </div>
+
+  {%- if h.runs %}
+  <div class="hidden grid-cols-4 gap-3 nav:grid" aria-label="The runs in numbers">
+    {%- for s in small %}
+    <div class="{{ card }} px-4 py-3.5">
+      <p class="{{ cardLabel }}">{{ s[0] }}</p>
+      <b class="{{ smallNumber }} {{ s[3] }}">{{ s[1] }}</b>
+      <p class="mt-2 text-xs text-mute">{{ s[2] }}</p>
+    </div>
+    {%- endfor %}
+
+    <div class="{{ card }} {{ 'col-span-2' if h.lift else 'col-span-4' }} p-5">
+      <p class="{{ cardLabel }}">Event checks</p>
+      <b class="{{ bigNumber }} text-amber">{{ h.checks }}</b>
+      <p class="mt-2.5 text-sm text-soft">{{ h.passedPct }}% passed, on {{ h.sites }}</p>
+      <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true"><div class="h-full rounded-full bg-ok" style="width: {{ h.passedPct }}%"></div></div>
+    </div>
+    {%- if h.lift %}
+    <div class="{{ card }} col-span-2 p-5">
+      <p class="{{ cardLabel }}">Preview lift, hard tasks</p>
+      <b class="{{ bigNumber }}"><span class="text-mute">{{ h.lift.snapshot }}</span> <span class="text-[.7em] font-bold text-mute">→</span> <span class="bg-linear-to-r from-accent to-amber bg-clip-text text-transparent">{{ h.lift.preview }}</span></b>
+      <p class="mt-2.5 text-sm text-soft">of {{ h.lift.of }} runs passed every event</p>
+      <div class="mt-2 grid gap-1" aria-hidden="true">
+        <div class="h-1.5 overflow-hidden rounded-full bg-bg"><div class="h-full rounded-full bg-track" style="width: {{ (h.lift.snapshot / h.lift.of * 100) | round(1) }}%"></div></div>
+        <div class="h-1.5 overflow-hidden rounded-full bg-bg"><div class="h-full rounded-full bg-linear-to-r from-accent to-amber" style="width: {{ (h.lift.preview / h.lift.of * 100) | round(1) }}%"></div></div>
+      </div>
+    </div>
+    {%- endif %}
+
+    <div class="{{ card }} col-span-4 p-5">
+      <div class="mb-3.5 flex items-baseline justify-between gap-3">
+        <p class="{{ cardLabel }}">Perfect runs by model</p>
+        <p class="text-xs text-mute">every experiment</p>
+      </div>
+      <div class="grid gap-2.5">
+        {%- for m in h.models %}
+        <div class="grid grid-cols-[88px_minmax(0,1fr)_52px] items-center gap-3 text-sm">
+          <span class="font-semibold text-soft">{{ m.name }}</span>
+          <div class="h-2.5 overflow-hidden rounded-full bg-bg"><div class="h-full rounded-full bg-linear-to-r from-accent to-amber" style="width: {{ m.pct }}%"></div></div>
+          <span class="text-right font-bold tabular-nums">{{ m.perfect }}<span class="font-medium text-mute">/{{ m.runs }}</span></span>
+        </div>
+        {%- endfor %}
+      </div>
+    </div>
+  </div>
+  {%- else %}
+  {#- Before the first model job: say what's ready instead of showing zeros -#}
+  <div class="mt-2 rounded-[20px] border border-dashed bg-panel/70 p-6 nav:mt-0">
+    <p class="text-[13px] font-semibold text-mute">No model runs yet</p>
+    <p class="mt-2 text-[17px] font-semibold">The {{ h.tasks }} tasks are ready in Harbor, each in a snapshot and a preview version.</p>
+    <p class="mt-2 text-sm text-soft">{% if h.validation.oracle_trials %}Their reference answers pass {{ h.validation.oracle_passed }} of {{ h.validation.oracle_trials }} in Harbor’s containers. {% endif %}Model runs show up here after the first Harbor job.</p>
+  </div>
+  {%- endif %}
+</header>

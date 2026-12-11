@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://*.wikipedia.org/*"
+  ],
+  "css": "/* Hide the left sidebar (pinned Contents / main menu column) */\n.skin-vector-2022 .vector-column-start {\n  display: none !important;\n}\n/* Drop the two-column grid so the article column takes the freed width */\n.skin-vector-2022 .mw-page-container-inner {\n  display: block !important;\n}\n.skin-vector-2022 .mw-content-container {\n  max-width: none !important;\n  width: auto !important;\n}\n",
+  "js": ""
+}

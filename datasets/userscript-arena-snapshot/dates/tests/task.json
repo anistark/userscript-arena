@@ -1,0 +1,17 @@
+{
+  "id": "dates",
+  "scorer": "pilot2",
+  "scorerTask": "dates",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "scroll",
+    "timer",
+    "rerender",
+    "inAppNav",
+    "back",
+    "entry",
+    "unseen"
+  ]
+}

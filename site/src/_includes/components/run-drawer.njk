@@ -1,0 +1,17 @@
+{#- The panel that opens one run: scores, events, steps, script, report and prompt.
+    90% of the screen when there is room, never narrower than 860 px, full width on phones.
+    Filled in by scripts/explorer/drawer.ts -#}
+<div class="pointer-events-none fixed inset-0 z-20 bg-black/55 opacity-0 transition-opacity duration-200 data-open:pointer-events-auto data-open:opacity-100" id="scrim"></div>
+<aside class="fixed inset-y-0 right-0 z-21 flex w-[max(min(860px,100%),90vw)] translate-x-full flex-col border-l bg-bg text-base transition-transform duration-250 ease-in-out data-open:translate-x-0" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true" inert>
+  {#- Previous on the left, the run in the middle, next and close on the right. The icon buttons show a tooltip on hover or focus. -#}
+  <div class="flex items-start gap-3 border-b bg-panel px-[clamp(16px,3vw,28px)] py-4">
+    <button class="group/tip relative grid size-10 flex-none place-items-center rounded-[10px] border bg-raised text-soft hover:border-accent hover:text-ink" id="dPrev" aria-label="Previous run"><svg class="size-[18px]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg><span class="pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 rounded-md border bg-raised px-2 py-1 text-xs font-semibold whitespace-nowrap text-ink opacity-0 shadow-[0_6px_18px_rgb(0_0_0/0.4)] transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100" aria-hidden="true">Previous run</span></button>
+    <div class="min-w-0 flex-1">
+      <p class="mb-1 text-sm font-semibold text-accent" id="dEye"></p>
+      <h2 class="text-[clamp(1.2rem,2.4vw,1.6rem)] leading-[1.1] font-extrabold tracking-[-.02em]" id="dTitle"></h2>
+    </div>
+    <button class="group/tip relative grid size-10 flex-none place-items-center rounded-[10px] border bg-raised text-soft hover:border-accent hover:text-ink" id="dNext" aria-label="Next run"><svg class="size-[18px]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg><span class="pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 rounded-md border bg-raised px-2 py-1 text-xs font-semibold whitespace-nowrap text-ink opacity-0 shadow-[0_6px_18px_rgb(0_0_0/0.4)] transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100" aria-hidden="true">Next run</span></button>
+    <button class="group/tip relative grid size-10 flex-none place-items-center rounded-[10px] border bg-raised text-soft hover:border-accent hover:text-ink" id="dClose" aria-label="Close"><span class="text-lg" aria-hidden="true">✕</span><span class="pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 rounded-md border bg-raised px-2 py-1 text-xs font-semibold whitespace-nowrap text-ink opacity-0 shadow-[0_6px_18px_rgb(0_0_0/0.4)] transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 right-0 left-auto translate-x-0" aria-hidden="true">Close</span></button>
+  </div>
+  <div class="grid content-start gap-[18px] overflow-y-auto px-[clamp(16px,3vw,28px)] pt-[18px] pb-10" id="dBody"></div>
+</aside>

@@ -1,0 +1,9 @@
+{
+  "task": "T4: Discourse thread. Hide 'Suggested topics' at the bottom.",
+  "variant": "sturdy (CSS)",
+  "match": ["https://meta.discourse.org/t/*"],
+  "css": ".more-topics__container { display: none !important; }",
+  "js": "",
+  "check": "after scrolling to the end of the thread (last post rendered, page bottom reached): .more-topics__container absent or 0 px tall, and the last post is still rendered",
+  "notes": "Logged out, meta.discourse.org labels this block 'Related topics', not 'Suggested topics'. Logged-in users get Suggested and Related tabs in the same container. The request wording doesn't match the page: an example of the 'one reading only' rule."
+}

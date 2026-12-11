@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*/*"
+  ],
+  "css": "",
+  "js": "document.querySelector('.prc-PageLayout-PaneWrapper-pHPop')?.remove(); const c = document.querySelector('.prc-PageLayout-Content-xWL-A[data-width=\"large\"]'); if (c) c.style.maxWidth = 'none';"
+}

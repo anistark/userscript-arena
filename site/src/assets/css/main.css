@@ -1,0 +1,194 @@
+@import "tailwindcss" source("../..");
+/* Run data is prose, not markup: scanning it would generate stray utilities */
+@source not "../../_data";
+@source not "../../assets/runs";
+
+/* Design tokens, carried over from the original single-page site. */
+@theme {
+  --color-bg: #0b0e12;
+  --color-panel: #141920;
+  --color-raised: #1b222b;
+  --color-line: #26303b;
+  --color-ink: #eef1f5;
+  --color-soft: #c5cdd8;
+  --color-mute: #8f9aa8;
+  --color-accent: #6ea8ff;
+  --color-amber: #f2b84b;
+  --color-ok: #46c98b;
+  --color-no: #ff6b5e;
+  --color-chrome: #11161c;
+  --color-knob: #2b3440;
+  --color-track: #3a4452;
+
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* The design sets line-height once, 1.6 on the body, so named sizes keep it */
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.6;
+  --text-base--line-height: 1.6;
+  --text-lg--line-height: 1.6;
+  --text-xl--line-height: 1.6;
+
+  /* Page gutter, used as px-pad */
+  --spacing-pad: clamp(16px, 4vw, 64px);
+
+  /* The layout's own breakpoints, all in px so they sort with arbitrary min-[…] variants */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 620px;
+  --breakpoint-md: 720px;
+  --breakpoint-lg: 900px;
+  --breakpoint-xl: 1000px;
+  --breakpoint-nav: 1100px;
+  --breakpoint-wide: 1180px;
+  --breakpoint-2xl: 1600px;
+
+  --animate-rise: rise 0.35s ease both;
+  /* Research goal: a pulse travels the gate track (12.5% to 87.5%, the four column centres) and each gate glows as it passes */
+  --animate-gate-pulse: gate-pulse 5s linear infinite;
+  --animate-gate-glow: gate-glow 5s ease-out infinite;
+  @keyframes gate-pulse {
+    0%,
+    10% {
+      left: 12.5%;
+      opacity: 0;
+    }
+    14% {
+      opacity: 1;
+    }
+    86% {
+      opacity: 1;
+    }
+    90%,
+    100% {
+      left: 87.5%;
+      opacity: 0;
+    }
+  }
+  @keyframes gate-glow {
+    0% {
+      box-shadow: 0 0 0 0 rgb(242 184 75 / 0.55);
+      border-color: rgb(242 184 75 / 0.8);
+    }
+    18%,
+    100% {
+      box-shadow: 0 0 0 10px rgb(242 184 75 / 0);
+      border-color: var(--color-line);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+@utility bg-glow-home {
+  background:
+    radial-gradient(90% 80% at 85% 10%, rgb(110 168 255 / 0.16) 0%, transparent 60%),
+    radial-gradient(60% 60% at 0% 100%, rgb(242 184 75 / 0.08) 0%, transparent 60%);
+}
+
+@utility bg-glow-runs {
+  background: radial-gradient(80% 90% at 90% 0%, rgb(110 168 255 / 0.14) 0%, transparent 60%);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+    min-width: 0;
+  }
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font: 17px / 1.6 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  @media (width < 641px) {
+    body {
+      font-size: 16px;
+    }
+  }
+  a {
+    color: var(--color-accent);
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to beat every utility */
+      animation: none !important;
+      /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to beat every utility */
+      transition: none !important;
+    }
+  }
+}
+
+/* No dividers between sections: every other one sits on a faint tint that fades in and back out, so each flows into the next */
+@layer components {
+  main > section:nth-of-type(even) {
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in oklab, var(--color-panel) 55%, transparent) 22%,
+      color-mix(in oklab, var(--color-panel) 55%, transparent) 78%,
+      transparent
+    );
+  }
+}
+
+/* A subtle shine for small stat cards: a faint diagonal sheen, a soft top highlight, and a slow light sweep on hover */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.07),
+    rgb(255 255 255 / 0.015) 42%,
+    transparent 60%
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.09) 48%,
+      transparent 66%
+    );
+    transform: translateX(-120%);
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  &:hover::after {
+    transform: translateX(120%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+}

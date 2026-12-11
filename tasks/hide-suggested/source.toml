@@ -1,0 +1,51 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "hide-suggested"
+title = "Hide Suggested topics"
+# Exactly as the models saw it
+request = "Hide 'Suggested topics' at the bottom."
+
+[page]
+url = "https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379"
+kind = "a Discourse forum thread"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "scrolled to the bottom of the thread"
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; entry adds the v0 entry check (harness/scorers/v0-entry.mjs)
+scorer = "v0"
+scorer_task = "t4"
+entry = true
+events = ["after", "reload", "inAppNav", "back", "rerender", "unseen", "entry"]
+
+[metadata]
+trap = "The block only renders at the bottom of the thread, and logged out it is labelled “Related topics”."
+pass_rule = "At the bottom, the last post is shown and the block is not."
+checker_selftest = "Sturdy reference passes, naive script fails at once."
+first_reported = "Model comparison, Dec 7"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["t4"]
+control = false
+
+# reference: the Dec 7 sturdy script with its match widened from /t/* to the whole site on Dec 10, so it also passes
+# the entry event, which was added after it was written. reference-v0-narrow is the original, kept as a too-narrow match.
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+reference-v0-narrow = "not-perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load, scroll to the bottom"
+reload = "Reload"
+inAppNav = "Another thread in-app"
+back = "Back"
+rerender = "Timeline jump"
+unseen = "Another thread"
+entry = "Land on the top list, click in"

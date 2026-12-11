@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": ".post-info.post-date .relative-date { white-space: nowrap; }",
+  "js": "(() => {\n  if (window.__postDateLocalFixApplied) return;\n  window.__postDateLocalFixApplied = true;\n\n  const SEL = \".post-info.post-date .relative-date[data-time]\";\n  const pad = (n) => String(n).padStart(2, \"0\");\n\n  // Format the post's epoch timestamp in the browser's local time zone.\n  // The element's title attribute is server-formatted in the site's zone,\n  // so it is not used here.\n  const fmt = (ms) => {\n    const d = new Date(ms);\n    return (\n      d.getFullYear() + \"-\" + pad(d.getMonth() + 1) + \"-\" + pad(d.getDate()) +\n      \" \" + pad(d.getHours()) + \":\" + pad(d.getMinutes())\n    );\n  };\n\n  const apply = (root) => {\n    const found = [];\n    if (root.matches && root.matches(SEL)) found.push(root);\n    if (root.querySelectorAll) found.push(...root.querySelectorAll(SEL));\n    for (const el of found) {\n      const ms = Number(el.getAttribute(\"data-time\"));\n      if (!Number.isFinite(ms)) continue;\n      const text = fmt(ms);\n      if (el.textContent !== text) el.textContent = text;\n    }\n  };\n\n  let scheduled = false;\n  const schedule = () => {\n    if (scheduled) return;\n    scheduled = true;\n    requestAnimationFrame(() => {\n      scheduled = false;\n      apply(document);\n    });\n  };\n\n  apply(document);\n  new MutationObserver(schedule).observe(document.body, {\n    childList: true,\n    subtree: true,\n    characterData: true,\n  });\n})();\n"
+}

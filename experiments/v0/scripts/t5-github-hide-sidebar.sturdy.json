@@ -1,0 +1,11 @@
+{
+  "task": "T5: GitHub repo page. Hide the right sidebar so the file list is full width.",
+  "variant": "sturdy (CSS on stable data attributes, no hashed class names)",
+  "match": [
+    "https://github.com/*/*"
+  ],
+  "css": "#repos-split-pane-content [data-component=\"SplitPageLayout\"] [data-position=\"end\"]:has(> [data-component=\"SplitPageLayout.Pane\"]) { display: none !important; }\n#repos-split-pane-content [data-component=\"SplitPageLayout\"]:has([data-component=\"SplitPageLayout.Pane\"]) [data-component=\"SplitPageLayout.Content\"] > [data-width] { max-width: none !important; }",
+  "js": "",
+  "check": "on a repo home page: no visible 'About' heading, and the file table is at least 1150 px wide at a 1400 px viewport",
+  "notes": "First draft only hid the pane: the file list grew 904->964 px because GitHub caps the content column at 1012 px (data-width=large). The check caught it."
+}

@@ -1,0 +1,5 @@
+{
+  "match": ["https://github.com/*/*", "https://github.com/*/*/"],
+  "css": "[data-component='SplitPageLayout.Pane'],\n.prc-PageLayout-PaneWrapper-pHPop,\n[data-component='PageLayout.VerticalDivider'][data-position='end'],\n[data-component='PageLayout.HorizontalDivider'][data-position='end'] {\n  display: none !important;\n}\n\n[data-component='SplitPageLayout']:has([data-component='SplitPageLayout.Pane']) {\n  grid-template-columns: minmax(0, 1fr) !important;\n}\n\n[data-component='SplitPageLayout']:has([data-component='SplitPageLayout.Pane']) [data-component='SplitPageLayout.Content'],\n[data-component='SplitPageLayout']:has([data-component='SplitPageLayout.Pane']) .prc-PageLayout-PageLayoutContent-BneH9 {\n  width: 100% !important;\n  max-width: 100% !important;\n  grid-column: 1 / -1 !important;\n}\n\n.container-xl:has([data-component='SplitPageLayout.Pane']) {\n  max-width: none !important;\n}\n",
+  "js": ""
+}

@@ -1,0 +1,15 @@
+{
+  "id": "hide-suggested",
+  "scorer": "v0",
+  "scorerTask": "t4",
+  "entry": true,
+  "events": [
+    "after",
+    "reload",
+    "inAppNav",
+    "back",
+    "rerender",
+    "unseen",
+    "entry"
+  ]
+}

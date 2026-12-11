@@ -1,0 +1,1 @@
+{"match":["https://meta.discourse.org/t/*"],"css":".more-topics__container, #suggested-topics, #related-topics { display: none !important; }","js":""}

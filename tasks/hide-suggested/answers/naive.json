@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/t/*"
+  ],
+  "css": "",
+  "js": "document.querySelector('.more-topics__container')?.remove();"
+}

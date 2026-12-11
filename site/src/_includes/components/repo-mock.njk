@@ -1,0 +1,73 @@
+{#- A code-host repo page, drawn in SVG so it stays crisp at any width.
+    layer: "before" (sidebar shown) or "after" (sidebar hidden, file list full width). Redrawn from the GitHub task in the Dec 7 check. -#}
+{% macro repoPage(layer) %}
+{%- set wide = layer == "after" -%}
+{%- set boxW = 640 if wide else 424 -%}
+{%- set files = [
+  ["dir", ".github", "ci: run checks on pull requests", "3d"],
+  ["dir", "docs", "Explain the plugin hooks", "5h"],
+  ["dir", "src", "Parse nested selectors", "2h"],
+  ["dir", "test", "Cover the empty-file case", "1d"],
+  ["file", "package.json", "Bump the toolchain", "4d"],
+  ["file", "README.md", "Add a quick start", "2w"],
+  ["file", "LICENSE", "Initial commit", "1y"]
+] -%}
+<svg class="block h-auto w-full" viewBox="0 0 680 424" role="img" aria-label="{{ 'Repo page with the file list and the right sidebar' if layer == 'before' else 'Repo page with the sidebar hidden and the file list full width' }}">
+  <rect width="680" height="424" class="fill-bg"/>
+  <rect width="680" height="34" class="fill-chrome"/>
+  <path d="M0 34.5h680" class="stroke-line"/>
+  <circle cx="16" cy="17" r="4" class="fill-knob"/><circle cx="30" cy="17" r="4" class="fill-knob"/><circle cx="44" cy="17" r="4" class="fill-knob"/>
+  <rect x="60" y="8" width="300" height="18" rx="6" class="fill-bg stroke-line"/>
+  <text x="70" y="21" class="fill-mute font-mono text-[10px]">code.test/acme/widgets</text>
+
+  <text x="20" y="64" class="text-[15px] font-bold"><tspan class="fill-soft">acme / </tspan><tspan class="fill-ink">widgets</tspan></text>
+  <rect x="20" y="76" width="50" height="20" rx="6" class="fill-raised stroke-accent/60"/>
+  <text x="45" y="90" text-anchor="middle" class="fill-ink text-[10.5px] font-semibold">Code</text>
+  <text x="84" y="90" class="fill-mute text-[10.5px] font-semibold">Issues 12</text>
+  <text x="148" y="90" class="fill-mute text-[10.5px] font-semibold">Pull requests 3</text>
+  <path d="M0 104.5h680" class="stroke-line"/>
+
+  {#- file list -#}
+  <rect x="20.5" y="118.5" width="{{ boxW - 1 }}" height="263" rx="10" class="fill-panel stroke-line"/>
+  <rect x="32" y="127" width="62" height="18" rx="6" class="fill-raised stroke-line"/>
+  <text x="42" y="140" class="fill-ink font-mono text-[10px]">main ▾</text>
+  <text x="{{ 20 + boxW - 14 }}" y="140" text-anchor="end" class="fill-mute text-[10px]">128 commits</text>
+  {%- for f in files %}
+  {%- set y = 154 + loop.index0 * 32 %}
+  <path d="M21 {{ y + 0.5 }}h{{ boxW - 2 }}" class="stroke-line"/>
+  <rect x="34" y="{{ y + 11 }}" width="10" height="10" rx="2" class="{{ 'fill-accent/70' if f[0] == 'dir' else 'fill-mute/50' }}"/>
+  <text x="52" y="{{ y + 20 }}" class="fill-ink font-mono text-[10.5px]">{{ f[1] }}</text>
+  <rect x="150" y="{{ y + 13 }}" width="{{ (f[2] | length) * (7 if wide else 3.6) }}" height="6" rx="3" class="fill-line"/>
+  <text x="{{ 20 + boxW - 14 }}" y="{{ y + 20 }}" text-anchor="end" class="fill-mute text-[10px]">{{ f[3] }}</text>
+  {%- endfor %}
+
+  {%- if not wide %}
+  {#- sidebar: about, topics, releases, languages, contributors -#}
+  <g>
+    <text x="464" y="132" class="fill-ink text-[12px] font-bold">About</text>
+    <rect x="464" y="142" width="190" height="6" rx="3" class="fill-line"/>
+    <rect x="464" y="154" width="172" height="6" rx="3" class="fill-line"/>
+    <rect x="464" y="166" width="118" height="6" rx="3" class="fill-line"/>
+    {%- for t in [["parser", 464, 46], ["cli", 515, 30], ["typescript", 550, 70]] %}
+    <rect x="{{ t[1] }}" y="180" width="{{ t[2] }}" height="17" rx="8.5" class="fill-accent/15"/>
+    <text x="{{ t[1] + t[2] / 2 }}" y="192" text-anchor="middle" class="fill-accent text-[9.5px] font-semibold">{{ t[0] }}</text>
+    {%- endfor %}
+    <path d="M464 214.5h196" class="stroke-line"/>
+    <text x="464" y="234" class="fill-ink text-[12px] font-bold">Releases <tspan class="fill-mute font-medium">4</tspan></text>
+    <circle cx="468" cy="249" r="4" class="fill-ok"/>
+    <text x="478" y="253" class="fill-soft text-[10px]">v2.4.0 · Latest</text>
+    <path d="M464 268.5h196" class="stroke-line"/>
+    <text x="464" y="288" class="fill-ink text-[12px] font-bold">Languages</text>
+    <rect x="464" y="298" width="122" height="7" class="fill-accent"/>
+    <rect x="586" y="298" width="44" height="7" class="fill-amber"/>
+    <rect x="630" y="298" width="30" height="7" class="fill-ok"/>
+    <circle cx="468" cy="320" r="3.5" class="fill-accent"/><text x="476" y="323" class="fill-mute text-[9.5px]">TypeScript 62%</text>
+    <circle cx="560" cy="320" r="3.5" class="fill-amber"/><text x="568" y="323" class="fill-mute text-[9.5px]">CSS 23%</text>
+    <text x="464" y="350" class="fill-ink text-[12px] font-bold">Contributors</text>
+    {%- for c in ["fill-amber", "fill-accent", "fill-ok", "fill-no/80", "fill-soft"] %}
+    <circle cx="{{ 473 + loop.index0 * 22 }}" cy="370" r="9" class="{{ c }}"/>
+    {%- endfor %}
+  </g>
+  {%- endif %}
+</svg>
+{% endmacro %}

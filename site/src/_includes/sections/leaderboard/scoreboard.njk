@@ -1,0 +1,37 @@
+{#- The scoreboard and pass@k metrics. Filled in by scripts/explorer/scoreboard.ts. -#}
+{%- set meta = derived.explorer.meta -%}
+{%- set seg = "inline-flex flex-wrap gap-0.5 rounded-[10px] border bg-bg p-[3px] max-sm:flex max-sm:w-full max-sm:flex-nowrap" -%}
+{%- set segButton = "min-h-[34px] rounded-[7px] px-3 py-1.5 text-[13.5px] leading-tight font-semibold text-mute aria-pressed:bg-raised aria-pressed:text-ink max-sm:min-h-[30px] max-sm:flex-1 max-sm:px-2 max-sm:py-1 max-sm:text-[12.5px]" -%}
+{%- set legend = "mt-3 flex flex-wrap gap-x-[18px] gap-y-1.5 text-[13px] text-mute" -%}
+<section id="board" class="px-pad pb-[clamp(40px,6vw,80px)]">
+{%- if derived.hero.runs %}
+{#- The scoreboard's toggles (experiment, measure), pinned under the navbar while the tables scroll -#}
+<div class="sticky top-16 z-10 -mx-pad border-b bg-bg/82 px-pad py-2.5 backdrop-blur-md max-xs:top-[58px] mb-4 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 max-sm:gap-y-1.5 max-sm:py-2">
+  <div class="{{ seg }}" role="group" aria-label="Experiment" id="expSeg">
+    {%- for key, e in meta.exps %}<button class="{{ segButton }}" data-v="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ e.name }}</button>{% endfor -%}
+  </div>
+  <div class="{{ seg }}" role="group" aria-label="Measure" id="metSeg">
+    <button class="{{ segButton }}" data-v="perfect" aria-pressed="true">Perfect runs</button><button class="{{ segButton }}" data-v="events" aria-pressed="false">Events passed</button>
+  </div>
+</div>
+<div class="rounded-[18px] border bg-panel p-[clamp(14px,2.2vw,24px)]">
+  {#- Tables from md up; phones get the same data as cards (filled in by the script) -#}
+  <div class="grid gap-3 md:hidden" id="boardCards"></div>
+  <div class="overflow-x-auto max-md:hidden">
+    <table class="w-full min-w-[720px] border-separate border-spacing-0 [&_td]:p-1 [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-1 [&_td:first-child]:bg-panel [&_td:first-child]:pr-2.5 [&_td:first-child]:font-semibold [&_td:first-child]:whitespace-nowrap [&_td:first-child]:text-soft [&_th]:px-1.5 [&_th]:pt-1.5 [&_th]:pb-2.5 [&_th]:text-center [&_th]:align-bottom [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="boardTable"></table>
+  </div>
+  <p class="{{ legend }}" id="boardLegend"></p>
+  <div class="mt-[18px] grid gap-3 md:hidden" id="metricsCards"></div>
+  <div class="overflow-x-auto max-md:hidden">
+    <table class="mt-[18px] w-full min-w-[640px] border-separate border-spacing-0 [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-right [&_td]:text-sm [&_td]:tabular-nums [&_td:first-child]:text-left [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-right [&_th]:text-[12.5px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="metricsTable"></table>
+  </div>
+  <p class="{{ legend }}">pass@1: share of runs that were perfect. pass@k: share of task cells where at least one of the k runs was perfect. pass^k: share of cells where all k were. Event reward: mean share of events passed. The copy-link control is left out of these columns.</p>
+</div>
+{%- else %}
+<div class="rounded-[20px] border border-dashed bg-panel/70 p-6">
+  <p class="text-[13px] font-semibold text-mute">No model runs yet</p>
+  <p class="mt-2 text-[17px] font-semibold">The leaderboard fills in after the first Harbor job runs models on the {{ derived.hero.tasks }} tasks.</p>
+  <p class="mt-2 text-sm text-soft">{% if derived.hero.validation.oracle_trials %}The reference answers already pass {{ derived.hero.validation.oracle_passed }} of {{ derived.hero.validation.oracle_trials }} in Harbor’s containers. {% endif %}The earlier runs from Dec 7 to 9 are archived: they used earlier checkers.</p>
+</div>
+{%- endif %}
+</section>

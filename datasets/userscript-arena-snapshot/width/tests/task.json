@@ -1,0 +1,13 @@
+{
+  "id": "width",
+  "scorer": "v0",
+  "scorerTask": "t1",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "scroll",
+    "otherPage",
+    "back"
+  ]
+}

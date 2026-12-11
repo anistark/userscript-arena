@@ -1,0 +1,26 @@
+---
+layout: layouts/base.njk
+# One page per tab: /explorer/ (runs), /explorer/tasks/, /explorer/failure-modes/, ...
+pagination:
+  data: explorerTabs
+  size: 1
+  alias: tab
+permalink: "/explorer/{{ tab.slug }}"
+view: explorer
+footerNote: Userscript Arena · explorer · Dec 2026
+eleventyComputed:
+  title: "Userscript Arena · Explorer{% if tab.key != 'runs' %} · {{ tab.label }}{% endif %}"
+  description: "Every Userscript Arena run: the run list, task specs, event-by-event results, submitted scripts, steps and failure modes."
+  script: "{{ tab.script }}"
+---
+<main class="text-base">
+{% include "sections/explorer/hero.njk" %}
+{% include "components/tabs.njk" %}
+{#- At least a screen under the bar, so a tab click can always pin the bar at the top -#}
+<div class="min-h-[calc(100svh-7rem)]">{% include "sections/explorer/" + tab.key + ".njk" %}</div>
+</main>
+{%- if tab.key == "runs" %}
+{% include "components/run-drawer.njk" %}
+{#- Everything the run list needs, inlined so it renders without another request -#}
+<script type="application/json" id="explorerData" data-runs-base="{{ '/assets/runs/' | htmlBaseUrl }}">{{ derived.explorer | json | safe }}</script>
+{%- endif %}

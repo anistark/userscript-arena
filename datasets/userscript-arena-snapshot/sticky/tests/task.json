@@ -1,0 +1,15 @@
+{
+  "id": "sticky",
+  "scorer": "pilot2",
+  "scorerTask": "sticky",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "sort",
+    "otherPage",
+    "unseen",
+    "back",
+    "unseen2"
+  ]
+}

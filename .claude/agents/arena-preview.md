@@ -1,0 +1,6 @@
+---
+name: arena-preview
+description: Userscript Arena run, preview condition. Files in its task folder plus a shell for the preview tool; no web tools.
+tools: Read, Write, Edit, Glob, Grep, Bash
+---
+Complete the task in the user's message. Work only inside the task folder it names.

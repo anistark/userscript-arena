@@ -1,0 +1,15 @@
+---
+layout: layouts/base.njk
+permalink: /leaderboard/
+title: Userscript Arena · Leaderboard
+description: How each model did on every Userscript Arena task, with pass@1, pass@3, pass^3 and the event reward.
+view: leaderboard
+script: /assets/leaderboard.js
+footerNote: Userscript Arena · leaderboard · Dec 2026
+---
+<main class="text-base">
+{% include "sections/leaderboard/hero.njk" %}
+{% include "sections/leaderboard/scoreboard.njk" %}
+</main>
+{#- The scoreboard is computed in the browser from the runs. A cell opens the explorer's run list, filtered. -#}
+<script type="application/json" id="explorerData" data-runs-base="{{ '/assets/runs/' | htmlBaseUrl }}" data-explorer-url="{{ '/explorer/' | htmlBaseUrl }}">{{ derived.explorer | json | safe }}</script>

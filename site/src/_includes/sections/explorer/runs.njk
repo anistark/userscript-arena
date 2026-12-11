@@ -1,0 +1,24 @@
+{%- from "components/ui.njk" import band, stat -%}
+{%- set meta = derived.explorer.meta -%}
+{%- set chip = "min-h-[34px] rounded-full border bg-bg px-3 py-[5px] text-[13px] font-semibold text-mute aria-pressed:border-accent aria-pressed:bg-raised aria-pressed:text-ink" -%}
+{%- set field = "flex items-center gap-2 text-[13px] font-semibold text-mute" -%}
+{%- set select = "rounded-md border bg-panel px-1.5 py-px text-[13px] font-normal text-ink" -%}
+{% call band("browse", "", "Browse the runs", "", "md", false) %}
+<div class="mb-3.5 grid gap-2.5">
+  <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+    <label class="{{ field }}">Experiment <select class="{{ select }}" id="fExp"><option value="">All</option>{% for key, e in meta.exps %}<option value="{{ key }}">{{ e.name }}</option>{% endfor %}</select></label>
+    <label class="{{ field }}">Task <select class="{{ select }}" id="fTask"></select></label>
+    <label class="{{ field }}">Failure mode <select class="{{ select }}" id="fMode"><option value="">Any</option>{% for m in meta.modes %}<option value="{{ m.id }}">{{ m.t }}</option>{% endfor %}</select></label>
+    <label class="{{ field }}">Outcome <select class="{{ select }}" id="fOut"><option value="">All</option><option value="perfect">Perfect</option><option value="failed">Failed an event</option></select></label>
+  </div>
+  <div class="flex flex-wrap gap-1.5" id="fModel" aria-label="Models">
+    {%- for m in meta.models %}<button class="{{ chip }}" data-v="{{ m.id }}" aria-pressed="false">{{ m.name }}</button>{% endfor -%}
+  </div>
+  <div class="flex flex-wrap gap-1.5" id="fCond" aria-label="Conditions">
+    {%- for key, c in meta.conds %}<button class="{{ chip }}" data-v="{{ key }}" aria-pressed="false">{{ c.name }}</button>{% endfor -%}
+  </div>
+</div>
+<p class="mt-1 mb-2.5 text-sm text-mute" id="count"></p>
+<div class="grid gap-1.5" id="list"></div>
+<button class="mt-2.5 rounded-[10px] border bg-raised px-3.5 py-[9px] font-semibold" id="more" hidden>Show more</button>
+{% endcall %}

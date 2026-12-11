@@ -1,0 +1,10 @@
+#!/bin/bash
+# The preview tool (harness/preview.mjs), capped at 20 calls per task.
+count_file=/tmp/.preview-calls
+n=$(( $(cat "$count_file" 2>/dev/null || echo 0) + 1 ))
+if [ "$n" -gt 20 ]; then
+  echo '{"error": "Preview limit reached: 20 calls per task."}'
+  exit 1
+fi
+echo "$n" > "$count_file"
+exec node /opt/userscript-arena/preview.mjs "$@"

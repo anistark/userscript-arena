@@ -1,0 +1,8 @@
+{
+  "task": "T1: Wikipedia article. Hide the left sidebar and widen the text.",
+  "match": ["https://en.wikipedia.org/wiki/*"],
+  "css": ".vector-column-start { display: none !important; }\n.mw-page-container-inner { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: 'siteNotice' 'pageContent' 'footer' !important; column-gap: 0 !important; }\n.mw-body { grid-template-columns: minmax(0, 1fr) min-content !important; }",
+  "js": "",
+  "check": "getComputedStyle(document.querySelector('.vector-column-start')).display === 'none' && document.querySelector('#mw-content-text').getBoundingClientRect().width >= 1050 && document.documentElement.scrollWidth <= innerWidth",
+  "notes": "First draft only hid the sidebar: text grew 857->948 px because Vector caps the text column at 59.25rem. The check caught it; the screenshot looked plausible."
+}

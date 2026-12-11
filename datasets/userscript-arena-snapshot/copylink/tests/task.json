@@ -1,0 +1,13 @@
+{
+  "id": "copylink",
+  "scorer": "v0",
+  "scorerTask": "t2",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "scroll",
+    "otherPage",
+    "back"
+  ]
+}

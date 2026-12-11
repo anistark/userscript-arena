@@ -1,0 +1,8 @@
+{
+  "task": "T3: Discourse thread. Highlight every post by the thread's author.",
+  "variant": "sturdy (CSS on the site's own topic-owner class)",
+  "match": ["https://meta.discourse.org/t/*"],
+  "css": ".topic-post.topic-owner > article { background: rgba(255, 191, 0, 0.15) !important; box-shadow: inset 4px 0 0 #f0a020 !important; }",
+  "js": "",
+  "check": "for every rendered .topic-post: highlighted (article background rgba(255,191,0,0.15)) iff article[data-user-id] equals the OP's user id; at least 3 posts rendered"
+}

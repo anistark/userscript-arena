@@ -1,0 +1,26 @@
+[
+  {
+    "key": "runs",
+    "slug": "",
+    "label": "Runs",
+    "script": "/assets/explorer.js"
+  },
+  {
+    "key": "tasks",
+    "slug": "tasks/",
+    "label": "Tasks",
+    "script": "/assets/tabs.js"
+  },
+  {
+    "key": "failure-modes",
+    "slug": "failure-modes/",
+    "label": "Failure modes",
+    "script": "/assets/tabs.js"
+  },
+  {
+    "key": "environment",
+    "slug": "environment/",
+    "label": "RL environment",
+    "script": "/assets/tabs.js"
+  }
+]

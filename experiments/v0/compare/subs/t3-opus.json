@@ -1,0 +1,5 @@
+{
+  "match": ["https://meta.discourse.org/*"],
+  "css": ".topic-post.topic-owner > article.boxed,\n.topic-post.post--topic-owner > article.boxed {\n  background-color: rgba(255, 196, 0, 0.14) !important;\n  box-shadow: inset 4px 0 0 #f0a800 !important;\n  border-radius: 6px;\n}\n.topic-post.topic-owner > article.boxed .topic-meta-data .names .username a,\n.topic-post.post--topic-owner > article.boxed .topic-meta-data .names .username a {\n  font-weight: 700;\n}\n.topic-post.topic-owner > article.boxed .topic-meta-data .names .username::after,\n.topic-post.post--topic-owner > article.boxed .topic-meta-data .names .username::after {\n  content: \"Author\";\n  margin-left: 0.4em;\n  padding: 0 0.4em;\n  font-size: 0.75em;\n  font-weight: 600;\n  line-height: 1.5;\n  border-radius: 3px;\n  background: #f0a800;\n  color: #fff;\n  vertical-align: middle;\n}\n",
+  "js": ""
+}

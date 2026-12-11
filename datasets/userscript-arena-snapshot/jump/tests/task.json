@@ -1,0 +1,15 @@
+{
+  "id": "jump",
+  "scorer": "pilot3",
+  "scorerTask": "jump",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "deepLink",
+    "typing",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

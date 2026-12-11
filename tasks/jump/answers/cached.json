@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/t/*"
+  ],
+  "css": "",
+  "js": "const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst author = (document.querySelector('.topic-post.topic-owner .names a, .topic-post.topic-owner [data-user-card]') || {}).textContent;\nconst hb = () => (document.querySelector('.d-header') || { getBoundingClientRect: () => ({ bottom: 60 }) }).getBoundingClientRect().bottom;\nconst byAuthor = (a) => { const n = a.querySelector('.names a, [data-user-card]'); return n && n.textContent === author; };\ndocument.addEventListener('keydown', async (e) => {\n  if (e.key !== 'n' && e.key !== 'N') return;\n  e.preventDefault();\n  const arts = () => [...document.querySelectorAll('.topic-post article[id^=\"post_\"]')];\n  const cur = (arts().find((a) => a.getBoundingClientRect().bottom > hb() + 5) || { id: 'post_0' }).id.slice(5) * 1;\n  for (let i = 0; i < 300; i++) { const t = arts().find((a) => +a.id.slice(5) > cur && byAuthor(a)); if (t) { scrollBy(0, t.getBoundingClientRect().top - hb() - 10); return; } scrollBy(0, innerHeight * 0.8); await sleep(350); }\n}, true);"
+}

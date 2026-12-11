@@ -1,0 +1,33 @@
+{#- Shared building blocks for the page sections. Import what you need:
+    {% from "components/ui.njk" import band, card, stat, cardGrid, codeBlock %} -#}
+
+{#- Class lists reused across sections -#}
+{%- set cardGrid = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 wide:grid-cols-4" -%}
+{%- set codeBlock = "m-0 overflow-x-auto rounded-[10px] border bg-bg p-3 font-mono text-[12.5px] leading-[1.55] whitespace-pre text-soft" -%}
+
+{#- A page band: eyebrow, heading, optional lead paragraph, then the caller's content.
+    `size` is "lg" on the overview and "md" elsewhere. Under a tab bar, pass top=false and no eyebrow:
+    the tab already names the section, so it comes in closer. Sections have no divider: they blend (main.css). -#}
+{% macro band(id="", eyebrow="", title="", sub="", size="lg", top=true) %}
+<section {% if id %}id="{{ id }}" {% endif %}class="px-pad {{ ('py-[clamp(56px,8vw,112px)]' if size == 'lg' else 'py-[clamp(40px,6vw,80px)]') if top else 'pt-[clamp(28px,4vw,48px)] pb-[clamp(40px,6vw,80px)]' }}">
+  {%- if eyebrow %}
+  <p class="{{ 'mb-2.5' if size == 'lg' else 'mb-2' }} text-sm font-semibold text-accent">{{ eyebrow }}</p>
+  {%- endif %}
+  <h2 class="font-extrabold {{ 'mb-3.5 text-[clamp(1.9rem,4vw,3.2rem)] leading-[1.08] tracking-[-.025em]' if size == 'lg' else 'mb-2.5 text-[clamp(1.6rem,3.2vw,2.5rem)] leading-[1.1] tracking-[-.02em]' }}">{{ title }}</h2>
+  {%- if sub %}
+  <p class="text-soft {{ 'mb-9 text-[clamp(1.05rem,1.5vw,1.25rem)]' if size == 'lg' else 'mb-[26px] text-[clamp(1rem,1.4vw,1.15rem)]' }}">{{ sub | safe }}</p>
+  {%- endif %}
+  {{ caller() }}
+</section>
+{% endmacro %}
+
+{#- A rounded content card -#}
+{% macro card(title, pad="p-[22px]", heading="mb-2 text-[19px]") %}
+<div class="rounded-[18px] border bg-panel {{ pad }}">
+  <h3 class="font-bold {{ heading }}">{{ title }}</h3>
+  {{ caller() }}
+</div>
+{% endmacro %}
+
+{#- A pill with a bold number -#}
+{% macro stat(n, label, size="lg") %}<span class="rounded-full border bg-panel text-soft {{ 'px-4 py-2 text-[15px]' if size == 'lg' else 'px-[15px] py-[7px] text-sm' }}"><b class="text-white tabular-nums">{{ n }}</b> {{ label }}</span>{% endmacro %}

@@ -1,0 +1,59 @@
+name: New task
+description: Propose a task for the arena before building it
+title: "Task: "
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A task is a request a real user would type, on a real page, plus the events that break naive scripts. See CONTRIBUTING.md for what makes a good one.
+  - type: textarea
+    id: request
+    attributes:
+      label: The request
+      description: Exactly what the model would see, in plain words. No selectors, no hints.
+      placeholder: Collapse long quotes in Discourse posts so I can skim threads.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The URL the snapshot comes from
+      placeholder: https://en.wikipedia.org/wiki/...
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: Can the page's content be redistributed?
+      description: The snapshot keeps the page's own license. See DATA_LICENSE.md.
+      options:
+        - Yes, openly licensed (for example Wikipedia, CC BY-SA)
+        - Yes, an app the project hosts
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: events
+    attributes:
+      label: Events
+      description: What happens after the script is injected, in order, and what the user should still see each time
+      placeholder: |
+        1. after: load the page and inject
+        2. reload: full reload
+        3. scroll: scroll to the bottom, posts load as you go
+    validations:
+      required: true
+  - type: textarea
+    id: trap
+    attributes:
+      label: The trap
+      description: What makes a first attempt fail, and why the snapshot alone doesn't reveal it
+    validations:
+      required: true
+  - type: textarea
+    id: pass
+    attributes:
+      label: Pass rule
+      description: How a checker decides, from the user's side, that the script worked

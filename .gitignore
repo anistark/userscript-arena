@@ -1,0 +1,21 @@
+# Private: the internal spec
+internal/
+
+# Harbor job output. The published run data is the site's run files (site/src/assets/runs, site/src/_data/runs.json).
+jobs/
+# Raw superseded trials hold local paths. scores.json in that folder summarizes them.
+experiments/superseded-scores/here-*/
+
+# Local work
+experiments/pilot4/work/
+
+# Local tooling and builds
+# Claude Code: the arena-* run agents are shared, the rest is local
+.claude/*
+!.claude/agents/
+node_modules/
+site/dist/
+__pycache__/
+.DS_Store
+.env
+runs/

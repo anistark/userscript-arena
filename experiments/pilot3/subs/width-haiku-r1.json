@@ -1,0 +1,5 @@
+{
+  "match": ["https://en.wikipedia.org/wiki/*"],
+  "css": ".vector-column-start { display: none !important; }\n.mw-page-container, .mw-page-container-inner, .mw-content-container { margin-left: 0 !important; padding-left: 0 !important; max-width: none !important; }\n.vector-page-toolbar, .vector-page-titlebar, .mw-body { margin-left: 0 !important; max-width: none !important; }\n.mw-body { width: 100% !important; box-sizing: border-box; }\n",
+  "js": ""
+}

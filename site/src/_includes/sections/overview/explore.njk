@@ -1,0 +1,46 @@
+{#- The landing page's last word: go look at the runs. Numbers come from the run data (_data/derived.ts). -#}
+{%- set h = derived.hero -%}
+{%- set cardLink = "group flex flex-col gap-2.5 rounded-2xl border bg-panel/80 p-4 text-ink no-underline transition-colors hover:border-accent" -%}
+<section class="px-pad py-[clamp(56px,8vw,112px)]">
+  <div class="relative overflow-hidden rounded-[24px] border border-accent/40 bg-linear-to-br from-accent/14 via-panel to-amber/10 p-[clamp(24px,4vw,56px)]">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <div>
+        <p class="mb-2.5 text-sm font-semibold text-accent">See it for yourself</p>
+        <h2 class="mb-3.5 text-[clamp(1.9rem,4vw,3.2rem)] leading-[1.08] font-extrabold tracking-[-.025em]">Every run is open to explore</h2>
+        {%- if h.runs %}
+        <p class="text-[clamp(1.05rem,1.5vw,1.25rem)] text-soft">{{ h.runs }} runs across {{ h.tasks }} tasks and {{ h.models | length }} models, each scored on {{ h.checks }} event checks. Open any run for the exact request, the events it passed and failed, the script it handed in and every step it took.</p>
+        {%- else %}
+        <p class="text-[clamp(1.05rem,1.5vw,1.25rem)] text-soft">The {{ h.tasks }} tasks are ready in Harbor, and model runs are next. Each run will show the exact request, the events it passed and failed, the script it handed in and every step it took.</p>
+        {%- endif %}
+      </div>
+      {#- Two linked cards, each with a small drawing of what you'll find: ranked bars, and run rows with event dots -#}
+      <div class="grid gap-3 sm:grid-cols-2 lg:w-[min(520px,42vw)]">
+        <a class="{{ cardLink }}" href="/leaderboard/">
+          <svg class="h-[72px] w-full" viewBox="0 0 200 72" fill="none" aria-hidden="true">
+            <defs><linearGradient id="cta-bar" x1="0" x2="1"><stop offset="0" stop-color="#6ea8ff"/><stop offset="1" stop-color="#f2b84b"/></linearGradient></defs>
+            {%- for w in [150, 118, 92, 70] %}
+            <rect x="0" y="{{ loop.index0 * 18 + 2 }}" width="22" height="12" rx="4" class="fill-raised stroke-line"/>
+            <text x="11" y="{{ loop.index0 * 18 + 11 }}" text-anchor="middle" class="fill-mute font-mono text-[8px] font-bold">{{ loop.index }}</text>
+            <rect x="30" y="{{ loop.index0 * 18 + 5 }}" width="170" height="6" rx="3" class="fill-bg"/>
+            <rect x="30" y="{{ loop.index0 * 18 + 5 }}" width="{{ w }}" height="6" rx="3" fill="url(#cta-bar)"/>
+            {%- endfor %}
+          </svg>
+          <span class="flex items-center justify-between gap-2"><b class="text-[17px]">Leaderboard</b><span class="text-accent transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span></span>
+          <span class="text-sm text-soft">How each model did on every task, with pass@k</span>
+        </a>
+        <a class="{{ cardLink }}" href="/explorer/">
+          <svg class="h-[72px] w-full" viewBox="0 0 200 72" fill="none" aria-hidden="true">
+            {%- for row in [[0, ["ok","ok","ok","ok","ok"]], [24, ["ok","no","ok","no","no"]], [48, ["ok","ok","ok","ok","no"]]] %}
+            <rect x="0" y="{{ row[0] }}" width="200" height="20" rx="6" class="fill-bg stroke-line"/>
+            <rect x="8" y="{{ row[0] + 7 }}" width="44" height="6" rx="3" class="fill-soft/40"/>
+            {%- for d in row[1] %}<rect x="{{ 64 + loop.index0 * 13 }}" y="{{ row[0] + 5 }}" width="9" height="10" rx="2.5" class="{{ 'fill-ok' if d == 'ok' else 'fill-no' }}"/>{% endfor %}
+            <rect x="{{ 172 }}" y="{{ row[0] + 7 }}" width="20" height="6" rx="3" class="{{ 'fill-ok' if loop.first else ('fill-amber' if loop.last else 'fill-no') }}"/>
+            {%- endfor %}
+          </svg>
+          <span class="flex items-center justify-between gap-2"><b class="text-[17px]">Explorer</b><span class="text-accent transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span></span>
+          <span class="text-sm text-soft">Every run, event by event, with its script and steps</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

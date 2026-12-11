@@ -1,0 +1,23 @@
+{#- The research log (_data/researchLog.json), one page per kind (route.kind, "" for all). The chips are links to those pages. -#}
+{%- set chip = "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border bg-bg px-3 py-[5px] text-[13px] font-semibold text-mute no-underline hover:text-ink aria-[current=page]:border-accent aria-[current=page]:bg-raised aria-[current=page]:text-ink" -%}
+{%- set kindColor = { "checker": "text-amber", "harness": "text-accent", "dataset": "text-ok" } -%}
+{%- set kindDot = { "checker": "bg-amber", "harness": "bg-accent", "dataset": "bg-ok" } -%}
+{#- At least a screen tall, so a kind click can always pin the chips at the top -#}
+<section id="log" class="min-h-[calc(100svh-4rem)] px-pad pb-[clamp(40px,6vw,80px)]">
+  {#- The filters stay pinned under the navbar while the entries scroll -#}
+  <nav data-route-bar class="sticky top-16 z-10 -mx-pad border-b bg-bg/82 px-pad py-2.5 backdrop-blur-md max-xs:top-[58px] mb-4 flex flex-wrap gap-1.5" aria-label="Kinds">
+    <a class="{{ chip }}" href="/log/"{% if not route.kind %} aria-current="page"{% endif %}>All <span class="text-mute tabular-nums">{{ derived.log.entries | length }}</span></a>
+    {%- for k in derived.log.kinds %}
+    <a class="{{ chip }} capitalize" href="/log/{{ k.kind }}/"{% if route.kind == k.kind %} aria-current="page"{% endif %}><span class="size-2 rounded-full {{ kindDot[k.kind] or 'bg-mute' }}" aria-hidden="true"></span>{{ k.kind }} <span class="text-mute tabular-nums">{{ k.count }}</span></a>
+    {%- endfor %}
+  </nav>
+  <ol class="grid gap-2" id="logEntries">
+    {%- for e in derived.log.entries %}{% if not route.kind or e.kind == route.kind %}
+    <li class="grid grid-cols-[104px_84px_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-xl border bg-panel px-3.5 py-3 text-[14.5px] max-[641px]:grid-cols-1" data-kind="{{ e.kind }}">
+      <time class="text-mute tabular-nums" datetime="{{ e.date }}">{{ e.day }}</time>
+      <span class="text-xs leading-[1.6rem] font-bold tracking-[.04em] uppercase {{ kindColor[e.kind] or 'text-mute' }}">{{ e.kind }}</span>
+      <div><b class="block">{{ e.title }}</b><span class="text-soft">{{ e.detail }}</span></div>
+    </li>
+    {%- endif %}{% endfor %}
+  </ol>
+</section>

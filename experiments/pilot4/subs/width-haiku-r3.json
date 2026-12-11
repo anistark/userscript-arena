@@ -1,0 +1,1 @@
+{"match":["https://en.wikipedia.org/wiki/*"],"css":".vector-column-start{display:none !important}.mw-page-container-inner{display:block !important;grid-template-columns:none !important}.mw-page-container{padding-left:44px !important}.mw-content-container{margin-left:0 !important;width:auto !important}.mw-body{grid-template-columns:minmax(0,1fr) 196px !important}","js":""}

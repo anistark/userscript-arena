@@ -1,0 +1,5 @@
+{
+  "match": ["*://*.wikipedia.org/*"],
+  "css": "/* Hide the left sidebar column (pinned main menu + contents) */\nhtml body .mw-page-container-inner > .vector-column-start {\n  display: none !important;\n}\n\n/* Let the article column span the grid track the sidebar used to occupy */\nhtml body .mw-page-container-inner > .mw-content-container {\n  grid-column: 1 / -1 !important;\n  max-width: none !important;\n  width: auto !important;\n  margin-left: 0 !important;\n  margin-right: 0 !important;\n}\n",
+  "js": ""
+}

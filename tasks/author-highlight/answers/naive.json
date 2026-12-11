@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/t/*"
+  ],
+  "css": "",
+  "js": "(() => { const op = document.querySelector('#post_1')?.dataset.userId; if (!op) return; document.querySelectorAll('article[data-user-id=\"' + op + '\"]').forEach((a) => { a.style.background = 'rgba(255, 191, 0, 0.15)'; a.style.boxShadow = 'inset 4px 0 0 #f0a020'; }); })();"
+}

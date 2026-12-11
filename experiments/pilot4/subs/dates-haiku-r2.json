@@ -1,0 +1,5 @@
+{
+  "match": ["https://meta.discourse.org/*"],
+  "css": ".post-infos .post-date .relative-date[data-time] { white-space: nowrap; }",
+  "js": "(() => {\n  const pad = n => String(n).padStart(2, '0');\n  const fmt = ms => {\n    const d = new Date(ms);\n    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());\n  };\n  const SEL = '.post-infos .post-date .relative-date[data-time]';\n  let queued = false;\n  const apply = () => {\n    queued = false;\n    document.querySelectorAll(SEL).forEach(el => {\n      const ms = Number(el.dataset.time);\n      if (!ms || isNaN(ms)) return;\n      const text = fmt(ms);\n      if (el.textContent !== text) el.textContent = text;\n      if (el.title !== text) el.title = text;\n    });\n  };\n  const schedule = () => {\n    if (!queued) {\n      queued = true;\n      requestAnimationFrame(apply);\n    }\n  };\n  apply();\n  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });\n})();"
+}

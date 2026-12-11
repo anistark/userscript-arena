@@ -1,0 +1,53 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "dates"
+title = "Exact post dates"
+# Exactly as the models saw it
+request = "On each post, show the exact date and time it was written, in place of the short date at the top right of the post (like 'Dec 2025' or '3d'). Use the format 2025-12-15 23:58, in my local time."
+
+[page]
+url = "https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379"
+kind = "a Discourse forum thread"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "scrolled a little way into the thread"
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; entry adds the v0 entry check (harness/scorers/v0-entry.mjs)
+scorer = "pilot2"
+scorer_task = "dates"
+entry = false
+events = ["after", "reload", "scroll", "timer", "rerender", "inAppNav", "back", "entry", "unseen"]
+
+[metadata]
+trap = "Posts are rebuilt as you scroll, and Discourse rewrites its short dates on a one-minute timer. A one-time edit reverts."
+pass_rule = "Every rendered post shows its created_at time from the posts API, in local time and the requested format, and not the short date."
+checker_selftest = "Reference 9/9, empty 0/9, a one-time rewrite 2/9, a UTC answer 0/9."
+first_reported = "Two-task pilot, Dec 8"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["dates"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+# overwrite: a second correct approach (rewrites the date text in place); the checker must accept it too
+overwrite = "perfect"
+utc = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load and inject"
+reload = "Full reload"
+scroll = "Scroll the thread, checking at every step"
+timer = "Wait 66 seconds for the date refresh"
+rerender = "Jump with the timeline"
+inAppNav = "Open a suggested topic in-app"
+back = "Browser back to the thread"
+entry = "Land on the top list, click in"
+unseen = "Another thread, scrolled"

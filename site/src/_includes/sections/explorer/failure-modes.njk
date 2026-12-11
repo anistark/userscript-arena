@@ -1,0 +1,26 @@
+{%- from "components/ui.njk" import band -%}
+{#- Only the modes some run is tagged with (scripts/build_site_data.py filters the vocabulary in site/explorer/failure-modes.json) -#}
+{%- set meta = derived.explorer.meta -%}
+{% call band("modes", "", "How the runs went wrong", "Each mode is a pattern found by reading the runs. A run can carry more than one. Tap a mode to list its runs.", "md", false) %}
+{%- if meta.modes | length %}
+<p class="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-mute">
+  <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-no" aria-hidden="true"></span>Cost the run events</span>
+  <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-amber" aria-hidden="true"></span>Worth knowing, the run may still have passed</span>
+</p>
+<div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-2.5">
+  {%- for m in meta.modes %}
+  <a class="grid min-h-[72px] grid-cols-[52px_minmax(0,1fr)] gap-x-3 gap-y-0.5 rounded-[14px] border bg-panel px-3.5 py-3 text-left text-ink no-underline hover:border-accent" href="/explorer/?mode={{ m.id }}" title="{{ derived.modeCounts[m.id] }} runs">
+    <b class="row-span-2 self-center text-[26px] font-extrabold tabular-nums {{ 'text-no' if m.kind == 'fail' else 'text-amber' }}">{{ derived.modeCounts[m.id] }}</b>
+    <span class="text-[15px] font-bold">{{ m.t }}</span>
+    <em class="text-[13px] leading-[1.45] text-mute not-italic">{{ m.d }}</em>
+  </a>
+  {%- endfor %}
+</div>
+{%- else %}
+<div class="grid place-items-center gap-2 rounded-[20px] border border-dashed bg-panel/70 px-6 py-10 text-center">
+  <svg class="size-9 text-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+  <p class="text-[17px] font-semibold">No runs tagged yet</p>
+  <p class="text-sm text-soft">Modes appear here once the {{ derived.hero.runs }} runs have been read and their failures named.</p>
+</div>
+{%- endif %}
+{% endcall %}

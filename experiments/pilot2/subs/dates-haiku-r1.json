@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/t/*"
+  ],
+  "css": ".topic-post .post-info.post-date .relative-date { white-space: nowrap; }\n",
+  "js": "(() => {\n  const SEL = '.topic-post .post-info.post-date .relative-date[data-time]';\n  const pad = (n) => String(n).padStart(2, '0');\n\n  const fmt = (ms) => {\n    const d = new Date(ms);\n    if (Number.isNaN(d.getTime())) return null;\n    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +\n      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());\n  };\n\n  const apply = () => {\n    document.querySelectorAll(SEL).forEach((el) => {\n      const text = fmt(Number(el.dataset.time));\n      if (!text) return;\n      const only = el.childNodes.length === 1 ? el.firstChild : null;\n      if (only && only.nodeType === Node.TEXT_NODE) {\n        if (only.nodeValue !== text) only.nodeValue = text;\n      } else if (el.textContent !== text) {\n        el.textContent = text;\n      }\n    });\n  };\n\n  let queued = false;\n  const schedule = () => {\n    if (queued) return;\n    queued = true;\n    requestAnimationFrame(() => {\n      queued = false;\n      apply();\n    });\n  };\n\n  apply();\n  new MutationObserver(schedule).observe(document.body, {\n    childList: true,\n    subtree: true,\n    characterData: true,\n  });\n})();\n"
+}

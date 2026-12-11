@@ -1,0 +1,3 @@
+{"match":["*://*.wikipedia.org/*"],
+"css":".mw-page-container-inner > .vector-column-start { display: none !important; }\n.mw-page-container-inner { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: 'siteNotice' 'pageContent' 'footer' !important; }\n.mw-page-container-inner > .mw-content-container, .mw-page-container-inner > .mw-footer-container { max-width: none !important; min-width: 0; }\n.mw-content-container > main.mw-body { grid-template-columns: minmax(0, 1fr) min-content !important; max-width: none !important; }\n.mw-body .vector-body, .mw-body .mw-body-content, .mw-body .mw-body-header, .mw-body .vector-page-toolbar { max-width: none !important; }\n",
+"js":""}

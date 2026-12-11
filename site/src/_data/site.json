@@ -1,0 +1,26 @@
+{
+  "name": "Userscript Arena",
+  "social": [
+    {
+      "name": "X",
+      "icon": "x",
+      "url": "https://x.com/kranirudha"
+    },
+    {
+      "name": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/anistark/userscript-arena"
+    }
+  ],
+  "repo": "https://github.com/anistark/userscript-arena",
+  "license": {
+    "code": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    "data": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  }
+}

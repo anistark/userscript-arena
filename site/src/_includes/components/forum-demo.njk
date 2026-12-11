@@ -1,0 +1,28 @@
+{%- from "components/ui.njk" import codeBlock -%}
+{#- A mock forum where a naive and a sturdy script face reloads, scrolls, re-renders and in-app navigation.
+    Behaviour: scripts/components/forum-demo.ts -#}
+<div class="mt-4 overflow-hidden rounded-[18px] 2xl:mt-0 border bg-panel shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)]" id="try" aria-label="Live demo">
+  <div class="flex items-center gap-2.5 border-b bg-chrome px-3.5 py-2.5">
+    <div class="flex gap-1.5"><i class="size-2.5 rounded-full bg-knob"></i><i class="size-2.5 rounded-full bg-knob"></i><i class="size-2.5 rounded-full bg-knob"></i></div>
+    <div class="flex-1 truncate rounded-lg border bg-bg px-2.5 py-[5px] font-mono text-[13px] text-mute" id="url">forum.test/t/welcome-thread</div>
+    <div class="inline-flex rounded-[10px] border bg-bg p-[3px]" role="group" aria-label="Script">
+      {%- for s in [["naive", "Naive"], ["sturdy", "Sturdy"]] %}
+      <button class="min-h-8 rounded-[7px] px-3 py-1.5 text-[13px] font-semibold text-mute aria-pressed:bg-raised aria-pressed:text-ink" data-script="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s[1] }}</button>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="group flex min-h-[330px] flex-col gap-2.5 bg-bg p-3.5" id="screen" aria-live="polite"></div>
+    <div class="flex flex-col gap-3.5 border-t p-4 md:border-t-0 md:border-l">
+      <h3 class="text-[13px] font-semibold text-mute">Request: highlight every post by the thread's author</h3>
+      <div class="grid grid-cols-2 gap-2">
+        {%- for ev in [["reload", "Reload"], ["scroll", "Scroll"], ["rerender", "Re-render"], ["nav", "Navigate away and back"]] %}
+        <button class="flex min-h-11 items-center justify-between gap-2 rounded-[10px] border bg-raised p-2.5 text-left text-sm font-semibold hover:border-accent" data-ev="{{ ev[0] }}">{{ ev[1] }} <span class="text-[15px] data-[r=no]:text-no data-[r=ok]:text-ok"></span></button>
+        {%- endfor %}
+      </div>
+      <div class="min-h-[66px] rounded-xl border bg-raised px-3.5 py-3 text-sm text-soft" id="verdict"><b class="mb-0.5 block text-xl text-white">Fire an event</b>See if the highlight survives.</div>
+      <pre class="{{ codeBlock }}" id="code"></pre>
+      <p class="text-[13px] text-mute">The page swaps posts in and out as you scroll, like Discourse. The script is re-run only on a full reload, like a real extension.</p>
+    </div>
+  </div>
+</div>

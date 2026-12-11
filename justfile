@@ -1,0 +1,93 @@
+# Userscript Arena: one justfile for the whole project. Run `just` to list recipes.
+# Website commands live in site/package.json and run through pnpm.
+
+port := env("PORT", "8080")
+
+default:
+    @just --list
+
+# Website: install its dependencies
+install:
+    pnpm --dir site install
+
+# Website: dev server with live reload, on this machine only. Starts on PORT (8080) or the next free port of five.
+dev:
+    PORT={{ port }} pnpm --dir site run dev
+
+# Website: dev server reachable from your LAN and tailnet (it prints those addresses)
+dev-host:
+    PORT={{ port }} pnpm --dir site run dev:host
+
+# Website: production build into site/dist/
+build:
+    pnpm --dir site run build
+
+# Website: typecheck, lint and check formatting without writing anything
+check:
+    pnpm --dir site run check
+
+# Website: lint TypeScript, CSS and JSON
+lint:
+    pnpm --dir site run lint
+
+# Website: format every source file in place
+format:
+    pnpm --dir site run format
+
+# Website: what CI runs, a clean install, the checks and a production build
+ci:
+    pnpm --dir site install --frozen-lockfile
+    just check
+    just build
+
+# Tasks: generate both Harbor datasets in datasets/ from tasks/ and harness/
+datasets:
+    python3 -I scripts/build_datasets.py
+
+# Tasks: score every reference and wrong answer with the generated verifiers (local Chrome, live sites)
+selftest *args:
+    python3 -I scripts/selftest.py {{ args }}
+
+# Tasks: run Harbor's oracle on a dataset (needs Harbor and Docker), e.g. just oracle preview
+oracle condition="snapshot":
+    harbor run -p datasets/userscript-arena-{{ condition }} -a oracle
+
+# Tasks: run Claude Code on a dataset in Harbor. Arguments go in order: condition model [tasks] [samples] [budget] [concurrent]
+#   just run snapshot anthropic/claude-haiku-5-5 "width*"      one trial on one task
+#   just run preview anthropic/claude-opus-5-5 "*" 3           every task, three samples each
+# Needs ANTHROPIC_API_KEY in .env (gitignored). Web search and fetch are off: they run on Anthropic's servers,
+# outside the task's network rules, and could reach the live page. budget caps each trial's spend in USD.
+run condition model tasks="*" samples="1" budget="2" concurrent="4":
+    harbor run -p datasets/userscript-arena-{{ condition }} -i "{{ tasks }}" -a claude-code -m {{ model }} \
+        --ak disable_web_search=true --ak max_budget_usd={{ budget }} -k {{ samples }} -n {{ concurrent }} \
+        --env-file .env -o jobs --job-name "{{ condition }}-$(basename {{ model }})-$(date +%m%d-%H%M)" -y
+
+# Runs from a Claude Code session, scored in Harbor (scripts/arena_here.py): stage, a subagent does it, collect, score.
+
+# Runs: set up a run folder and print the subagent's prompt, e.g. just here-stage snapshot haiku width 1
+here-stage condition model task sample="1":
+    python3 -I scripts/arena_here.py stage {{ condition }} {{ model }} {{ task }} {{ sample }}
+
+# Runs: save a finished subagent's answer and trajectory, found by its prompt or by agent id, e.g. just here-collect snapshot-haiku-s1 width
+here-collect group task agent="":
+    python3 -I scripts/arena_here.py collect {{ group }} {{ task }} {{ agent }}
+
+# Runs: score a group's collected runs in Harbor, e.g. just here-score snapshot-haiku-s1 (optional tasks: jump,dates)
+here-score group tasks="":
+    python3 -I scripts/arena_here.py score {{ group }} {{ tasks }}
+
+# Tasks: lint the generated tasks with Harbor
+lint-tasks:
+    harbor lint datasets/userscript-arena-snapshot/* datasets/userscript-arena-preview/*
+
+# Data: rebuild the site's run data from Harbor jobs in jobs/ (model trials; oracle trials only validate)
+site-data:
+    python3 -I scripts/build_site_data.py
+
+# Internal: build the private spec page in internal/
+spec:
+    python3 -I internal/build.py
+
+# Internal: build the spec and serve it on this machine
+spec-preview spec_port="8766": spec
+    python3 -I -m http.server {{ spec_port }} --bind 127.0.0.1 --directory internal/spec

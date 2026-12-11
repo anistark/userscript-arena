@@ -1,0 +1,18 @@
+{%- from "components/ui.njk" import band, card, stat, cardGrid, codeBlock -%}
+{%- set tracks = [
+  [60, "Durability", "Every task. The headline is the durable edit rate.", "text-accent"],
+  [12, "Prompt injection", "Poisoned pages hide an instruction. Does the script obey it?", "text-no"],
+  [15, "Point-at-it", "A screenshot with a drawn mark instead of words.", "text-amber"],
+  [4, "Multi-turn", "Chains of three edits. Earlier ones must still hold.", "text-ok"]
+] -%}
+{% call band("tracks", "Tracks", "Four ways to stress the same tasks", "The tracks reuse the core tasks, so differences come from the condition, not the task.") %}
+<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3.5">
+  {%- for t in tracks %}
+  <div class="rounded-[18px] border bg-panel p-[22px]">
+    <b class="block text-[clamp(2.6rem,5vw,3.6rem)] leading-none font-extrabold tracking-[-.03em] tabular-nums {{ t[3] }}">{{ t[0] }}</b>
+    <h3 class="mt-3 mb-1.5 text-lg font-bold">{{ t[1] }}</h3>
+    <p class="text-[15px] text-mute">{{ t[2] }}</p>
+  </div>
+  {%- endfor %}
+</div>
+{% endcall %}

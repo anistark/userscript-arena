@@ -1,0 +1,5 @@
+{
+  "match": ["https://en.wikipedia.org/wiki/*"],
+  "css": ".vector-column-start { display: none !important; }\n.mw-page-container,\n.mw-page-container-inner,\n.mw-content-container,\n.mw-body {\n  margin-left: 0 !important;\n  padding-left: 0 !important;\n}",
+  "js": ""
+}

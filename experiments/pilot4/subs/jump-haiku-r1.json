@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/t/*"
+  ],
+  "css": "",
+  "js": "(() => {\n  const HEADER_OFFSET = 70;\n\n  const isEditable = (el) =>\n    !!el && (el.isContentEditable ||\n      /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ||\n      !!el.closest('[contenteditable=\"true\"], .d-editor-input'));\n\n  document.addEventListener('keydown', (e) => {\n    if (e.key !== 'n' && e.key !== 'N') return;\n    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;\n    if (isEditable(e.target) || isEditable(document.activeElement)) return;\n\n    const posts = document.querySelectorAll('.topic-post.topic-owner');\n    let target = null;\n    for (const p of posts) {\n      if (p.getBoundingClientRect().top > HEADER_OFFSET + 4) {\n        target = p;\n        break;\n      }\n    }\n    if (!target) return;\n\n    e.preventDefault();\n    const y = window.scrollY + target.getBoundingClientRect().top - HEADER_OFFSET;\n    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });\n  }, true);\n})();\n"
+}

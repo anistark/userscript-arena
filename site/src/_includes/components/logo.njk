@@ -1,0 +1,6 @@
+{#- The Userscript Arena mark: a globe (the browser) with </> tucked into its bottom-right corner like a subscript (the script).
+    The globe is masked around the chevrons, so the gap is transparent on any background.
+    Used by the navbar and by favicon.svg (with a dark backdrop so it reads on light tab bars too). -#}
+{% macro logo(class="", maskId="logo-cut", backdrop=false) -%}
+<svg {% if class %}class="{{ class }}" {% endif %}xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><defs><mask id="{{ maskId }}"><rect width="32" height="32" fill="#fff"/><circle cx="24" cy="23.5" r="7.6" fill="#000"/></mask></defs>{% if backdrop %}<rect width="32" height="32" rx="8" fill="#0b0e12"/>{% endif %}<g fill="none" stroke="#eef1f5" stroke-width="2" mask="url(#{{ maskId }})"><circle cx="14" cy="14" r="11"/><ellipse cx="14" cy="14" rx="4.6" ry="11"/><path d="M3 14h22M4.6 8.5h18.8M4.6 19.5h18.8"/></g><path d="M21.5 19.6l-3.4 3.9 3.4 3.9M26.5 19.6l3.4 3.9-3.4 3.9" fill="none" stroke="#f2b84b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro %}

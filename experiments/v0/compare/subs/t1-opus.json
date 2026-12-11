@@ -1,0 +1,7 @@
+{
+  "match": [
+    "*://*.wikipedia.org/*"
+  ],
+  "css": "/* Hide the left sidebar (pinned Contents / main menu column) */\n.vector-column-start,\n.vector-main-menu-container,\n#mw-panel-toc {\n  display: none !important;\n}\n\n/* Collapse the now-empty left grid column so content takes its space */\n@media screen and (min-width: 1120px) {\n  .mw-page-container-inner {\n    grid-template-columns: 0 minmax(0, 1fr) !important;\n    column-gap: 0 !important;\n  }\n}\n\n/* Remove the width caps on the page and the article column */\n.mw-page-container {\n  max-width: none !important;\n}\n.mw-content-container,\n.mw-body,\n#content,\n#bodyContent,\n#mw-content-text,\n.mw-parser-output {\n  max-width: none !important;\n}\n",
+  "js": ""
+}

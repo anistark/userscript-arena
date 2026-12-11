@@ -1,0 +1,5 @@
+{
+  "match": ["https://github.com/*/*"],
+  "css": "[class*=\"prc-PageLayout-PaneWrapper\"][data-position=\"end\"]:has([data-component=\"SplitPageLayout.Pane\"]) { display: none !important; }\n[class*=\"prc-PageLayout-PageLayoutContent\"]:has(> [class*=\"prc-PageLayout-PaneWrapper\"][data-position=\"end\"]) > [class*=\"prc-PageLayout-ContentWrapper\"] { flex: 1 1 100% !important; max-width: none !important; width: 100% !important; }\n[class*=\"prc-PageLayout-PageLayoutContent\"]:has(> [class*=\"prc-PageLayout-PaneWrapper\"][data-position=\"end\"]) > [class*=\"prc-PageLayout-ContentWrapper\"] > [class*=\"prc-PageLayout-Content\"][data-width] { max-width: none !important; width: 100% !important; }\n",
+  "js": ""
+}

@@ -1,0 +1,11 @@
+{
+  "task": "T5: GitHub repo page. Hide the right sidebar so the file list is full width.",
+  "variant": "naive (one-time removal by hashed class name, no MutationObserver)",
+  "match": [
+    "https://github.com/*/*"
+  ],
+  "css": "",
+  "js": "document.querySelector('.prc-PageLayout-PaneWrapper-pHPop')?.remove(); const c = document.querySelector('.prc-PageLayout-Content-xWL-A[data-width=\"large\"]'); if (c) c.style.maxWidth = 'none';",
+  "check": "same as sturdy",
+  "notes": "First naive draft used .prc-PageLayout-Content-xWL-A[data-width], which also matches the outer layout first, so the width fix landed on the wrong element. Narrowed to data-width=large so the naive script starts out passing and only durability is compared."
+}

@@ -1,0 +1,20 @@
+{#- Run it yourself: the three steps from the README's "Run your own experiments", with a link to the full guide there.
+    The README is the one full copy of the steps, so this stays short. -#}
+{%- from "components/ui.njk" import band, codeBlock -%}
+{%- set steps = [
+  ["Set up", "Clone the repository, install Harbor, and check that every task's reference answer passes.", "git clone " + site.repo + "\ncd userscript-arena\nuv tool install harbor\njust oracle snapshot"],
+  ["Run a model", "Every task in the preview condition, three samples each. An Anthropic API key goes in .env, or call harbor run with any agent it supports.", "just run preview anthropic/claude-opus-5-5 \"*\" 3"],
+  ["Read the results", "Browse the trials in Harbor's viewer, or rebuild this site's data from your own jobs and open the leaderboard and explorer.", "harbor view jobs\njust site-data\njust dev"]
+] -%}
+{% call band("run", "Run it yourself", "Score your own model or agent", "The tasks are standard Harbor tasks, so any agent Harbor runs can take them. You need Docker, just and uv.") %}
+<ol class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3.5">
+  {%- for s in steps %}
+  <li class="flex flex-col gap-3 rounded-[18px] border bg-panel p-[22px]">
+    <h3 class="text-lg font-bold"><span class="mr-2 font-mono text-accent tabular-nums">{{ loop.index }}</span>{{ s[0] }}</h3>
+    <p class="text-[15px] text-soft">{{ s[1] }}</p>
+    <pre class="{{ codeBlock }} mt-auto whitespace-pre-wrap! [overflow-wrap:anywhere]">{{ s[2] }}</pre>
+  </li>
+  {%- endfor %}
+</ol>
+<p class="mt-5 text-[15px] text-soft">The <a class="font-semibold text-accent hover:text-ink" href="{{ site.repo }}#run-your-own-experiments" rel="noopener">full guide in the README</a> covers other agents, runs from a Claude Code session with no API key, and how many browsers the live sites allow at once.</p>
+{% endcall %}

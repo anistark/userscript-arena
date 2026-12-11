@@ -1,0 +1,180 @@
+/** Values computed from meta.json and runs.json at build time, shared by the templates. */
+
+import { readFileSync } from "node:fs";
+import type { ExplorerData, LogEntry, Meta, Run } from "../scripts/lib/types.ts";
+
+// Read from disk on every build (not imported): the dev server re-runs this file when the data changes
+const readJson = (name: string): unknown =>
+  JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
+const metaJson = readJson("./meta.json");
+const researchLogJson = readJson("./researchLog.json");
+const runsJson = readJson("./runs.json");
+
+const meta = metaJson as unknown as Meta;
+const researchLog = researchLogJson as LogEntry[];
+const MODEL_ORDER: Record<string, number> = { opus: 0, fable: 1, haiku: 2, sonnet: 3 };
+/** Model ids carry the version (opus-5-5): order by the family */
+const modelRank = (id: string) => MODEL_ORDER[id.split("-")[0] ?? id] ?? 9;
+const COND_ORDER: Record<string, number> = { snap: 0, prev: 1, prev2: 2 };
+const taskOrder = Object.fromEntries(meta.tasks.map((t, i) => [t.id, i]));
+
+/** Ablation first, then by task, model, condition and run number. The drawer's previous/next follows this. */
+const runs = [...(runsJson as unknown as Run[])].sort(
+  (a, b) =>
+    (a.exp === b.exp ? 0 : a.exp === "abl" ? -1 : 1) ||
+    (taskOrder[a.task] ?? 0) - (taskOrder[b.task] ?? 0) ||
+    modelRank(a.model) - modelRank(b.model) ||
+    (COND_ORDER[a.cond] ?? 9) - (COND_ORDER[b.cond] ?? 9) ||
+    a.r - b.r,
+);
+
+const explorer: ExplorerData = { meta, runs };
+
+/** The research log page: entries in date order, and the kinds present with their counts for its filters. */
+const dayLabel = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const log = {
+  entries: [...researchLog]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((e) => ({ ...e, day: dayLabel.format(new Date(`${e.date}T00:00:00Z`)) })),
+  kinds: [...new Set(researchLog.map((e) => e.kind))].map((kind) => ({
+    kind,
+    count: researchLog.filter((e) => e.kind === kind).length,
+  })),
+  /** One page per kind, /log/ for all of them: the log's filter is a route, like the explorer's tabs */
+  routes: [
+    { kind: "", slug: "" },
+    ...[...new Set(researchLog.map((e) => e.kind))].map((kind) => ({ kind, slug: `${kind}/` })),
+  ],
+};
+
+const listOf = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : (items[0] ?? "");
+
+const checks = runs.reduce((s, r) => s + r.of, 0);
+const passed = runs.reduce((s, r) => s + r.pass, 0);
+
+/** The run explorer's hero panel: totals, and perfect runs per model across every experiment. */
+const hero = {
+  runs: runs.length,
+  tasks: meta.tasks.length,
+  /** "Wikipedia, Discourse and GitHub", without a serial comma, as the site's copy writes lists */
+  sites: listOf([...new Set(meta.tasks.map((t) => t.site))]),
+  siteCount: new Set(meta.tasks.map((t) => t.site)).size,
+  checks,
+  passedPct: checks ? Math.round((passed / checks) * 100) : 0,
+  fixes: researchLog.filter((l) => l.kind === "checker" || l.kind === "harness").length,
+  checkerFixes: researchLog.filter((l) => l.kind === "checker").length,
+  harnessFixes: researchLog.filter((l) => l.kind === "harness").length,
+  /** Perfect runs on the hard tasks (the copy-link control left out), snapshot only vs with the preview.
+      Null until both conditions have runs. */
+  lift: (() => {
+    // Only model and task pairs that ran in both conditions, so the two counts share a base
+    const both = (r: Run) =>
+      ["snap", "prev"].every((c) =>
+        runs.some(
+          (o) => o.cond === c && o.model === r.model && o.task === r.task && o.exp === r.exp,
+        ),
+      );
+    const hard = runs.filter((r) => r.task !== "copylink" && both(r));
+    const of = (cond: string) => hard.filter((r) => r.cond === cond);
+    if (!of("snap").length || !of("prev").length) return null;
+    const perfect = (cond: string) => of(cond).filter((r) => r.perfect).length;
+    return { snapshot: perfect("snap"), preview: perfect("prev"), of: of("snap").length };
+  })(),
+  /** Oracle trials in Harbor: the reference answers, run to validate the tasks */
+  validation: meta.validation ?? {
+    oracle_trials: 0,
+    oracle_passed: 0,
+  },
+  models: meta.models.map((m) => {
+    const own = runs.filter((r) => r.model === m.id);
+    const perfect = own.filter((r) => r.perfect).length;
+    return {
+      name: m.name,
+      perfect,
+      runs: own.length,
+      pct: own.length ? Math.round((perfect / own.length) * 100) : 0,
+    };
+  }),
+};
+
+const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "Model comparison, Dec 7" -> 2026-12-07: the date a task first ran, for ordering newest first */
+const addedOn = (first: string) => {
+  const m = first.match(/\b([A-Z][a-z]{2}) (\d{1,2})\b/);
+  const month = m ? MONTHS.indexOf(m[1] ?? "") : -1;
+  return m && month >= 0
+    ? `2026-${String(month + 1).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`
+    : "";
+};
+const models = [...meta.models].sort((a, b) => modelRank(a.id) - modelRank(b.id));
+const cell = (own: Run[]) => ({ perfect: own.filter((r) => r.perfect).length, runs: own.length });
+
+/** One page per task (/explorer/tasks/<id>/): the spec, how each model did in each condition, and each event's pass rate */
+const taskPages = meta.tasks
+  .map((t) => {
+    const own = runs.filter((r) => r.task === t.id);
+    const perfect = own.filter((r) => r.perfect).length;
+    const added = addedOn(t.first);
+    return {
+      ...t,
+      added,
+      addedLabel: added ? dayLabel.format(new Date(`${added}T00:00:00Z`)) : "",
+      runs: own.length,
+      perfect,
+      pct: pct(perfect, own.length),
+      models: models.map((m) => ({
+        name: m.name,
+        snap: cell(own.filter((r) => r.model === m.id && r.cond === "snap")),
+        prev: cell(own.filter((r) => r.model === m.id && r.cond === "prev")),
+      })),
+      events: t.events.map(([name, label]) => {
+        const scored = own.filter((r) => r.ev[name] && r.ev[name][0] !== null);
+        const ok = scored.filter((r) => r.ev[name]?.[0]).length;
+        return { name, label, passed: ok, scored: scored.length, pct: pct(ok, scored.length) };
+      }),
+    };
+  })
+  .sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
+
+/** The leaderboard hero's three cards: the best model, what the preview adds, and the hardest task */
+const leaderboard = (() => {
+  const byModel = hero.models
+    .filter((m) => m.runs)
+    .sort((a, b) => b.pct - a.pct || b.perfect - a.perfect);
+  const hardest = [...taskPages].filter((t) => t.runs).sort((a, b) => a.pct - b.pct)[0] ?? null;
+  const lift = hero.lift && {
+    snapshot: pct(hero.lift.snapshot, hero.lift.of),
+    preview: pct(hero.lift.preview, hero.lift.of),
+    of: hero.lift.of,
+  };
+  return { top: byModel[0] ?? null, runnerUp: byModel[1] ?? null, lift, hardest };
+})();
+
+export default {
+  explorer,
+  hero,
+  log,
+  stats: [
+    [runs.length, "runs"],
+    [meta.tasks.length, "tasks"],
+    [new Set(runs.map((r) => r.model)).size, "models"],
+    [runs.reduce((s, r) => s + r.of, 0), "event checks"],
+    [
+      researchLog.filter((l) => l.kind === "checker" || l.kind === "harness").length,
+      "checker and harness fixes",
+    ],
+  ],
+  taskRuns: Object.fromEntries(
+    meta.tasks.map((t) => [t.id, runs.filter((r) => r.task === t.id).length]),
+  ),
+  modeCounts: Object.fromEntries(meta.modes.map((m) => [m.id, (meta.tags[m.id] ?? []).length])),
+  taskPages,
+  leaderboard,
+};

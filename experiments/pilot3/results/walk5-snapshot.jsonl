@@ -1,0 +1,12 @@
+{"file":"subs/jump-opus-r1.json","correct":2,"steps":[4,7,"31?(at null)"]}
+{"file":"subs/jump-opus-r2.json","correct":2,"steps":[4,7,"31?(at 20)"]}
+{"file":"subs/jump-opus-r3.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-sonnet-r1.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-sonnet-r2.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-sonnet-r3.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-haiku-r1.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-haiku-r2.json","correct":0,"steps":["4?(at null)"]}
+{"file":"subs/jump-haiku-r3.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-fable-r1.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-fable-r2.json","correct":0,"steps":["4?(at 1)"]}
+{"file":"subs/jump-fable-r3.json","correct":5,"steps":[4,7,31,43,46]}

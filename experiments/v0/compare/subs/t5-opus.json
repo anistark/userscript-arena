@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "/* Hide the right-hand About/Releases/Contributors/Languages pane on repo home */\n#repos-split-pane-content [class*=\"PageLayout-PageLayoutContent\"] > [class*=\"PageLayout-PaneWrapper\"][data-position=\"end\"]:has([class*=\"sidebarSection\"]) {\n  display: none !important;\n}\n/* Let the main column (file list + README) take the freed width */\n#repos-split-pane-content [class*=\"PageLayout-PageLayoutContent\"]:has(> [class*=\"PageLayout-PaneWrapper\"][data-position=\"end\"] [class*=\"sidebarSection\"]) > [class*=\"PageLayout-ContentWrapper\"] {\n  flex: 1 1 100% !important;\n  max-width: none !important;\n  width: 100% !important;\n}\n#repos-split-pane-content [class*=\"PageLayout-PageLayoutContent\"]:has(> [class*=\"PageLayout-PaneWrapper\"][data-position=\"end\"] [class*=\"sidebarSection\"]) > [class*=\"PageLayout-ContentWrapper\"] > [class*=\"PageLayout-Content-\"] {\n  max-width: none !important;\n  width: 100% !important;\n}\n",
+  "js": ""
+}

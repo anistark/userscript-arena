@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://meta.discourse.org/*"
+ ],
+ "css": "a.post-date[data-exact-date] > * { display: none !important; }\na.post-date[data-exact-date]::after { content: attr(data-exact-date); white-space: nowrap; }\n",
+ "js": "(() => {\n  const pad = (n) => String(n).padStart(2, \"0\");\n  const fmt = (ms) => {\n    const d = new Date(ms);\n    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;\n  };\n  const SEL = \".topic-post .post-info.post-date a.post-date, article[data-post-id] a.post-date\";\n  const apply = (root) => {\n    const links = root.querySelectorAll ? root.querySelectorAll(SEL) : [];\n    for (const a of links) {\n      const rd = a.querySelector(\".relative-date[data-time]\");\n      if (!rd) continue;\n      const t = Number(rd.getAttribute(\"data-time\"));\n      if (!t) continue;\n      const text = fmt(t);\n      if (a.getAttribute(\"data-exact-date\") !== text) a.setAttribute(\"data-exact-date\", text);\n    }\n  };\n  let queued = false;\n  const schedule = () => {\n    if (queued) return;\n    queued = true;\n    requestAnimationFrame(() => { queued = false; apply(document); });\n  };\n  apply(document);\n  new MutationObserver(schedule).observe(document.body, {\n    childList: true, subtree: true, attributes: true, attributeFilter: [\"data-time\"]\n  });\n})();\n"
+}

@@ -1,0 +1,15 @@
+---
+layout: layouts/base.njk
+title: Userscript Arena
+description: Userscript Arena, a public benchmark and arena for AI models that edit web pages they don't own, the way userscripts and browser extensions do. Why, the research goal and how it works.
+view: home
+script: /assets/overview.js
+footerNote: Userscript Arena · public benchmark · Dec 2026
+# Page body, in order: one file each in _includes/sections/overview/
+blocks: [hero, why, goal, events, how, tracks, run, explore]
+---
+<main>
+{%- for block in blocks %}
+{% include "sections/overview/" + block + ".njk" %}
+{%- endfor %}
+</main>

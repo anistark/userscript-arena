@@ -1,0 +1,3 @@
+{"match":["*://*.wikipedia.org/*"],
+"css":"/* Hide the left sidebar column (contents / main menu) */\n.mw-page-container-inner > .vector-column-start { display: none !important; }\n/* Let the content area span the freed grid column */\n.mw-page-container-inner > .mw-content-container { grid-column: 1 / -1 !important; }\n/* Lift the article's fixed width cap so the text fills the freed space */\n.mw-content-container > main.mw-body { grid-template-columns: minmax(0, 1fr) min-content !important; }\n.mw-content-container, .mw-body, .mw-body-content { max-width: none !important; }\n",
+"js":""}

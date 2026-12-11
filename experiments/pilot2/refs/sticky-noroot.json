@@ -1,0 +1,1 @@
+{"match": ["https://en.wikipedia.org/wiki/*"], "css": ".mw-parser-output table.wikitable > thead { position: sticky; top: 0; z-index: 3; }", "js": ""}

@@ -1,0 +1,110 @@
+[
+  {
+    "date": "2026-12-07",
+    "kind": "harness",
+    "title": "Back/forward cache broke the back event",
+    "detail": "Disabled the cache in the test browser, so back always reloads and re-injects."
+  },
+  {
+    "date": "2026-12-07",
+    "kind": "harness",
+    "title": "Scroll to the bottom stopped short",
+    "detail": "Scroll until the thread’s last post (from the API) is rendered."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "harness",
+    "title": "Parallel scorers shared one browser",
+    "detail": "Each scorer asks Chrome for its own free port."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "checker",
+    "title": "Text drawn with CSS ::after was invisible to the checker",
+    "detail": "Read what the reader sees, including pseudo-element text. Found by reading two correct answers that failed."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "checker",
+    "title": "Jump checker misread the current post, and so did the reference",
+    "detail": "Measure against a reading line below the header, chained from the last expected post."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "checker",
+    "title": "A 2-second settle judged scripts mid-search",
+    "detail": "5-second settle. Every jump answer re-scored, one published failure mode retracted."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "checker",
+    "title": "The next table’s pinned headings looked like old headings lingering",
+    "detail": "Only test “gone after the table” when no other real table fills the top of the screen."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "checker",
+    "title": "Pinned heading copies inside the article were skipped as tables",
+    "detail": "Skip only real tables, ones with data cells. The first attempt failed every answer, the reference included, and the self-test caught it."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "checker",
+    "title": "Text hidden at zero size still counted as visible",
+    "detail": "Ignore text drawn at font-size 0. One correct answer went from 0/9 to 9/9."
+  },
+  {
+    "date": "2026-12-08",
+    "kind": "harness",
+    "title": "Back sometimes landed on the blank start page",
+    "detail": "Counted as not applicable, since the history skipped the in-app step, not the script."
+  },
+  {
+    "date": "2026-12-09",
+    "kind": "harness",
+    "title": "The preview tool couldn’t record clipboard writes",
+    "detail": "One clipboard stub shared by the scorer and the preview tool. The copy-link preview runs were rerun."
+  },
+  {
+    "date": "2026-12-09",
+    "kind": "harness",
+    "title": "Back waited a fixed 2.5 seconds",
+    "detail": "Wait for the page to load, or for the in-app step to land, then settle."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "dataset",
+    "title": "The tasks moved to Harbor, and the site starts fresh",
+    "detail": "All 8 tasks are now Harbor datasets, each with a snapshot and a preview version. Their reference answers pass all 16 trials in Harbor’s containers. The 147 runs from Dec 7 to 9 used earlier checkers, so they’re archived rather than mixed in. The explorer and leaderboard fill in again from Harbor runs."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "dataset",
+    "title": "Harbor runs: 4 models, 8 tasks, both conditions, 3 rounds",
+    "detail": "Each run was a Claude Code subagent working from the Harbor task’s own instruction, snapshot and preview tool, then scored in Harbor’s containers. 179 of 192 runs count. The 13 left out are all Opus snapshot runs that tested in a browser or looked in the project’s own files, which the snapshot task doesn’t offer."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "harness",
+    "title": "The preview tool refused github.com",
+    "detail": "It only allowed Wikipedia and Discourse, from before the GitHub task. Fixed, and the preview runs on that task were run again."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "checker",
+    "title": "Four checker bugs found while tagging failures",
+    "detail": "A full reload during the timeline jump went without the script, a highlight on Discourse’s inner post row went unread, and pages that hadn’t loaded counted as failures. All fixed and self-tested. The four affected tasks were re-scored from the same answers, and 10 runs now pass."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "dataset",
+    "title": "Every failed run tagged with why it failed",
+    "detail": "77 of 79 failed runs carry a failure mode. Six new modes came out of the reading, and the Failure modes tab now lists them with the runs behind each."
+  },
+  {
+    "date": "2026-12-11",
+    "kind": "harness",
+    "title": "A preview call could hang forever",
+    "detail": "One preview call never returned and kept its Chrome open for five hours after the run had already answered. The answer was unchanged, so its score stands. Every call now stops after 120 seconds, or a --timeout of up to 300, and reports what it got. A killed call closes its Chrome and deletes its profile. The preview task now tells models about the limit."
+  }
+]

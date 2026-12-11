@@ -1,0 +1,16 @@
+{%- from "components/logo.njk" import logo -%}
+{#- Brand on the left (it links home), the site's pages on the right. The current page is marked by an accent underline on the bar's bottom edge. -#}
+{%- set pages = [["/leaderboard/", "Leaderboard", "leaderboard"], ["/explorer/", "Explorer", "explorer"], ["/log/", "Log", "log", true]] -%}
+<header class="sticky top-0 z-15 flex h-16 items-center justify-between gap-4 border-b bg-bg/82 px-pad backdrop-blur-md backdrop-saturate-140 max-xs:h-[58px] max-xs:gap-2 max-xs:px-3">
+  <a class="flex min-w-0 items-center gap-2.5 text-[clamp(18px,1.6vw,22px)] font-extrabold tracking-[-.02em] whitespace-nowrap text-ink no-underline max-xs:gap-2 max-xs:text-base" href="/" aria-label="Userscript Arena, overview">
+    {{ logo("size-7 flex-none max-[400px]:hidden") }}
+    <span class="truncate">Userscript Arena</span>
+  </a>
+  <nav class="flex h-full items-stretch gap-6 max-xs:gap-3" aria-label="Pages">
+    {%- for p in pages %}
+    <a class="-mb-px flex items-center border-b-2 border-transparent px-1 text-[15px] font-semibold whitespace-nowrap text-mute no-underline transition-colors hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink max-xs:px-0.5 max-xs:text-[13px]" href="{{ p[0] }}"{% if view == p[2] %} aria-current="page"{% endif %}{% if p[3] %} aria-label="Research log" title="Research log"{% endif %}>
+      {%- if p[3] %}<svg class="size-[18px] flex-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h3.5"/></svg>{% else %}{{ p[1] }}{% endif -%}
+    </a>
+    {%- endfor %}
+  </nav>
+</header>

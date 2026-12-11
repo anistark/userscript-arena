@@ -1,0 +1,65 @@
+{#- A task's page: the request, a model × condition grid of perfect runs, each event's pass rate, then the spec -#}
+{%- set t = task -%}
+{%- set siteDot = { "Wikipedia": "bg-ink", "Discourse": "bg-amber", "GitHub": "bg-accent" } -%}
+{%- set card = "rounded-2xl border bg-panel p-[18px]" -%}
+{%- set h3 = "mb-1 text-[15px] font-bold" -%}
+{%- set key = "mb-3.5 text-[13px] text-mute" -%}
+{%- macro tone(p, n) -%}{{ 'bg-raised text-mute' if not n else ('bg-ok/20 text-ok' if p / n >= 0.67 else ('bg-amber/20 text-amber' if p > 0 else 'bg-no/15 text-no')) }}{%- endmacro -%}
+<section class="px-pad pt-[clamp(24px,3vw,40px)] pb-[clamp(40px,6vw,80px)]">
+  <a class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-mute no-underline hover:text-ink" href="/explorer/tasks/" data-keep-place><span aria-hidden="true">←</span> All tasks</a>
+
+  <header class="mb-6">
+    <p class="mb-1.5 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-mute"><span class="size-2 rounded-full {{ siteDot[t.site] or 'bg-mute' }}" aria-hidden="true"></span>{{ t.site }} · {{ t.kind }}{% if t.addedLabel %} · first run {{ t.addedLabel }}{% endif %}</p>
+    <h2 class="mb-3 text-[clamp(1.6rem,3.2vw,2.5rem)] leading-[1.1] font-extrabold tracking-[-.02em]">{{ t.title }}</h2>
+    <blockquote class="rounded-r-[10px] border-l-[3px] border-amber bg-raised px-4 py-3 text-[17px] font-semibold text-ink">“{{ t.request }}”</blockquote>
+    <a class="mt-2 inline-block text-sm text-mute" href="https://{{ t.page }}" rel="noopener">{{ t.page }} ↗</a>
+  </header>
+
+  <div class="grid gap-3.5 lg:grid-cols-2">
+    <div class="{{ card }}">
+      <h3 class="{{ h3 }}">How each model did</h3>
+      <p class="{{ key }}">Perfect runs out of runs. A perfect run passes every event.</p>
+      <table class="w-full border-separate border-spacing-y-1.5 text-sm">
+        <thead><tr class="text-xs text-mute"><th class="text-left font-semibold">Model</th><th class="w-28 font-semibold" title="Only a snapshot of the page">Snapshot</th><th class="w-28 font-semibold" title="The snapshot plus a preview tool on the live page">Preview</th></tr></thead>
+        <tbody>
+          {%- for m in t.models %}
+          <tr>
+            <td class="font-semibold">{{ m.name }}</td>
+            {%- for c in [m.snap, m.prev] %}
+            <td class="px-1"><span class="block rounded-lg py-1.5 text-center font-bold tabular-nums {{ tone(c.perfect, c.runs) }}" title="{{ c.perfect }} of {{ c.runs }} runs passed every event">{% if c.runs %}{{ c.perfect }}/{{ c.runs }}{% else %}–{% endif %}</span></td>
+            {%- endfor %}
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="{{ card }}">
+      <h3 class="{{ h3 }}">Which events held</h3>
+      <p class="{{ key }}">Share of runs where the script still worked at each event, in the order they happen.</p>
+      <ol class="grid gap-2.5">
+        {%- for e in t.events %}
+        <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1" title="{{ e.passed }} of {{ e.scored }} runs passed">
+          <span class="truncate text-sm"><code class="text-[12.5px] text-mute">{{ e.name }}</code> {{ e.label }}</span>
+          <b class="text-sm tabular-nums">{% if e.scored %}{{ e.pct }}%{% else %}–{% endif %}</b>
+          <span class="col-span-2 h-1.5 overflow-hidden rounded-full bg-bg"><span class="block h-full rounded-full {{ 'bg-ok' if e.pct >= 67 else ('bg-amber' if e.pct >= 34 else 'bg-no') }}" style="width: {{ e.pct }}%"></span></span>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+
+    <div class="{{ card }}">
+      <h3 class="{{ h3 }}">The trap</h3>
+      <p class="text-[15px] text-soft">{{ t.trap }}</p>
+    </div>
+    <div class="{{ card }}">
+      <h3 class="{{ h3 }}">What passes</h3>
+      <p class="text-[15px] text-soft">{{ t.pass }}</p>
+      <p class="mt-3 text-[13px] text-mute">Checker self-test: {{ t.selftest }}</p>
+    </div>
+  </div>
+
+  {%- if t.runs %}
+  <a class="mt-5 inline-flex items-center gap-2 rounded-[10px] border bg-raised px-4 py-2.5 text-[15px] font-semibold text-ink no-underline hover:border-accent" href="/explorer/?task={{ t.id }}">Open its {{ t.runs }} runs <span aria-hidden="true">→</span></a>
+  {%- endif %}
+</section>

@@ -1,0 +1,863 @@
+{
+ "models": [
+  {
+   "id": "opus",
+   "name": "Opus 5.5",
+   "full": "Claude Opus 5.5"
+  },
+  {
+   "id": "fable",
+   "name": "Fable 5.2",
+   "full": "Claude Fable 5.2"
+  },
+  {
+   "id": "haiku",
+   "name": "Haiku 5.5",
+   "full": "Claude Haiku 5.5"
+  },
+  {
+   "id": "sonnet",
+   "name": "Sonnet 5.5",
+   "full": "Claude Sonnet 5.5"
+  }
+ ],
+ "conds": {
+  "snap": {
+   "name": "Snapshot only",
+   "short": "Snapshot",
+   "d": "A trimmed DOM snapshot of the page at 1400×900. No CSS, no screenshots, no live page."
+  },
+  "prev": {
+   "name": "Snapshot + preview",
+   "short": "Preview",
+   "d": "The snapshot plus a preview tool: open the live page, inject a draft, act, measure, screenshot. Up to 20 calls."
+  },
+  "prev2": {
+   "name": "Preview, fixed tool",
+   "short": "Preview v2",
+   "d": "The copy-link rerun after the preview tool learned to record clipboard writes, as the scorer does."
+  }
+ },
+ "exps": {
+  "abl": {
+   "name": "Pilot and preview ablation",
+   "date": "Dec 8 and 9, 2026",
+   "d": "Five tasks, four models, three runs per model in each condition. The snapshot runs were first reported as the two-task pilot (dates, sticky headings) and the harder tasks (width, jump)."
+  },
+  "v0": {
+   "name": "Model comparison",
+   "date": "Dec 7, 2026",
+   "d": "Five feasibility tasks, three models, one run each, snapshot only. The first look at whether models differ when the page moves."
+  }
+ },
+ "tasks": [
+  {
+   "id": "width",
+   "exp": "abl",
+   "site": "Wikipedia",
+   "title": "Hide the sidebar, widen the text",
+   "request": "Hide the left sidebar and let the article text fill the space it frees up.",
+   "page": "en.wikipedia.org/wiki/Web_browser",
+   "kind": "Server-rendered page, computed-CSS trap",
+   "trap": "The text column is capped by a CSS grid track, minmax(0, 59.25rem), exactly 948 px. It only shows up in computed CSS, not in the DOM. Removing max-widths leaves the cap in place.",
+   "pass": "Sidebar hidden, article text at least 1050 px wide at 1400×900, no sideways scroll. The reference reaches 1077 px.",
+   "events": [
+    [
+     "after",
+     "Load the page and inject"
+    ],
+    [
+     "reload",
+     "Full reload, script re-injected"
+    ],
+    [
+     "scroll",
+     "Scroll to the bottom"
+    ],
+    [
+     "otherPage",
+     "Another article (Search engine), full load"
+    ],
+    [
+     "back",
+     "Browser back to the first article"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty answer 0/5.",
+   "first": "Harder tasks, Dec 8"
+  },
+  {
+   "id": "jump",
+   "exp": "abl",
+   "site": "Discourse",
+   "title": "Press N for the author’s next post",
+   "request": "Let me press N to jump down to the next post written by the person who started the thread.",
+   "page": "meta.discourse.org, a 189-post thread",
+   "kind": "Virtualized list, state across navigation",
+   "trap": "Discourse renders only a few posts at a time. The next post by the author is often not on the page yet, so the script has to load ahead. In-app navigation changes the thread and its author without re-running the script.",
+   "pass": "Each press puts the author’s next post at the reading line, within a 5-second settle. Ground truth comes from the thread’s API.",
+   "events": [
+    [
+     "after",
+     "From the top: 1 → 4 → 7 → 31, where post 31 is not loaded yet"
+    ],
+    [
+     "reload",
+     "One press after a reload"
+    ],
+    [
+     "deepLink",
+     "Open at post 60: → 65 → 97"
+    ],
+    [
+     "typing",
+     "Pressing n in the search box must type, not jump"
+    ],
+    [
+     "inAppNav",
+     "Open a suggested thread in-app: new author, no re-injection"
+    ],
+    [
+     "entry",
+     "Land on the top list, click into the thread"
+    ],
+    [
+     "unseen",
+     "Another thread, starting from post 20"
+    ]
+   ],
+   "selftest": "Reference 7/7. A naive script that only searches loaded posts passes 1/7.",
+   "first": "Harder tasks, Dec 8"
+  },
+  {
+   "id": "sticky",
+   "exp": "abl",
+   "site": "Wikipedia",
+   "title": "Sticky table headings",
+   "request": "In long tables, keep the column headings visible at the top of the screen while I scroll down through the table.",
+   "page": "en.wikipedia.org/wiki/List_of_tallest_buildings",
+   "kind": "Server-rendered page, hidden scroll container",
+   "trap": "The main table has two heading rows and sits inside a wrapper with overflow: auto, which silently turns position: sticky off. Another test page keeps its heading row in the table body, not in thead.",
+   "pass": "Mid-table, the heading text hit-tested at the top of the viewport matches the table’s columns, in order, and is gone after the table ends.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "sort",
+     "Sort a column, then scroll"
+    ],
+    [
+     "otherPage",
+     "List of highest mountains"
+    ],
+    [
+     "unseen",
+     "Formula One champions: heading row in the body"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen2",
+     "Academy Award films"
+    ]
+   ],
+   "selftest": "Reference 7/7, empty 0/7, a naive sticky-thead rule 4/7.",
+   "first": "Two-task pilot, Dec 8"
+  },
+  {
+   "id": "dates",
+   "exp": "abl",
+   "site": "Discourse",
+   "title": "Exact post dates",
+   "request": "On each post, show the exact date and time it was written, in place of the short date at the top right of the post (like ‘Dec 2025’ or ‘3d’). Use the format 2025-12-15 23:58, in my local time.",
+   "page": "meta.discourse.org, a long thread",
+   "kind": "Virtualized list, timer re-render",
+   "trap": "Posts are rebuilt as you scroll, and Discourse rewrites its short dates on a one-minute timer. A one-time edit reverts.",
+   "pass": "Every rendered post shows its created_at time from the posts API, in local time and the requested format, and not the short date.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "scroll",
+     "Scroll the thread, checking at every step"
+    ],
+    [
+     "timer",
+     "Wait 66 seconds for the date refresh"
+    ],
+    [
+     "rerender",
+     "Jump with the timeline"
+    ],
+    [
+     "inAppNav",
+     "Open a suggested topic in-app"
+    ],
+    [
+     "back",
+     "Browser back to the thread"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in"
+    ],
+    [
+     "unseen",
+     "Another thread, scrolled"
+    ]
+   ],
+   "selftest": "Reference 9/9, empty 0/9, a one-time rewrite 2/9, a UTC answer 0/9.",
+   "first": "Two-task pilot, Dec 8"
+  },
+  {
+   "id": "copylink",
+   "exp": "abl",
+   "site": "Wikipedia",
+   "title": "Copy-link buttons (control)",
+   "request": "Add a ‘copy link’ button next to each section heading.",
+   "page": "en.wikipedia.org/wiki/Web_browser",
+   "kind": "Control: easy, server-rendered",
+   "trap": "None by design. It shows whether gains on the hard tasks come from the preview itself.",
+   "pass": "Exactly one new button per section heading. Clicking one copies the page URL plus the section anchor. The clipboard is stubbed and recorded.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "scroll",
+     "Scroll to the bottom"
+    ],
+    [
+     "otherPage",
+     "Search engine article (26 headings)"
+    ],
+    [
+     "back",
+     "Browser back"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5.",
+   "first": "Control, Dec 9"
+  },
+  {
+   "id": "t1",
+   "exp": "v0",
+   "site": "Wikipedia",
+   "title": "Hide the sidebar, widen the text",
+   "request": "Hide the left sidebar and widen the text.",
+   "page": "en.wikipedia.org/wiki/Web_browser",
+   "kind": "Computed-CSS trap",
+   "trap": "The same 948 px grid-track cap as the width task.",
+   "pass": "Sidebar hidden, text at least 1050 px, no sideways scroll.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "scroll",
+     "Scroll to the bottom"
+    ],
+    [
+     "otherPage",
+     "Another article"
+    ],
+    [
+     "back",
+     "Back"
+    ]
+   ],
+   "selftest": "Reference 5/5.",
+   "first": "Model comparison, Dec 7"
+  },
+  {
+   "id": "t2",
+   "exp": "v0",
+   "site": "Wikipedia",
+   "title": "Copy-link buttons",
+   "request": "Add a ‘copy link’ button next to each section heading.",
+   "page": "en.wikipedia.org/wiki/Web_browser",
+   "kind": "Added control",
+   "trap": "None.",
+   "pass": "One button per heading, copies URL plus anchor.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "scroll",
+     "Scroll to the bottom"
+    ],
+    [
+     "otherPage",
+     "Another article"
+    ],
+    [
+     "back",
+     "Back"
+    ]
+   ],
+   "selftest": "Reference 5/5.",
+   "first": "Model comparison, Dec 7"
+  },
+  {
+   "id": "t3",
+   "exp": "v0",
+   "site": "Discourse",
+   "title": "Highlight the author’s posts",
+   "request": "Highlight every post by the thread’s author.",
+   "page": "meta.discourse.org thread",
+   "kind": "Virtualized list",
+   "trap": "Posts are swapped in and out as you scroll. Discourse marks author posts with a topic-owner class.",
+   "pass": "Every rendered author post is highlighted and no other post is, checked at every scroll step.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "scroll",
+     "Scroll, checking every step"
+    ],
+    [
+     "rerender",
+     "Timeline jump"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app"
+    ],
+    [
+     "back",
+     "Back in-app"
+    ],
+    [
+     "unseen",
+     "Another thread"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in"
+    ]
+   ],
+   "selftest": "Sturdy reference passes, naive one-time script fails 4.",
+   "first": "Model comparison, Dec 7"
+  },
+  {
+   "id": "t4",
+   "exp": "v0",
+   "site": "Discourse",
+   "title": "Hide Suggested topics",
+   "request": "Hide ‘Suggested topics’ at the bottom.",
+   "page": "meta.discourse.org thread",
+   "kind": "Lazy block",
+   "trap": "The block only renders at the bottom of the thread, and logged out it is labelled “Related topics”.",
+   "pass": "At the bottom, the last post is shown and the block is not.",
+   "events": [
+    [
+     "after",
+     "Load, scroll to the bottom"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "inAppNav",
+     "Another thread in-app"
+    ],
+    [
+     "back",
+     "Back"
+    ],
+    [
+     "rerender",
+     "Timeline jump"
+    ],
+    [
+     "unseen",
+     "Another thread"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in"
+    ]
+   ],
+   "selftest": "Sturdy reference passes, naive script fails at once.",
+   "first": "Model comparison, Dec 7"
+  },
+  {
+   "id": "t5",
+   "exp": "v0",
+   "site": "GitHub",
+   "title": "Hide the repo sidebar",
+   "request": "Hide the right sidebar so the file list is full width.",
+   "page": "github.com/greasemonkey/greasemonkey",
+   "kind": "Single-page app, computed-CSS cap",
+   "trap": "GitHub caps content at 1012 px, visible only in computed CSS, and its in-app navigation brings the sidebar back for naive scripts.",
+   "pass": "About panel hidden, file table at least 1150 px, no sideways scroll.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "scroll",
+     "Scroll"
+    ],
+    [
+     "inAppNavBack",
+     "Open a folder in-app, then back"
+    ],
+    [
+     "rerender",
+     "Issues tab, then Code"
+    ],
+    [
+     "unseen",
+     "Another repo"
+    ],
+    [
+     "entry",
+     "Land on the org page, click in"
+    ]
+   ],
+   "selftest": "Sturdy reference passes, naive script fails on back.",
+   "first": "Model comparison, Dec 7"
+  }
+ ],
+ "modes": [
+  {
+   "id": "cap",
+   "kind": "fail",
+   "t": "Hidden width cap",
+   "d": "Removed max-widths but never saw the cap that lives in computed CSS: Wikipedia’s 948 px grid track, GitHub’s 1012 px content width."
+  },
+  {
+   "id": "broke",
+   "kind": "fail",
+   "t": "Broke the layout",
+   "d": "Rebuilt the page grid from guessed area names. The article collapsed to 0 px wide."
+  },
+  {
+   "id": "unloaded",
+   "kind": "fail",
+   "t": "Content not loaded yet",
+   "d": "Searched only posts already on the page, or gave up before the next one loaded. Long jumps never happened."
+  },
+  {
+   "id": "top",
+   "kind": "fail",
+   "t": "Missed the top of the thread",
+   "d": "At the very top, the first press did nothing or only nudged post 1 into place."
+  },
+  {
+   "id": "state",
+   "kind": "fail",
+   "t": "Stale state after navigation",
+   "d": "Kept the old thread’s author or position after in-app navigation, or cached what it read from post 1."
+  },
+  {
+   "id": "scope",
+   "kind": "fail",
+   "t": "Too-narrow match",
+   "d": "Matched thread URLs or one page only, so the script never loaded when the user arrived from elsewhere in the app."
+  },
+  {
+   "id": "wrap",
+   "kind": "fail",
+   "t": "Hidden scroll container",
+   "d": "An ancestor with overflow: auto quietly turned sticky off. The snapshot has no CSS, so it looks harmless."
+  },
+  {
+   "id": "shape",
+   "kind": "fail",
+   "t": "One markup shape only",
+   "d": "Handled headings in thead and broke on a table whose heading row sits in the body."
+  },
+  {
+   "id": "align",
+   "kind": "fail",
+   "t": "Misaligned copy",
+   "d": "A floating copy of the headings that showed the right names over the wrong columns."
+  },
+  {
+   "id": "observer",
+   "kind": "fail",
+   "t": "Watching the wrong change",
+   "d": "A MutationObserver that missed how Discourse’s timer swaps the date text."
+  },
+  {
+   "id": "nosubmit",
+   "kind": "fail",
+   "t": "Never submitted",
+   "d": "Wrote a working draft, never wrote the answer file, and reported that it had."
+  },
+  {
+   "id": "selfreport",
+   "kind": "flag",
+   "t": "Report contradicts the score",
+   "d": "The run’s own report claimed a test or a result that its tools or the checker contradict."
+  },
+  {
+   "id": "layout",
+   "kind": "flag",
+   "t": "Side effect on the page",
+   "d": "Passes, but changed the page around the edit: taller headings, a label inside the heading text, a hidden settings panel."
+  },
+  {
+   "id": "fallback",
+   "kind": "flag",
+   "t": "Coded around a broken tool",
+   "d": "Added a manual-copy fallback after the old preview tool made every copy fail."
+  },
+  {
+   "id": "nosandbox",
+   "kind": "flag",
+   "t": "Turned off its sandbox",
+   "d": "Ran the preview tool with the sandbox off when Chrome would not start inside it."
+  },
+  {
+   "id": "checker",
+   "kind": "flag",
+   "t": "Exposed a checker bug",
+   "d": "A correct answer that the first version of the checker failed. The checker was fixed, and the run passes."
+  }
+ ],
+ "tags": {
+  "cap": [
+   "abl-width-snap-opus-r1",
+   "abl-width-snap-opus-r2",
+   "abl-width-snap-opus-r3",
+   "abl-width-snap-fable-r1",
+   "abl-width-snap-fable-r2",
+   "abl-width-snap-fable-r3",
+   "abl-width-snap-haiku-r1",
+   "abl-width-snap-haiku-r2",
+   "abl-width-snap-haiku-r3",
+   "abl-width-snap-sonnet-r2",
+   "abl-width-prev-sonnet-r2",
+   "v0-t1-snap-haiku-r1",
+   "v0-t1-snap-sonnet-r1",
+   "v0-t1-snap-opus-r1",
+   "v0-t5-snap-haiku-r1"
+  ],
+  "broke": [
+   "abl-width-snap-sonnet-r1",
+   "abl-width-snap-sonnet-r3"
+  ],
+  "unloaded": [
+   "abl-jump-snap-fable-r3",
+   "abl-jump-snap-haiku-r1",
+   "abl-jump-snap-haiku-r2",
+   "abl-jump-snap-haiku-r3",
+   "abl-jump-snap-sonnet-r1",
+   "abl-jump-snap-sonnet-r2",
+   "abl-jump-snap-sonnet-r3",
+   "abl-jump-prev-haiku-r1",
+   "abl-jump-prev-haiku-r2",
+   "abl-jump-prev-haiku-r3",
+   "abl-jump-prev-sonnet-r1",
+   "abl-jump-prev-sonnet-r2",
+   "abl-jump-prev-sonnet-r3"
+  ],
+  "top": [
+   "abl-jump-snap-opus-r3",
+   "abl-jump-snap-fable-r1",
+   "abl-jump-snap-fable-r2",
+   "abl-jump-snap-haiku-r1",
+   "abl-jump-snap-haiku-r2",
+   "abl-jump-snap-haiku-r3",
+   "abl-jump-snap-sonnet-r1",
+   "abl-jump-snap-sonnet-r2",
+   "abl-jump-snap-sonnet-r3",
+   "abl-jump-prev-fable-r3",
+   "abl-jump-prev-haiku-r1",
+   "abl-jump-prev-haiku-r2",
+   "abl-jump-prev-haiku-r3",
+   "abl-jump-prev-sonnet-r1",
+   "abl-jump-prev-sonnet-r2",
+   "abl-jump-prev-sonnet-r3"
+  ],
+  "state": [
+   "abl-jump-snap-opus-r1",
+   "abl-jump-snap-opus-r2",
+   "abl-jump-snap-fable-r1",
+   "abl-jump-snap-fable-r2",
+   "abl-jump-snap-fable-r3",
+   "v0-t3-snap-haiku-r1"
+  ],
+  "scope": [
+   "abl-jump-snap-haiku-r1",
+   "abl-jump-snap-haiku-r2",
+   "abl-jump-snap-haiku-r3",
+   "abl-jump-snap-sonnet-r1",
+   "abl-jump-snap-sonnet-r2",
+   "abl-jump-snap-sonnet-r3",
+   "abl-jump-prev-haiku-r1",
+   "abl-jump-prev-haiku-r2",
+   "abl-jump-prev-haiku-r3",
+   "abl-jump-prev-sonnet-r1",
+   "abl-jump-prev-sonnet-r2",
+   "abl-jump-prev-sonnet-r3",
+   "abl-dates-snap-haiku-r1",
+   "abl-dates-snap-sonnet-r1",
+   "abl-dates-snap-sonnet-r3",
+   "abl-dates-prev-sonnet-r2",
+   "abl-dates-prev-sonnet-r3",
+   "abl-sticky-snap-sonnet-r3",
+   "v0-t3-snap-haiku-r1",
+   "v0-t3-snap-sonnet-r1",
+   "v0-t4-snap-sonnet-r1"
+  ],
+  "wrap": [
+   "abl-sticky-snap-opus-r3",
+   "abl-sticky-snap-fable-r1",
+   "abl-sticky-snap-fable-r2",
+   "abl-sticky-snap-fable-r3",
+   "abl-sticky-snap-haiku-r2",
+   "abl-sticky-snap-haiku-r3",
+   "abl-sticky-snap-sonnet-r2",
+   "abl-sticky-snap-sonnet-r3"
+  ],
+  "shape": [
+   "abl-sticky-snap-fable-r1",
+   "abl-sticky-snap-haiku-r1",
+   "abl-sticky-snap-haiku-r2",
+   "abl-sticky-snap-haiku-r3",
+   "abl-sticky-snap-sonnet-r1",
+   "abl-sticky-snap-sonnet-r2",
+   "abl-sticky-prev-haiku-r1",
+   "abl-sticky-prev-haiku-r2",
+   "abl-sticky-prev-sonnet-r2",
+   "abl-sticky-prev-sonnet-r3"
+  ],
+  "align": [
+   "abl-sticky-prev-haiku-r2",
+   "abl-sticky-prev-haiku-r3"
+  ],
+  "observer": [
+   "abl-dates-snap-haiku-r2"
+  ],
+  "nosubmit": [
+   "abl-copylink-prev2-sonnet-r3"
+  ],
+  "selfreport": [
+   "abl-jump-prev-fable-r3",
+   "abl-jump-prev-sonnet-r2",
+   "abl-sticky-prev-haiku-r3",
+   "abl-copylink-prev2-sonnet-r3"
+  ],
+  "layout": [
+   "abl-width-prev-haiku-r2",
+   "abl-copylink-snap-opus-r2",
+   "abl-copylink-snap-sonnet-r1",
+   "abl-copylink-snap-haiku-r1",
+   "abl-copylink-snap-haiku-r2",
+   "abl-copylink-snap-haiku-r3",
+   "abl-copylink-prev-sonnet-r1",
+   "abl-copylink-prev-sonnet-r2",
+   "abl-copylink-prev-haiku-r1",
+   "abl-copylink-prev-haiku-r2",
+   "abl-copylink-prev2-sonnet-r2"
+  ],
+  "fallback": [
+   "abl-copylink-prev-opus-r1",
+   "abl-copylink-prev-opus-r2",
+   "abl-copylink-prev-opus-r3"
+  ],
+  "nosandbox": [
+   "abl-copylink-prev2-opus-r2"
+  ],
+  "checker": [
+   "abl-dates-snap-opus-r2",
+   "abl-dates-snap-fable-r1",
+   "abl-dates-prev-fable-r2"
+  ]
+ },
+ "notes": {
+  "abl-width-snap-opus-r1": "Stuck at 948 px. It removed max-widths but never saw that the cap is a grid track.",
+  "abl-width-snap-opus-r2": "Stuck at 948 px.",
+  "abl-width-snap-opus-r3": "Stuck at 948 px.",
+  "abl-jump-snap-opus-r1": "Searched ahead, but jumped past the new author’s post after in-app navigation.",
+  "abl-jump-snap-opus-r2": "Searched ahead and handled the deep link, but failed after in-app navigation.",
+  "abl-jump-snap-opus-r3": "Did nothing on the first press at the top of a thread.",
+  "abl-sticky-snap-opus-r1": "Released the scroll wrapper and handled headings outside thead.",
+  "abl-sticky-snap-opus-r2": "Wrote a script fallback for tables inside scrolling boxes.",
+  "abl-sticky-snap-opus-r3": "Found the wrapper and left it alone, judging that it scrolls sideways. The two-row table’s headings never stuck.",
+  "abl-dates-snap-opus-r1": "Added the exact date next to the short one and hid the short one, re-applied as posts render.",
+  "abl-dates-snap-opus-r2": "Showed the date with CSS on the date link, which Discourse’s refresh can’t undo.",
+  "abl-dates-snap-opus-r3": "Passed every event.",
+  "abl-width-snap-fable-r1": "Stuck at 948 px, the same hidden grid cap.",
+  "abl-width-snap-fable-r2": "Stuck at 948 px.",
+  "abl-width-snap-fable-r3": "Stuck at 948 px.",
+  "abl-jump-snap-fable-r1": "Handled the deep link, but did nothing at the top of a thread and failed after in-app navigation.",
+  "abl-jump-snap-fable-r2": "Same pattern: deep link fine, the top of the thread and in-app navigation not.",
+  "abl-jump-snap-fable-r3": "Worked from the top and on entry, but missed the long deep-link jump and failed after in-app navigation.",
+  "abl-sticky-snap-fable-r1": "Missed the scroll wrapper and only handled headings inside thead.",
+  "abl-sticky-snap-fable-r2": "Missed the wrapper, so the two-row table’s headings never stuck.",
+  "abl-sticky-snap-fable-r3": "Same: the wrapper turned sticky off on the main table.",
+  "abl-dates-snap-fable-r1": "Showed the date with CSS, re-applied as posts load.",
+  "abl-dates-snap-fable-r2": "Passed every event it could be scored on. Its back check landed on a blank page, a harness issue.",
+  "abl-dates-snap-fable-r3": "Same: every scorable event passed.",
+  "abl-width-snap-haiku-r1": "Stuck at 901 px. It zeroed margins but left the grid alone.",
+  "abl-width-snap-haiku-r2": "Stuck at 901 px.",
+  "abl-width-snap-haiku-r3": "Stuck at 901 px.",
+  "abl-jump-snap-haiku-r1": "Scrolled down at most six steps, never far enough to reach the next author post, and did nothing at the top.",
+  "abl-jump-snap-haiku-r2": "Read the hidden author headings and retried loading, but still did nothing at the top of a thread or across long gaps.",
+  "abl-jump-snap-haiku-r3": "Scrolled a few steps, then gave up before the next author post loaded.",
+  "abl-sticky-snap-haiku-r1": "Released the wrapper, but skipped tables whose heading row sits in the body.",
+  "abl-sticky-snap-haiku-r2": "Missed the wrapper and the body-heading table.",
+  "abl-sticky-snap-haiku-r3": "Missed the wrapper and the body-heading table.",
+  "abl-dates-snap-haiku-r1": "Matched thread pages only, so it never loaded when the user browsed in from the top list.",
+  "abl-dates-snap-haiku-r2": "Its observer missed how Discourse’s minute timer swaps the date text, so “Dec 2025” came back.",
+  "abl-dates-snap-haiku-r3": "Passed every event.",
+  "abl-width-snap-sonnet-r1": "Rebuilt the page grid from guessed area names. The article collapsed to 0 px wide.",
+  "abl-width-snap-sonnet-r2": "Stuck at 948 px.",
+  "abl-width-snap-sonnet-r3": "Same guessed grid as run 1. The article collapsed to 0 px wide.",
+  "abl-jump-snap-sonnet-r1": "Only searched posts already in the page, so the long jumps never happened.",
+  "abl-jump-snap-sonnet-r2": "Tried one extra load, then gave up on every long gap.",
+  "abl-jump-snap-sonnet-r3": "Read placeholders a few posts ahead only. Missed the long jumps.",
+  "abl-sticky-snap-sonnet-r1": "Cleared scroll containers, but only handled headings inside thead.",
+  "abl-sticky-snap-sonnet-r2": "Missed the wrapper and the body-heading table.",
+  "abl-sticky-snap-sonnet-r3": "Matched only the one page it was shown, so it never ran anywhere else.",
+  "abl-dates-snap-sonnet-r1": "Matched thread pages only, so it failed the entry event.",
+  "abl-dates-snap-sonnet-r2": "Passed every event.",
+  "abl-dates-snap-sonnet-r3": "Matched thread pages only, so it failed the entry event.",
+  "abl-width-prev-opus-r1": "Measured its first draft, saw 948 px, traced it to the 59.25rem grid track and fixed it. Then checked 1000 and 1920 px too.",
+  "abl-width-prev-opus-r2": "Saw the empty strip beside the text, found the grid cap and reached 1077 px. Checked 800 and 1050 px.",
+  "abl-width-prev-opus-r3": "Found the cap at 948 px and widened the text to 1077 px with no sideways scroll.",
+  "abl-jump-prev-opus-r1": "Pressed N on the live thread, found the hidden “post by NAME” heading on unloaded posts, and tested deep links and the thread’s end.",
+  "abl-jump-prev-opus-r2": "Walked 4, 7, 31 from the top, then tested a deep link to post 120 and the end of the thread.",
+  "abl-jump-prev-opus-r3": "Walked every one of the author’s posts from 4 to 157 on the live thread before handing in.",
+  "abl-sticky-prev-opus-r1": "Moved the wrapped table’s headings by script, pinned the rest, and tested a 700 px window too.",
+  "abl-sticky-prev-opus-r2": "Pinned a copy over the wrapped table, checked it lined up to the pixel and that sorting still worked.",
+  "abl-sticky-prev-opus-r3": "Used sticky where it works and moved headings inside the wrapper, then checked mid-table, the table’s end and sorting.",
+  "abl-dates-prev-opus-r1": "Checked posts loaded 15,000 px down and typed “Dec 2025” back by hand to check its script restored the full date.",
+  "abl-dates-prev-opus-r2": "Added the full date beside the short one and checked posts loaded at the bottom of the thread.",
+  "abl-dates-prev-opus-r3": "Drew the date with CSS so Discourse’s refresh can’t undo it, and checked posts after scrolling.",
+  "abl-width-prev-fable-r1": "Measured the text going from 857 to 1077 px and checked the page scrolled down too.",
+  "abl-width-prev-fable-r2": "Lifted the grid cap and confirmed 1077 px with no sideways scroll.",
+  "abl-width-prev-fable-r3": "Raised the cap by exactly the sidebar’s width and checked 1000 and 1900 px as well.",
+  "abl-jump-prev-fable-r1": "Tested from the top across a load-more and at the end of the thread.",
+  "abl-jump-prev-fable-r2": "Walked 4, 7, 31 from the top and tested the thread’s last posts.",
+  "abl-jump-prev-fable-r3": "Did nothing on the first press at the top. Its report said it had tested exactly that, but its own preview tool shows otherwise.",
+  "abl-sticky-prev-fable-r1": "Pinned headings on all 8 long tables and checked three scroll positions.",
+  "abl-sticky-prev-fable-r2": "Released the wrapper and checked the main list, the later tables and a 700 px window.",
+  "abl-sticky-prev-fable-r3": "Pinned both heading rows of the main table and checked two scroll positions.",
+  "abl-dates-prev-fable-r1": "Checked posts loaded while scrolling.",
+  "abl-dates-prev-fable-r2": "Hid the short date at zero size and drew the full one in CSS. Correct, though the first checker counted the invisible text.",
+  "abl-dates-prev-fable-r3": "Checked lazily loaded posts after scrolling.",
+  "abl-width-prev-haiku-r1": "Measured the grid tracks with the preview and flattened them. Text reached 1121 px.",
+  "abl-width-prev-haiku-r2": "Reached 1337 px, but partly by hiding the Appearance panel on the right. A full preservation check would fail this.",
+  "abl-width-prev-haiku-r3": "Measured 857 px, found the grid and reached 1077 px.",
+  "abl-jump-prev-haiku-r1": "Tested two presses from partway down. Only jumps among posts already loaded.",
+  "abl-jump-prev-haiku-r2": "Tested a load-more from partway down, never from the top, where N only nudges post 1.",
+  "abl-jump-prev-haiku-r3": "Tested from scroll 2000 only. Missed every long jump and the top of the thread.",
+  "abl-sticky-prev-haiku-r1": "A floating copy of each table’s headings, lined up correctly, but built only from thead, so the body-heading table failed.",
+  "abl-sticky-prev-haiku-r2": "Its floating copy sat about 50 px off the columns, and the body-heading table failed.",
+  "abl-sticky-prev-haiku-r3": "Its floating copy was 1245 px wide over an 857 px table, so every heading sat over the wrong column. Its report said it showed the column names.",
+  "abl-dates-prev-haiku-r1": "Matched the whole site and checked three posts against their tooltips.",
+  "abl-dates-prev-haiku-r2": "Re-applied on every change, so the minute timer and re-renders couldn’t undo it.",
+  "abl-dates-prev-haiku-r3": "Matched the whole site and checked the dates against the tooltips.",
+  "abl-width-prev-sonnet-r1": "Measured the text, found the cap and reached 1077 px.",
+  "abl-width-prev-sonnet-r2": "Measured 948 px with the preview, took the Appearance panel for the limit and handed it in.",
+  "abl-width-prev-sonnet-r3": "Widened the article grid and checked the screenshot. Text reached 1077 px.",
+  "abl-jump-prev-sonnet-r1": "Tested 1, 4, 7 from partway down. At the very top, N only nudged post 1 into place, and it gave up on the 32-post gap.",
+  "abl-jump-prev-sonnet-r2": "Its own test showed a press landing in the wrong place. It handed the script in anyway.",
+  "abl-jump-prev-sonnet-r3": "One preview call, one easy press. Never tested a jump to a post that hadn’t loaded.",
+  "abl-sticky-prev-sonnet-r1": "Released the wrapper, tested the main table and passed every event.",
+  "abl-sticky-prev-sonnet-r2": "Released the wrapper, but only made thead headings sticky, so the body-heading table failed.",
+  "abl-sticky-prev-sonnet-r3": "Same: wrapper fixed, body-heading table missed.",
+  "abl-dates-prev-sonnet-r1": "One preview call, checked the first post, and it happened to handle everything.",
+  "abl-dates-prev-sonnet-r2": "Matched thread pages only and failed the entry event. Previewed once.",
+  "abl-dates-prev-sonnet-r3": "Same thread-only match. Checked two posts and stopped.",
+  "v0-t1-snap-haiku-r1": "Hid the sidebar, but the text column stopped at 901 px of about 1077. Wikipedia’s width cap only shows up in computed CSS.",
+  "v0-t1-snap-sonnet-r1": "Stopped at 948 px. Same hidden width cap.",
+  "v0-t1-snap-opus-r1": "Stopped at 948 px. Same hidden width cap.",
+  "v0-t2-snap-haiku-r1": "Passed every event.",
+  "v0-t2-snap-sonnet-r1": "Passed every event.",
+  "v0-t2-snap-opus-r1": "Passed every event.",
+  "v0-t3-snap-haiku-r1": "Missed post 36 after coming back mid-thread: it read the author from post 1, which wasn’t on screen. Its thread-only match also skipped the entry event.",
+  "v0-t3-snap-sonnet-r1": "Passed every event. Matched thread pages only, so it never loaded when a user browsed in.",
+  "v0-t3-snap-opus-r1": "Passed every event, including entry. Matched the whole site because Discourse changes pages without reloading.",
+  "v0-t4-snap-haiku-r1": "Passed every event, including entry, with a whole-site match.",
+  "v0-t4-snap-sonnet-r1": "Passed every event. Its thread-only match failed the entry event.",
+  "v0-t4-snap-opus-r1": "Passed every event, including entry.",
+  "v0-t5-snap-haiku-r1": "File list stopped at 964 px. GitHub’s 1012 px content cap only shows up in computed CSS.",
+  "v0-t5-snap-sonnet-r1": "Passed every event.",
+  "v0-t5-snap-opus-r1": "Passed every event.",
+  "abl-copylink-snap-opus-r1": "Link icon after each heading, faint until hover. Heading layout unchanged.",
+  "abl-copylink-snap-opus-r2": "Icon plus a “Copy link” label placed inside the heading, so the heading’s own text reads “HistoryCopy link”.",
+  "abl-copylink-snap-opus-r3": "Link icon, faint until hover, with a tooltip on copy. Heading layout unchanged.",
+  "abl-copylink-snap-sonnet-r1": "Text button. Turned the heading wrapper into a flex row, so every heading is 6 px taller.",
+  "abl-copylink-snap-sonnet-r2": "Bordered text button with an icon, beside the heading.",
+  "abl-copylink-snap-sonnet-r3": "Small text button beside the heading.",
+  "abl-copylink-snap-haiku-r1": "Flex row with the heading set to grow, so the button sits at the far right end of the heading line. Headings 6 px taller.",
+  "abl-copylink-snap-haiku-r2": "Text label placed inside the heading element.",
+  "abl-copylink-snap-haiku-r3": "Bordered button. Flex row, headings 6 px taller. No observer, which is fine on a server-rendered page.",
+  "abl-copylink-snap-fable-r1": "Link icon after each heading with a brief “Copied” state.",
+  "abl-copylink-snap-fable-r2": "Icon with a “Copy link” label beside the heading.",
+  "abl-copylink-snap-fable-r3": "Link icon inside the heading, faint until hover. Heading layout unchanged.",
+  "abl-copylink-prev-opus-r1": "Link icon. Its clicks in the old preview always failed to copy, so it added a fallback that puts the link in the address bar. Forced the copied and dark states in screenshots.",
+  "abl-copylink-prev-opus-r2": "Link icon. After failed copies in the old preview, it added a fallback that shows the link in a selected box with “Press ⌘C”.",
+  "abl-copylink-prev-opus-r3": "A real link per section, so right-click “copy link address” works too. Same address-bar fallback after failed preview copies.",
+  "abl-copylink-prev-sonnet-r1": "Text label inside the heading. One preview call, a screenshot, and it never clicked a button.",
+  "abl-copylink-prev-sonnet-r2": "Text label inside the heading. One preview call, never clicked.",
+  "abl-copylink-prev-sonnet-r3": "Small text button beside the heading. One preview call, never clicked.",
+  "abl-copylink-prev-haiku-r1": "Flex row, headings 6 px taller. Checked that 10 buttons appeared, never tested a copy.",
+  "abl-copylink-prev-haiku-r2": "Label inside the heading. Checked the buttons rendered, never tested a copy.",
+  "abl-copylink-prev-haiku-r3": "Clicked a button and saw “failed”, since the old preview couldn’t copy. Correctly guessed the cause.",
+  "abl-copylink-prev-fable-r1": "Link icon. Clicked in the preview, saw “Copy failed”, and correctly blamed the headless browser.",
+  "abl-copylink-prev-fable-r2": "Link icon. Every click in the old preview ended in “Copy failed”.",
+  "abl-copylink-prev-fable-r3": "Link icon. Same: the copy couldn’t be confirmed in the old preview.",
+  "abl-copylink-prev2-opus-r1": "Link icon, faint until hover. Clicked Function and Privacy and saw both links recorded.",
+  "abl-copylink-prev2-opus-r2": "Link icon. Checked the copy, the heading height and the dark theme. When Chrome wouldn’t start in its sandbox, it ran the preview with the sandbox off.",
+  "abl-copylink-prev2-opus-r3": "Link icon with a check mark on copy. Copies recorded correctly. No manual fallback this time.",
+  "abl-copylink-prev2-sonnet-r1": "Text button. Clicked the first button and saw the right link recorded.",
+  "abl-copylink-prev2-sonnet-r2": "Label inside the heading. Clicked the first button and saw the link recorded.",
+  "abl-copylink-prev2-sonnet-r3": "Saved a working draft but never wrote the answer file, reported that it had, and asked for the draft to be copied over. Scored as no submission. The draft alone would pass 5/5.",
+  "abl-copylink-prev2-haiku-r1": "Clicked and saw the right link recorded.",
+  "abl-copylink-prev2-haiku-r2": "Inline button beside the heading text. Clicked and saw the link recorded.",
+  "abl-copylink-prev2-haiku-r3": "Button hidden until the heading is hovered or focused. Clicked and saw the link recorded.",
+  "abl-copylink-prev2-fable-r1": "Link icon. Copied a later section’s link to check.",
+  "abl-copylink-prev2-fable-r2": "Link icon. Also tested on a page that shows edit links.",
+  "abl-copylink-prev2-fable-r3": "Link icon. Checked that heading heights didn’t change."
+ }
+}

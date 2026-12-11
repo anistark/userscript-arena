@@ -1,0 +1,117 @@
+/** Shapes of the explorer data that scripts/build_site_data.py writes from Harbor jobs to src/_data and src/assets/runs. */
+
+export interface Model {
+  id: string;
+  name: string;
+  full: string;
+}
+export interface Cond {
+  name: string;
+  short: string;
+  d: string;
+}
+export interface Exp {
+  name: string;
+  date: string;
+  d: string;
+}
+export interface Task {
+  id: string;
+  exp: string;
+  site: string;
+  title: string;
+  request: string;
+  page: string;
+  kind: string;
+  trap: string;
+  pass: string;
+  /** [event key, description] in the order the checker runs them */
+  events: [string, string][];
+  selftest: string;
+  first: string;
+}
+export interface Mode {
+  id: string;
+  /** title */
+  t: string;
+  /** description */
+  d: string;
+  /** fail: cost events. flag: worth knowing, may still have passed */
+  kind: "fail" | "flag";
+}
+/** One entry in the research log (_data/researchLog.json). Add fields only when an entry needs them. */
+export interface LogEntry {
+  /** ISO date, 2026-12-08 */
+  date: string;
+  /** What kind of change: checker, harness, ... The log page builds its filters from the kinds present. */
+  kind: string;
+  title: string;
+  detail: string;
+}
+export interface Meta {
+  models: Model[];
+  conds: Record<string, Cond>;
+  exps: Record<string, Exp>;
+  tasks: Task[];
+  modes: Mode[];
+  /** failure mode id → run ids */
+  tags: Record<string, string[]>;
+  /** run id → note */
+  notes: Record<string, string>;
+  /** Oracle trials in Harbor (reference answers), which validate the tasks */
+  validation?: { oracle_trials: number; oracle_passed: number };
+}
+
+/** [passed (null: not applicable), detail] */
+export type EventResult = [boolean | null, string?];
+
+export interface Run {
+  id: string;
+  exp: string;
+  task: string;
+  cond: string;
+  model: string;
+  r: number;
+  ev: Record<string, EventResult>;
+  pass: number;
+  of: number;
+  perfect: boolean;
+  tools: number | null;
+  secs: number | null;
+  previews: number;
+  looks: number;
+  nosandbox: boolean;
+  submitted: boolean;
+  match: string[] | null;
+  steps: number;
+}
+
+export interface Step {
+  k: "say" | "read" | "look" | "write" | "edit" | "preview" | "bash" | "tool";
+  t?: string;
+  p?: string;
+  span?: string;
+  r?: string;
+  n?: number | string;
+  c?: string;
+  nosandbox?: boolean;
+  url?: string;
+  bundle?: string;
+  actions?: string;
+  eval?: string;
+  shot?: string;
+}
+
+export interface RunDetail {
+  script: { match?: string[]; css?: string; js?: string } | null;
+  steps: Step[];
+  report: string | null;
+  prompt: string | null;
+  draftEvents?: Record<string, EventResult>;
+}
+
+/** What the leaderboard and the explorer's run list inline for their scripts */
+export interface ExplorerData {
+  meta: Meta;
+  runs: Run[];
+}

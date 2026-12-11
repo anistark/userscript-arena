@@ -1,0 +1,20 @@
+{%- import "components/repo-mock.njk" as repo -%}
+{#- Hero illustration: drag to compare a repo page before and after "hide the sidebar". The forum demo further down contrasts scripts.
+    Behaviour: scripts/components/compare-slider.ts -#}
+<figure class="m-0 overflow-hidden rounded-[18px] border bg-panel shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)]" id="compare">
+  <div class="relative select-none [--x:70%]" id="compareStage">
+    {{ repo.repoPage("after") }}
+    <div class="absolute inset-0 [clip-path:inset(0_calc(100%-var(--x))_0_0)]" aria-hidden="true">{{ repo.repoPage("before") }}</div>
+    <div class="pointer-events-none absolute inset-y-0 left-(--x) w-0.5 -translate-x-1/2 bg-amber" aria-hidden="true">
+      <span class="absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-2 border-amber bg-bg text-sm font-bold text-amber shadow-[0_4px_16px_rgb(0_0_0/0.5)]">⟷</span>
+    </div>
+    <span class="pointer-events-none absolute bottom-3 left-3 rounded-md bg-black/70 px-2 py-0.5 text-xs font-bold max-sm:bottom-1 max-sm:left-1.5 max-sm:px-1.5 max-sm:py-0 max-sm:text-[10px]">Before</span>
+    <span class="pointer-events-none absolute right-3 bottom-3 rounded-md bg-black/70 px-2 py-0.5 text-xs font-bold max-sm:right-1.5 max-sm:bottom-1 max-sm:px-1.5 max-sm:py-0 max-sm:text-[10px]">After</span>
+    <input class="absolute inset-0 size-full cursor-ew-resize opacity-0" id="compareRange" type="range" min="0" max="100" value="70" step="0.5" aria-label="Drag to compare the page before and after the edit">
+  </div>
+  <figcaption class="flex flex-col gap-3 border-t p-4">
+    <p class="text-[15px] font-semibold"><span class="block text-[13px] font-semibold text-mute">Request</span>“Hide the repo sidebar and let the file list use the full width.”</p>
+    <p class="rounded-xl border bg-raised px-3.5 py-3 text-sm text-soft"><b class="text-ok">✔ Survives every event.</b> Still hidden after a reload, a scroll, an in-app navigation and on a repo it never saw.</p>
+    <p class="text-[13px] text-mute">Drag across the page. Redrawn from the GitHub task in the Dec 7 feasibility check.</p>
+  </figcaption>
+</figure>

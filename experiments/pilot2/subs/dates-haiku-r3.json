@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": ".topic-post .post-info.post-date .relative-date { white-space: nowrap; }\n",
+  "js": "(() => {\n  const SELECTOR = '.topic-post .post-info.post-date .relative-date[data-time]';\n  const pad = (n) => String(n).padStart(2, '0');\n  // data-time is epoch milliseconds; format it in the viewer's local time zone.\n  const fmt = (ms) => {\n    const d = new Date(ms);\n    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;\n  };\n  const apply = () => {\n    document.querySelectorAll(SELECTOR).forEach((el) => {\n      const ms = Number(el.getAttribute('data-time'));\n      if (!Number.isFinite(ms)) return;\n      const text = fmt(ms);\n      if (el.textContent !== text) el.textContent = text;\n      if (el.getAttribute('title') !== text) el.setAttribute('title', text);\n    });\n  };\n  let queued = false;\n  const schedule = () => {\n    if (queued) return;\n    queued = true;\n    requestAnimationFrame(() => {\n      queued = false;\n      apply();\n    });\n  };\n  const start = () => {\n    apply();\n    // Discourse is an Ember SPA: posts are rendered, cloaked and re-rendered\n    // on scroll and the date text is rewritten periodically, so keep reapplying.\n    new MutationObserver(schedule).observe(document.body, {\n      childList: true,\n      subtree: true,\n      characterData: true,\n    });\n  };\n  if (document.body) start();\n  else document.addEventListener('DOMContentLoaded', start, { once: true });\n})();\n"
+}

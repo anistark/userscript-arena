@@ -1,0 +1,24 @@
+{%- from "components/ui.njk" import band, card, stat, cardGrid, codeBlock -%}
+{%- set events = [
+  ["↻", "Reload"],
+  ["⇣", "Scroll to the bottom"],
+  ["⇄", "In-app navigation"],
+  ["↘", "Entry from another page", true],
+  ["⟳", "Forced re-render"],
+  ["▦", "Unseen pages"],
+  ["⬆", "The app's next version"]
+] -%}
+{% call band("", "Every task, every event", "One screenshot after the edit isn't enough", "Each submitted script is checked again after every one of these.") %}
+{#- From 2xl up the events and the demo sit side by side, so the demo doesn't stretch across a widescreen -#}
+<div class="2xl:grid 2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] 2xl:items-start 2xl:gap-10">
+  <div>
+    <div class="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] gap-2.5 2xl:mt-0">
+      {%- for e in events %}
+      <div class="rounded-[14px] border bg-panel p-4 text-[15px] font-semibold {{ 'border-amber/50' if e[2] }}"><span class="mb-1.5 block text-[28px]">{{ e[0] }}</span>{{ e[1] }}</div>
+      {%- endfor %}
+    </div>
+    <p class="mt-10 mb-0 text-[clamp(1.05rem,1.5vw,1.25rem)] text-soft 2xl:mt-6">Try it on a mock forum: fire the events at a naive script and a sturdy one.</p>
+  </div>
+  {% include "components/forum-demo.njk" %}
+</div>
+{% endcall %}

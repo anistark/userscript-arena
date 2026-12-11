@@ -1,0 +1,7 @@
+{
+ "match": [
+  "*://*.wikipedia.org/*"
+ ],
+ "css": "/* Hide the left sidebar column (main menu + pinned table of contents) */\n.skin-vector-2022 .vector-column-start,\n.skin-vector-2022 #mw-panel,\n.skin-vector-2022 #mw-panel-toc {\n  display: none !important;\n}\n/* Collapse the grid track and gap the sidebar occupied */\n.skin-vector-2022 .mw-page-container-inner {\n  grid-template-columns: 0 minmax(0, 1fr) !important;\n  column-gap: 0 !important;\n}\n/* Let the article grow into the freed space */\n.skin-vector-2022 .mw-content-container,\n.skin-vector-2022 .mw-content-container .mw-body,\n.skin-vector-2022 .mw-body .vector-body,\n.skin-vector-2022 .mw-body .mw-body-content {\n  max-width: none !important;\n}\n.skin-vector-2022 .mw-content-container {\n  width: auto !important;\n  margin-left: 0 !important;\n  min-width: 0 !important;\n}\n",
+ "js": ""
+}

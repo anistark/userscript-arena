@@ -1,0 +1,5 @@
+{
+  "match": ["https://en.wikipedia.org/wiki/*"],
+  "css": ".vector-column-start { display: none !important; }\n.mw-page-container { max-width: none !important; }\n.mw-page-container-inner { grid-template-columns: minmax(0, 1fr) min-content !important; grid-template-areas: \"siteNotice siteNotice\" \"pageContent columnEnd\" !important; column-gap: 1.5rem !important; }\n.mw-page-container-inner > .vector-sitenotice-container { grid-area: siteNotice !important; }\n.mw-page-container-inner > .mw-content-container { grid-area: pageContent !important; max-width: none !important; width: auto !important; min-width: 0 !important; }\n.mw-page-container-inner > .vector-column-end { grid-area: columnEnd !important; }\n.mw-body, .mw-body-content, #bodyContent, #mw-content-text, .mw-parser-output { max-width: none !important; }\n",
+  "js": ""
+}

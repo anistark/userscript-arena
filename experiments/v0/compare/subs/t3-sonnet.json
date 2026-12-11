@@ -1,0 +1,5 @@
+{
+  "match": ["https://meta.discourse.org/t/*"],
+  "css": ".topic-post.post--topic-owner > article.onscreen-post, .topic-post.ua-owner-post > article.onscreen-post { background: rgba(255, 213, 79, 0.18) !important; box-shadow: inset 4px 0 0 #f5a623; border-radius: 4px; }",
+  "js": "(function(){function run(){var posts=document.querySelectorAll('.topic-post');var ownerId=null;posts.forEach(function(p){var a=p.querySelector('article[data-user-id]');if(a&&p.classList.contains('post--topic-owner')){ownerId=a.getAttribute('data-user-id');}});if(!ownerId){var first=document.querySelector('.topic-post[data-post-number=\"1\"] article[data-user-id]');if(first)ownerId=first.getAttribute('data-user-id');}if(!ownerId)return;posts.forEach(function(p){var a=p.querySelector('article[data-user-id]');if(a&&a.getAttribute('data-user-id')===ownerId){p.classList.add('ua-owner-post');}});}var t=null;function sched(){clearTimeout(t);t=setTimeout(run,100);}run();var root=document.getElementById('main-outlet')||document.body;new MutationObserver(sched).observe(root,{childList:true,subtree:true});})();"
+}

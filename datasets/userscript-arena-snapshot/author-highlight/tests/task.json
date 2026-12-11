@@ -1,0 +1,16 @@
+{
+  "id": "author-highlight",
+  "scorer": "v0",
+  "scorerTask": "t3",
+  "entry": true,
+  "events": [
+    "after",
+    "reload",
+    "scroll",
+    "rerender",
+    "inAppNav",
+    "back",
+    "unseen",
+    "entry"
+  ]
+}

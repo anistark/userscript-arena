@@ -1,0 +1,5 @@
+{
+  "match": ["https://meta.discourse.org/*"],
+  "css": ".post-info.post-date a.post-date { white-space: nowrap; }",
+  "js": "(function () {\n  var SEL = '.post-info.post-date .relative-date[data-time]';\n  var pad = function (n) { return String(n).padStart(2, '0'); };\n  var fmt = function (ms) {\n    var d = new Date(ms);\n    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +\n      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());\n  };\n  var apply = function () {\n    var nodes = document.querySelectorAll(SEL);\n    for (var i = 0; i < nodes.length; i++) {\n      var el = nodes[i];\n      var ms = Number(el.getAttribute('data-time'));\n      if (!ms) continue;\n      var text = fmt(ms);\n      if (el.textContent !== text) el.textContent = text;\n    }\n  };\n  apply();\n  var pending = false;\n  var observer = new MutationObserver(function () {\n    if (pending) return;\n    pending = true;\n    requestAnimationFrame(function () { pending = false; apply(); });\n  });\n  observer.observe(document.body, { childList: true, subtree: true, characterData: true });\n})();\n"
+}

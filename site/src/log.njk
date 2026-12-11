@@ -1,0 +1,19 @@
+---
+layout: layouts/base.njk
+# One page per kind: /log/ (all), /log/checker/, /log/harness/, /log/dataset/, ...
+pagination:
+  data: derived.log.routes
+  size: 1
+  alias: route
+permalink: "/log/{{ route.slug }}"
+view: log
+script: /assets/log.js
+footerNote: Userscript Arena · research log · Dec 2026
+eleventyComputed:
+  title: "Userscript Arena · Research log{% if route.kind %} · {{ route.kind | capitalize }}{% endif %}"
+  description: Every change to Userscript Arena in the order it happened, starting with the fixes to the checkers and the harness.
+---
+<main class="text-base">
+{% include "sections/log/hero.njk" %}
+{% include "sections/log/entries.njk" %}
+</main>

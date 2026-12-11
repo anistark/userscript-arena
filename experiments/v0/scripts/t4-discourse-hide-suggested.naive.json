@@ -1,0 +1,8 @@
+{
+  "task": "T4: Discourse thread. Hide 'Suggested topics' at the bottom.",
+  "variant": "naive (one-time removal at document idle, no MutationObserver)",
+  "match": ["https://meta.discourse.org/t/*"],
+  "css": "",
+  "js": "document.querySelector('.more-topics__container')?.remove();",
+  "check": "same as sturdy"
+}
