@@ -106,5 +106,23 @@
     "kind": "harness",
     "title": "A preview call could hang forever",
     "detail": "One preview call never returned and kept its Chrome open for five hours after the run had already answered. The answer was unchanged, so its score stands. Every call now stops after 120 seconds, or a --timeout of up to 300, and reports what it got. A killed call closes its Chrome and deletes its profile. The preview task now tells models about the limit."
+  },
+  {
+    "date": "2026-12-11",
+    "kind": "dataset",
+    "title": "Run prompts show what each run saw",
+    "detail": "The explorer took each run's prompt from the current task files, so the preview time limit added on Dec 11 would have shown up in runs that never saw it. Prompts now come from each run's own transcript. All 179 match what the runs were given."
+  },
+  {
+    "date": "2026-12-11",
+    "kind": "site",
+    "title": "The repository and site are public",
+    "detail": "The code, tasks, Harbor datasets and run data are on GitHub, and this site deploys from it. The README has a table of every run so far and a guide to running your own experiments, and CONTRIBUTING says how to add your runs."
+  },
+  {
+    "date": "2026-12-11",
+    "kind": "site",
+    "title": "The overview shows today's benchmark",
+    "detail": "The overview described the planned v1: 60 tasks on self-hosted apps, four tracks and an app-upgrade event. It now shows what runs today, counted from the run data: 8 tasks on live sites, 10 durability events, 14 failure modes and 179 runs."
   }
 ]

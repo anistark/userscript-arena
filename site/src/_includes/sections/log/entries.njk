@@ -1,7 +1,7 @@
 {#- The research log (_data/researchLog.json), one page per kind (route.kind, "" for all). The chips are links to those pages. -#}
 {%- set chip = "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border bg-bg px-3 py-[5px] text-[13px] font-semibold text-mute no-underline hover:text-ink aria-[current=page]:border-accent aria-[current=page]:bg-raised aria-[current=page]:text-ink" -%}
-{%- set kindColor = { "checker": "text-amber", "harness": "text-accent", "dataset": "text-ok" } -%}
-{%- set kindDot = { "checker": "bg-amber", "harness": "bg-accent", "dataset": "bg-ok" } -%}
+{%- set kindColor = { "checker": "text-amber", "harness": "text-accent", "dataset": "text-ok", "site": "text-soft" } -%}
+{%- set kindDot = { "checker": "bg-amber", "harness": "bg-accent", "dataset": "bg-ok", "site": "bg-soft" } -%}
 {#- At least a screen tall, so a kind click can always pin the chips at the top -#}
 <section id="log" class="min-h-[calc(100svh-4rem)] px-pad pb-[clamp(40px,6vw,80px)]">
   {#- The filters stay pinned under the navbar while the entries scroll -#}

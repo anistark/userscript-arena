@@ -179,7 +179,46 @@ const leaderboard = (() => {
   return { top: byModel[0] ?? null, runnerUp: byModel[1] ?? null, lift, hardest };
 })();
 
+/** The landing page's current state: findings so far, each number counted from the run data */
+const findings = (() => {
+  /** How many runs had this event scored, and how many failed it */
+  const event = (...names: string[]) => {
+    const scored = runs.flatMap((r) => names.map((n) => r.ev[n]).filter((v) => v && v[0] !== null));
+    return { failed: scored.filter((v) => !v?.[0]).length, scored: scored.length };
+  };
+  /** Each model's share of perfect runs per condition, and the preview's gain in points */
+  const gains = models
+    .map((m) => {
+      const rate = (cond: string) => {
+        const own = runs.filter((r) => r.model === m.id && r.cond === cond);
+        return pct(own.filter((r) => r.perfect).length, own.length);
+      };
+      return { name: m.name, snapshot: rate("snap"), preview: rate("prev") };
+    })
+    .map((g) => ({ ...g, gain: g.preview - g.snapshot }))
+    .sort((a, b) => b.gain - a.gain);
+  return {
+    scope: meta.tags.scope?.length ?? 0,
+    rerender: event("rerender"),
+    inAppNav: event("inAppNav", "inAppNavBack"),
+    mostGain: gains[0] ?? null,
+    leastGain: gains.at(-1) ?? null,
+    /** Every model, in the site's model order, for the dumbbell chart */
+    gains: [...gains].sort(
+      (a, b) =>
+        models.findIndex((m) => m.name === a.name) - models.findIndex((m) => m.name === b.name),
+    ),
+    /** Tasks per site, most first, for the task-set tile */
+    sites: [...new Set(meta.tasks.map((t) => t.site))]
+      .map((site) => ({ site, tasks: meta.tasks.filter((t) => t.site === site).length }))
+      .sort((a, b) => b.tasks - a.tasks),
+    /** Model families by id prefix (claude-opus-5-5 -> claude) */
+    families: new Set(meta.models.map((m) => m.full.split("-")[0])).size,
+  };
+})();
+
 export default {
+  findings,
   durability,
   failureModes,
   explorer,

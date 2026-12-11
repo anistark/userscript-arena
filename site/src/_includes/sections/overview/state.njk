@@ -1,0 +1,125 @@
+{#- Current state, as two bento grids: findings so far, then the limitations and future work that would make them conclusive.
+    Every number comes from the run data (_data/derived.ts: hero, leaderboard, findings). -#}
+{%- from "components/ui.njk" import band -%}
+{%- set h = derived.hero -%}
+{%- set f = derived.findings -%}
+{%- set lift = derived.leaderboard.lift -%}
+{%- set tile = "flex flex-col gap-3 rounded-[20px] border bg-panel p-[clamp(18px,2.4vw,26px)]" -%}
+{%- set good = tile + " border-ok/30 bg-linear-to-br from-ok/8 to-panel" -%}
+{%- set gap = tile + " border-amber/30" -%}
+{%- set label = "font-mono text-[11px] font-semibold tracking-[.08em] uppercase" -%}
+{%- set big = "text-[clamp(2.6rem,5vw,4rem)] leading-none font-extrabold tracking-[-.035em] tabular-nums" -%}
+{%- set title = "text-[17px] leading-snug font-bold" -%}
+{%- set note = "text-[14.5px] text-soft" -%}
+{%- macro held(e) %}{{ ((e.scored - e.failed) * 100 / e.scored) | round if e.scored else 0 }}{% endmacro -%}
+
+{% call band("state", "Current state", "Where the evidence stands", "From " + h.runs + " runs on " + h.tasks + " tasks, scored in Harbor. What the runs show so far, and what it would take to make it conclusive.") %}
+
+<h3 class="mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-ok" aria-hidden="true"></span>Findings so far</h3>
+<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+
+  {%- if lift %}
+  {#- The biggest effect: perfect runs on the hard tasks, snapshot vs preview -#}
+  <div class="{{ good }} sm:col-span-2 lg:col-span-7 lg:row-span-2">
+    <p class="{{ label }} text-ok">Observation</p>
+    <h4 class="text-[clamp(1.3rem,2.2vw,1.75rem)] leading-tight font-bold">Seeing the live page matters most on hard tasks</h4>
+    <p class="{{ big }} mt-2 text-ok">+{{ lift.preview - lift.snapshot }}<span class="ml-1.5 text-[clamp(1.1rem,1.8vw,1.4rem)] font-bold tracking-normal text-soft">points</span></p>
+    <div class="mt-auto grid gap-4 pt-4">
+      {%- for bar in [["DOM snapshot only", lift.snapshot, "bg-track"], ["Snapshot + live preview", lift.preview, "bg-linear-to-r from-accent to-ok"]] %}
+      <div>
+        <div class="mb-1.5 flex items-baseline justify-between gap-3 text-[14.5px]"><span class="text-soft">{{ bar[0] }}</span><b class="tabular-nums">{{ bar[1] }}%</b></div>
+        <div class="h-3.5 overflow-hidden rounded-full bg-bg"><div class="h-full rounded-full {{ bar[2] }}" style="width: {{ bar[1] }}%"></div></div>
+      </div>
+      {%- endfor %}
+      <p class="{{ note }}">Perfect runs on the hard tasks, the copy-link control left out. What a snapshot hides, computed layout and content that isn't loaded yet, decides these tasks.</p>
+    </div>
+  </div>
+  {%- endif %}
+
+  {#- The most common failure: a match pattern that covers thread pages only -#}
+  <div class="{{ good }} lg:col-span-5">
+    <p class="{{ label }} text-ok">Most common failure</p>
+    <div class="flex items-end gap-3"><p class="{{ big }}">{{ f.scope }}</p><p class="pb-1 {{ title }}">runs failed on scope,<br>not code</p></div>
+    <div class="grid gap-1.5 font-mono text-[12.5px]">
+      <p class="flex items-center gap-2 rounded-lg border border-no/40 bg-no/8 px-2.5 py-1.5"><span class="text-no" aria-label="Too narrow">✗</span><span class="truncate">"match": ["…discourse.org/t/*"]</span></p>
+      <p class="flex items-center gap-2 rounded-lg border border-ok/40 bg-ok/8 px-2.5 py-1.5"><span class="text-ok" aria-label="Whole app">✓</span><span class="truncate">"match": ["…discourse.org/*"]</span></p>
+    </div>
+    <p class="{{ note }}">Matching only the thread URL means the script never loads when the user arrives from elsewhere in the app.</p>
+  </div>
+
+  {#- Durability once a script works: the share of runs each change didn't break -#}
+  <div class="{{ good }} lg:col-span-5">
+    <p class="{{ label }} text-ok">Durability</p>
+    <h4 class="{{ title }}">Working edits mostly hold</h4>
+    <div class="grid gap-3">
+      {%- for e in [["Re-render", f.rerender], ["In-app navigation", f.inAppNav]] %}
+      <div>
+        <div class="mb-1.5 flex items-baseline justify-between gap-3 text-[14.5px]"><span class="text-soft">{{ e[0] }}</span><span class="tabular-nums"><b>{{ held(e[1]) }}%</b> <span class="text-mute">held · {{ e[1].failed }} of {{ e[1].scored }} broke</span></span></div>
+        <div class="h-2.5 overflow-hidden rounded-full bg-no/50"><div class="h-full rounded-full bg-ok" style="width: {{ held(e[1]) }}%"></div></div>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+
+  {#- The preview's effect per model: a dumbbell from the snapshot rate to the preview rate -#}
+  {%- if f.gains | length %}
+  <div class="{{ good }} sm:col-span-2 lg:col-span-12">
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div><p class="{{ label }} text-ok">Model differences</p><h4 class="mt-1 {{ title }}">The preview helps only a model that acts on what it measures</h4></div>
+      <p class="flex items-center gap-4 text-[13px] text-mute"><span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full border-2 border-mute bg-panel"></span>Snapshot</span><span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-accent"></span>Preview</span></p>
+    </div>
+    <div class="mt-2 grid gap-3.5">
+      {%- for g in f.gains %}
+      {%- set lo = g.snapshot if g.snapshot < g.preview else g.preview -%}
+      {%- set hi = g.preview if g.snapshot < g.preview else g.snapshot -%}
+      <div class="grid grid-cols-[96px_minmax(0,1fr)_118px] items-center gap-3 max-sm:grid-cols-[76px_minmax(0,1fr)_92px]">
+        <span class="text-[14.5px] font-semibold">{{ g.name }}</span>
+        <div class="relative h-2 rounded-full bg-bg">
+          <div class="absolute inset-y-0 rounded-full {{ 'bg-ok/60' if g.gain >= 0 else 'bg-no/60' }}" style="left: {{ lo }}%; width: {{ hi - lo }}%"></div>
+          <span class="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-mute bg-panel" style="left: {{ g.snapshot }}%"></span>
+          <span class="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_10px_rgb(110_168_255/0.6)]" style="left: {{ g.preview }}%"></span>
+        </div>
+        <span class="text-right text-[13.5px] tabular-nums"><span class="text-mute">{{ g.snapshot }}% →</span> <b>{{ g.preview }}%</b> <span class="{{ 'text-ok' if g.gain >= 0 else 'text-no' }}">{{ '+' if g.gain >= 0 }}{{ g.gain }}</span></span>
+      </div>
+      {%- endfor %}
+    </div>
+    <p class="{{ note }}">Share of each model's runs that passed every event.</p>
+  </div>
+  {%- endif %}
+</div>
+
+<h3 class="mt-[clamp(36px,5vw,56px)] mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-amber" aria-hidden="true"></span>Limitations and future work</h3>
+{#- Each tile: a figure or a glyph, the limitation, what would address it, and its GitHub issue (the whole tile links to it).
+    lg spans make a 12-column bento -#}
+{%- set limits = [
+  [h.tasks, "tasks on " + h.siteCount + " sites", "Small task set", "Broader coverage needs more tasks for each kind of edit.", "lg:col-span-3 lg:row-span-2", 1],
+  ["◐", "", "Limited reproducibility", "Live pages change between runs and rate-limit heavy use. Pinned, self-hosted environments would let every run see the same page.", "lg:col-span-5", 2],
+  [3, "samples per task and condition", "Small sample size", "Too few to separate models a few points apart. Confidence intervals need more samples.", "lg:col-span-4", 3],
+  ["⌕", "", "Rules audited, not enforced", "Snapshot runs were checked for browser and network use after the fact, and rule breakers were excluded. Containers would enforce the rules.", "lg:col-span-5", 5],
+  [f.families, "model famil" + ("y" if f.families == 1 else "ies"), "Narrow model coverage", "Models and agents from other vendors are needed before the results generalize.", "lg:col-span-4", 4],
+  [0, "held-out test pages", "No held-out test pages", "Models can preview the exact page they are graded on. Grading on separate pages would rule out fitting to it.", "lg:col-span-6", 6],
+  ["⇪", "", "Durability across releases untested", "Every check runs on the site as it is today. Whether an edit survives the site's next release is still open.", "lg:col-span-6", 7]
+] -%}
+<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+  {%- for l in limits %}
+  <a class="{{ gap }} group text-ink no-underline transition-colors hover:border-amber hover:bg-raised/40 {{ l[4] }} {{ 'sm:col-span-2' if loop.last }}" href="{{ site.repo }}/issues/{{ l[5] }}" rel="noopener" aria-label="{{ l[2] }}: take it up on GitHub, issue {{ l[5] }}">
+    {%- if l[1] %}
+    <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ l[0] }}</p><p class="max-w-[16ch] pb-1 text-[13.5px] leading-tight font-semibold text-soft">{{ l[1] }}</p></div>
+    {%- else %}
+    <span class="grid size-11 place-items-center rounded-xl border border-amber/40 bg-amber/10 text-[22px] text-amber" aria-hidden="true">{{ l[0] }}</span>
+    {%- endif %}
+    {%- if loop.first %}
+    {#- Tasks per site, one square per task -#}
+    <div class="mt-3 grid gap-2.5">
+      {%- for s in f.sites %}
+      <div class="flex items-center justify-between gap-3 text-[14px]"><span class="text-soft">{{ s.site }}</span><span class="flex gap-1" aria-label="{{ s.tasks }} tasks">{% for i in range(s.tasks) %}<span class="size-3 rounded-[4px] bg-amber/70"></span>{% endfor %}</span></div>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    <h4 class="{{ title }} {{ 'pt-3' if loop.first }}">{{ l[2] }}</h4>
+    <p class="{{ note }}">{{ l[3] }}</p>
+    <span class="mt-auto flex items-center justify-between gap-3 pt-2 text-[13.5px]"><span class="font-mono text-mute">#{{ l[5] }}</span><span class="inline-flex items-center gap-1.5 rounded-full border border-amber/50 bg-amber/10 px-3 py-1 font-semibold text-amber transition-colors group-hover:bg-amber group-hover:text-bg">Take it up <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span></span></span>
+  </a>
+  {%- endfor %}
+</div>
+{% endcall %}
