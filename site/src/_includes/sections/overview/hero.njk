@@ -3,9 +3,10 @@
   <div class="grid grid-cols-1 items-center gap-[clamp(28px,4vw,56px)] nav:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
     <div>
       <h1 class="mb-[22px] text-[clamp(3rem,8vw,6.4rem)] leading-[.98] font-extrabold tracking-[-.04em]">Can AI edit a page it doesn't <span class="bg-linear-to-r from-accent to-amber bg-clip-text text-transparent">own</span>?</h1>
-      <p class="mb-[30px] text-[clamp(1.25rem,2.3vw,1.8rem)] leading-[1.35] font-medium text-soft">A benchmark for AI page edits that have to keep working while the site reloads, scrolls, re-renders and ships new versions.</p>
+      <p class="mb-[30px] text-[clamp(1.25rem,2.3vw,1.8rem)] leading-[1.35] font-medium text-soft">A benchmark for AI page edits that have to keep working while the site reloads, scrolls, re-renders and navigates in-app.</p>
       <div class="grid grid-cols-4 gap-2.5 max-sm:grid-cols-2">
-        {%- for s in [[60, "tasks"], [5, "self-hosted apps"], [7, "durability events"], [4, "tracks"]] %}
+        {#- Counted from the run data at build time (_data/derived.ts) -#}
+        {%- for s in [[derived.hero.tasks, "tasks"], [derived.durability | length, "durability events"], [derived.failureModes, "failure modes"], [derived.hero.runs, "runs"]] %}
         <div class="shine flex min-h-[124px] flex-col justify-between gap-3 rounded-[16px] border bg-panel px-4 pt-3.5 pb-3"><b class="block text-[clamp(2.4rem,3.6vw,3.25rem)] leading-none font-extrabold tracking-[-.035em] tabular-nums">{{ s[0] }}</b><span class="block w-full text-right text-[13.5px] leading-tight font-semibold text-soft">{{ s[1] }}</span></div>
         {%- endfor %}
       </div>

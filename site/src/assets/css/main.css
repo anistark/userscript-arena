@@ -45,13 +45,13 @@
   --breakpoint-2xl: 1600px;
 
   --animate-rise: rise 0.35s ease both;
-  /* Research goal: a pulse travels the gate track (12.5% to 87.5%, the four column centres) and each gate glows as it passes */
+  /* Research goal: a pulse travels the gate track (16.667% to 83.333%, the three column centres) and each gate glows as it passes */
   --animate-gate-pulse: gate-pulse 5s linear infinite;
   --animate-gate-glow: gate-glow 5s ease-out infinite;
   @keyframes gate-pulse {
     0%,
     10% {
-      left: 12.5%;
+      left: 16.667%;
       opacity: 0;
     }
     14% {
@@ -62,7 +62,7 @@
     }
     90%,
     100% {
-      left: 87.5%;
+      left: 83.333%;
       opacity: 0;
     }
   }

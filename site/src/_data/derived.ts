@@ -103,6 +103,28 @@ const hero = {
   }),
 };
 
+/** The durability events the tasks actually run, grouped by kind. Each kind lists the task event ids that count as it.
+    The first check after load and the typing check (a side-effect guard) aren't durability events. */
+const EVENT_KINDS = [
+  { icon: "↻", label: "Reload", ids: ["reload"] },
+  { icon: "⇣", label: "Scroll", ids: ["scroll"] },
+  { icon: "←", label: "Back", ids: ["back"] },
+  { icon: "⇄", label: "In-app navigation", ids: ["inAppNav", "inAppNavBack"] },
+  { icon: "↘", label: "Entry from another page", ids: ["entry"], hot: true },
+  { icon: "⟳", label: "Re-render", ids: ["rerender"] },
+  { icon: "▦", label: "Unseen pages", ids: ["unseen", "unseen2", "otherPage"] },
+  { icon: "◷", label: "Live refresh", ids: ["timer"] },
+  { icon: "⇅", label: "Sorting a table", ids: ["sort"] },
+  { icon: "⌖", label: "Deep link", ids: ["deepLink"] },
+];
+const usedEvents = new Set(meta.tasks.flatMap((t) => t.events.map(([name]) => name)));
+const durability = EVENT_KINDS.filter((k) => k.ids.some((id) => usedEvents.has(id)));
+
+/** Failure modes with at least one tagged run (flags on passing runs left out) */
+const failureModes = meta.modes.filter(
+  (m) => m.kind === "fail" && (meta.tags[m.id]?.length ?? 0) > 0,
+).length;
+
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "Model comparison, Dec 7" -> 2026-12-07: the date a task first ran, for ordering newest first */
@@ -158,6 +180,8 @@ const leaderboard = (() => {
 })();
 
 export default {
+  durability,
+  failureModes,
   explorer,
   hero,
   log,
