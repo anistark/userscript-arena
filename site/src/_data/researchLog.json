@@ -130,5 +130,17 @@
     "kind": "site",
     "title": "The leaderboard shows where runs fail",
     "detail": "A perfect run passes every event, which mixes three questions. The leaderboard now splits each run into three stages: works (right on the page as first loaded), reaches (right on other pages and when the user arrives another way) and holds (stays right as the page changes). On the hard tasks, 120 of the 158 Claude runs worked on the first load. Of those 120, 112 held but only 84 reached. Most failed to reach because the match pattern only covered thread pages, so the script never loaded when the user clicked in from elsewhere in the site. The explorer can filter runs by the stage they failed."
+  },
+  {
+    "date": "2026-12-15",
+    "kind": "dataset",
+    "title": "Seven open-weight models join the snapshot runs",
+    "detail": "GLM 5.4, Qwen4 Max, Qwen4 35B A3B, DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro and MiniMax M4 ran all 8 tasks once in the snapshot condition, through OpenRouter in Harbor's own agent, terminus-2. All 56 runs counted. GLM 5.4 was perfect on 4 of 8 and the rest on 1 to 3. They fail where the Claude models do: most runs that worked on the first load held through reloads and re-renders, but fewer reached other pages. No model passed width, and jump stopped most at 2 of 7 events. With one sample each, a single task moves a model by 12 points."
+  },
+  {
+    "date": "2026-12-15",
+    "kind": "dataset",
+    "title": "The open-weight models ran with the live preview",
+    "detail": "The same seven models ran all 8 tasks once more with the live preview, through terminus-2. All 56 runs counted. Their perfect runs rose from 16 of 56 on the snapshot alone to 31 of 56, a lift close to the Claude models' 46% to 65%. Width went from no model passing to all seven, and sticky headings from 2 working runs to 7. Jump still beat every model. With the page in view the weak stage is still reach: most runs that missed it matched only thread pages on Discourse. The preview raised the perfect rate for 10 of the 11 models, Haiku 5.5 being the one exception."
   }
 ]

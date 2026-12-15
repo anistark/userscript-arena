@@ -115,6 +115,8 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
         pk: cells.filter((c) => c.every((r) => r.perfect)).length / cells.length,
         ev: rs.reduce((s, r) => s + r.pass / r.of, 0) / rs.length,
         n: rs.length,
+        /** pass@k and pass^k need repeat runs: a model run once per task shows a dash */
+        full: cells.some((c) => c.length > 1),
       };
     };
     // Where runs fail: each stage per model and condition, over the same hard tasks
@@ -154,7 +156,7 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
             .map((m) => {
               const x = metric(m.id, c);
               return x
-                ? `<tr><td>${esc(m.name)}</td><td>${x.n}</td><td>${pct(x.p1)}</td>${seeds > 1 ? `<td>${pct(x.p3)}</td><td>${pct(x.pk)}</td>` : ""}<td>${pct(x.ev)}</td></tr>`
+                ? `<tr><td>${esc(m.name)}</td><td>${x.n}</td><td>${pct(x.p1)}</td>${seeds > 1 ? (x.full ? `<td>${pct(x.p3)}</td><td>${pct(x.pk)}</td>` : "<td>–</td><td>–</td>") : ""}<td>${pct(x.ev)}</td></tr>`
                 : "";
             })
             .join(""),
@@ -193,7 +195,7 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
             .map((m) => {
               const x = metric(m.id, c);
               return x
-                ? `<div class="rounded-xl border bg-bg/40 p-3"><p class="mb-2 font-bold">${esc(m.name)} <span class="font-medium text-mute">· ${x.n} runs</span></p><div class="grid grid-cols-2 gap-2 xs:grid-cols-4">${kv("pass@1", pc(x.p1))}${seeds > 1 ? kv(`pass@${seeds}`, pc(x.p3)) + kv(`pass^${seeds}`, pc(x.pk)) : ""}${kv("Event reward", pc(x.ev))}</div></div>`
+                ? `<div class="rounded-xl border bg-bg/40 p-3"><p class="mb-2 font-bold">${esc(m.name)} <span class="font-medium text-mute">· ${x.n} runs</span></p><div class="grid grid-cols-2 gap-2 xs:grid-cols-4">${kv("pass@1", pc(x.p1))}${seeds > 1 ? kv(`pass@${seeds}`, x.full ? pc(x.p3) : "–") + kv(`pass^${seeds}`, x.full ? pc(x.pk) : "–") : ""}${kv("Event reward", pc(x.ev))}</div></div>`
                 : "";
             })
             .join(""),

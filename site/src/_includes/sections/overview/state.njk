@@ -65,14 +65,14 @@
   {%- if f.gains | length %}
   <div class="{{ good }} sm:col-span-2 lg:col-span-12">
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <div><p class="{{ label }} text-ok">Model differences</p><h4 class="mt-1 {{ title }}">The preview helps only a model that acts on what it measures</h4></div>
+      <div><p class="{{ label }} text-ok">Model differences</p><h4 class="mt-1 {{ title }}">The preview helps {{ "every model" if f.helped == f.gains | length else f.helped + " of " + f.gains | length + " models" }}</h4></div>
       <p class="flex items-center gap-4 text-[13px] text-mute"><span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full border-2 border-mute bg-panel"></span>Snapshot</span><span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-accent"></span>Preview</span></p>
     </div>
     <div class="mt-2 grid gap-3.5">
       {%- for g in f.gains %}
       {%- set lo = g.snapshot if g.snapshot < g.preview else g.preview -%}
       {%- set hi = g.preview if g.snapshot < g.preview else g.snapshot -%}
-      <div class="grid grid-cols-[96px_minmax(0,1fr)_118px] items-center gap-3 max-sm:grid-cols-[76px_minmax(0,1fr)_92px]">
+      <div class="grid grid-cols-[150px_minmax(0,1fr)_118px] items-center gap-3 max-sm:grid-cols-[104px_minmax(0,1fr)_92px]">
         <span class="text-[14.5px] font-semibold">{{ g.name }}</span>
         <div class="relative h-2 rounded-full bg-bg">
           <div class="absolute inset-y-0 rounded-full {{ 'bg-ok/60' if g.gain >= 0 else 'bg-no/60' }}" style="left: {{ lo }}%; width: {{ hi - lo }}%"></div>
@@ -94,9 +94,9 @@
 {%- set limits = [
   [h.tasks, "tasks on " + h.siteCount + " sites", "Small task set", "Broader coverage needs more tasks for each kind of edit.", "lg:col-span-3 lg:row-span-2", 1],
   ["◐", "", "Limited reproducibility", "Live pages change between runs and rate-limit heavy use. Pinned, self-hosted environments would let every run see the same page.", "lg:col-span-5", 2],
-  [3, "samples per task and condition", "Small sample size", "Too few to separate models a few points apart. Confidence intervals need more samples.", "lg:col-span-4", 3],
-  ["⌕", "", "Rules audited, not enforced", "Snapshot runs were checked for browser and network use after the fact, and rule breakers were excluded. Containers would enforce the rules.", "lg:col-span-5", 5],
-  [f.families, "model famil" + ("y" if f.families == 1 else "ies"), "Narrow model coverage", "Models and agents from other vendors are needed before the results generalize.", "lg:col-span-4", 4],
+  [3, "samples at most per task and condition", "Small sample size", "Too few to separate models a few points apart. The open-weight models have one each. Confidence intervals need more samples.", "lg:col-span-4", 3],
+  ["⌕", "", "Claude runs audited, not enforced", "The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the network rules. Claude Code in the same containers would close the gap.", "lg:col-span-5", 5],
+  [f.families, "model vendor" + ("" if f.families == 1 else "s"), "Thin coverage outside Claude", "The open-weight models all ran through one agent, terminus-2, and Claude only through Claude Code, so model and agent are mixed. Other agents are needed before the results generalize.", "lg:col-span-4", 4],
   [0, "held-out test pages", "No held-out test pages", "Models can preview the exact page they are graded on. Grading on separate pages would rule out fitting to it.", "lg:col-span-6", 6],
   ["⇪", "", "Durability across releases untested", "Every check runs on the site as it is today. Whether an edit survives the site's next release is still open.", "lg:col-span-6", 7]
 ] -%}

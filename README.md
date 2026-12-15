@@ -73,6 +73,7 @@ One row per run. The results live on the website: open a run's links to see the 
 | Run | Date | What ran | Trials | Results | Run by |
 | --- | --- | --- | --- | --- | --- |
 | Harbor v0.1 | 2026-12-10 | Opus 5.5, Fable 5.2, Sonnet 5.5 and Haiku 5.5 in Claude Code, snapshot and preview, all 8 tasks × 3 samples | 179 of 192 counted | [Leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) · [Explorer](https://anistark.github.io/userscript-arena/explorer/?exp=v0.1) | [anistark](https://github.com/anistark) |
+| Open-weight models | 2026-12-15 | GLM 5.4, Qwen4 Max, Qwen4 35B A3B, DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro and MiniMax M4 through OpenRouter in Harbor's terminus-2, snapshot and preview, all 8 tasks × 1 sample | 112 of 112 counted | [Leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) · [Explorer](https://anistark.github.io/userscript-arena/explorer/) | [anistark](https://github.com/anistark) |
 
 The site's run data is in `site/src/_data/runs.json` and `site/src/assets/runs/`, and the failure-mode tags in `site/explorer/failure-modes.json`.
 
@@ -151,6 +152,8 @@ just run-or-all preview 3
 ```
 
 There is no spend cap per trial, so set a credit limit on the OpenRouter key. A run stops after 60 turns.
+
+**Checking on runs.** `just status` lists what is running, queued and recently finished in `jobs/`, with each model's trials done and waiting, its results so far and an expected end time. `--json` prints the same data. In Claude Code, the `run-status` skill (`/run-status`) shows it as a visual in the chat.
 
 **Other agents and models.** `just run` uses Harbor's Claude Code agent. For any other agent Harbor supports, call Harbor directly:
 

@@ -77,6 +77,10 @@ run-or condition model tasks="*" samples="1" concurrent="4":
 run-or-all condition samples="1" concurrent="4":
     grep -v '^\s*#' harness/openrouter-models.txt | awk 'NF {print $1}' | while read -r m; do just run-or {{ condition }} "$m" "*" {{ samples }} {{ concurrent }}; done
 
+# Runs: what is running, queued and finished in jobs/, with an expected end time. Add --json or --html for other formats
+status *args:
+    @python3 -I scripts/run_status.py {{ args }}
+
 # Runs from a Claude Code session, scored in Harbor (scripts/arena_here.py): stage, a subagent does it, collect, score.
 
 # Runs: set up a run folder and print the subagent's prompt, e.g. just here-stage snapshot haiku width 1

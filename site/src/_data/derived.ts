@@ -13,9 +13,24 @@ const runsJson = readJson("./runs.json");
 
 const meta = metaJson as unknown as Meta;
 const researchLog = researchLogJson as LogEntry[];
-const MODEL_ORDER: Record<string, number> = { opus: 0, fable: 1, haiku: 2, sonnet: 3 };
-/** Model ids carry the version (opus-5-5): order by the family */
-const modelRank = (id: string) => MODEL_ORDER[id.split("-")[0] ?? id] ?? 9;
+/** Claude first, then the open-weight models. Keyed by family (opus-5-5 -> opus), or by the
+    whole id where one family has two models */
+const MODEL_ORDER: Record<string, number> = {
+  opus: 0,
+  fable: 1,
+  haiku: 2,
+  sonnet: 3,
+  "glm-5-4": 4,
+  "qwen4-max": 5,
+  "qwen4-35b-a3b": 6,
+  "deepseek-v4-pro": 7,
+  "deepseek-v4-1-flash": 8,
+  kimi: 9,
+  minimax: 10,
+};
+const modelRank = (id: string) => MODEL_ORDER[id] ?? MODEL_ORDER[id.split("-")[0] ?? id] ?? 99;
+// The explorer's tables list models in meta order, so sort it here once
+meta.models.sort((a, b) => modelRank(a.id) - modelRank(b.id));
 const COND_ORDER: Record<string, number> = { snap: 0, prev: 1, prev2: 2 };
 const taskOrder = Object.fromEntries(meta.tasks.map((t, i) => [t.id, i]));
 
@@ -219,8 +234,12 @@ const findings = (() => {
     const scored = runs.flatMap((r) => names.map((n) => r.ev[n]).filter((v) => v && v[0] !== null));
     return { failed: scored.filter((v) => !v?.[0]).length, scored: scored.length };
   };
-  /** Each model's share of perfect runs per condition, and the preview's gain in points */
+  /** Each model's share of perfect runs per condition, and the preview's gain in points.
+      Only models that ran in both conditions. */
   const gains = models
+    .filter((m) =>
+      ["snap", "prev"].every((c) => runs.some((r) => r.model === m.id && r.cond === c)),
+    )
     .map((m) => {
       const rate = (cond: string) => {
         const own = runs.filter((r) => r.model === m.id && r.cond === cond);
@@ -231,9 +250,16 @@ const findings = (() => {
     .map((g) => ({ ...g, gain: g.preview - g.snapshot }))
     .sort((a, b) => b.gain - a.gain);
   return {
-    scope: meta.tags.scope?.length ?? 0,
+    /** Runs that failed on scope: the hand-tagged ones, plus untagged runs (the open-weight models') that worked
+        on the first load but never loaded when the user arrived from elsewhere in the site */
+    scope: new Set([
+      ...(meta.tags.scope ?? []),
+      ...runs.filter((r) => r.ev.after?.[0] === true && r.ev.entry?.[0] === false).map((r) => r.id),
+    ]).size,
     rerender: event("rerender"),
     inAppNav: event("inAppNav", "inAppNavBack"),
+    /** Models whose perfect rate rose with the preview */
+    helped: gains.filter((g) => g.gain > 0).length,
     mostGain: gains[0] ?? null,
     leastGain: gains.at(-1) ?? null,
     /** Every model, in the site's model order, for the dumbbell chart */
@@ -245,8 +271,10 @@ const findings = (() => {
     sites: [...new Set(meta.tasks.map((t) => t.site))]
       .map((site) => ({ site, tasks: meta.tasks.filter((t) => t.site === site).length }))
       .sort((a, b) => b.tasks - a.tasks),
-    /** Model families by id prefix (claude-opus-5-5 -> claude) */
-    families: new Set(meta.models.map((m) => m.full.split("-")[0])).size,
+    /** Model vendors: the OpenRouter prefix (z-ai/glm-5.4 -> z-ai), else the id's first word (claude-opus-5-5 -> claude) */
+    families: new Set(
+      meta.models.map((m) => (m.full.includes("/") ? m.full.split("/")[0] : m.full.split("-")[0])),
+    ).size,
   };
 })();
 

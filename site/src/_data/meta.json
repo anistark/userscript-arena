@@ -1,10 +1,28 @@
 {
  "models": [
   {
+   "id": "deepseek-v4-pro",
+   "name": "DeepSeek V4 Pro",
+   "full": "deepseek/deepseek-v4-pro-0813",
+   "agent": "terminus-2"
+  },
+  {
+   "id": "deepseek-v4-1-flash",
+   "name": "DeepSeek V4.1 Flash",
+   "full": "deepseek/deepseek-v4.1-flash-1214",
+   "agent": "terminus-2"
+  },
+  {
    "id": "fable-5-2",
    "name": "Fable 5.2",
    "full": "claude-fable-5-2",
    "agent": "claude-code-subagent"
+  },
+  {
+   "id": "glm-5-4",
+   "name": "GLM 5.4",
+   "full": "z-ai/glm-5.4",
+   "agent": "terminus-2"
   },
   {
    "id": "haiku-5-5",
@@ -13,10 +31,34 @@
    "agent": "claude-code-subagent"
   },
   {
+   "id": "kimi-k3-1-pro",
+   "name": "Kimi K3.1 Pro",
+   "full": "moonshotai/kimi-k3.1-pro",
+   "agent": "terminus-2"
+  },
+  {
+   "id": "minimax-m4",
+   "name": "MiniMax M4",
+   "full": "minimax/minimax-m4",
+   "agent": "terminus-2"
+  },
+  {
    "id": "opus-5-5",
    "name": "Opus 5.5",
    "full": "claude-opus-5-5",
    "agent": "claude-code-subagent"
+  },
+  {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4 35B A3B",
+   "full": "qwen/qwen4-35b-a3b",
+   "agent": "terminus-2"
+  },
+  {
+   "id": "qwen4-max",
+   "name": "Qwen4 Max",
+   "full": "qwen/qwen4-max",
+   "agent": "terminus-2"
   },
   {
    "id": "sonnet-5-5",

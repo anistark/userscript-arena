@@ -10,12 +10,15 @@ experiments/superseded-scores/here-*/
 experiments/pilot4/work/
 
 # Local tooling and builds
-# Claude Code: the arena-* run agents are shared, the rest is local
+# Claude Code: the arena-* run agents and the project skills are shared, the rest is local
 .claude/*
 !.claude/agents/
+!.claude/skills/
 node_modules/
 site/dist/
 __pycache__/
 .DS_Store
 .env
 runs/
+# The site's per-run details (steps, script, report) are published with it
+!site/src/assets/runs/

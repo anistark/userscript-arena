@@ -1,6 +1,7 @@
 {%- from "components/ui.njk" import band, stat -%}
 {%- set meta = derived.explorer.meta -%}
 {%- set h = derived.hero -%}
+{%- set f = derived.findings -%}
 {%- set card = "rounded-[18px] border bg-panel" -%}
 {%- set cardLabel = "text-[13px] font-semibold text-mute" -%}
 {%- set smallNumber = "mt-1 block text-[clamp(1.8rem,2.4vw,2.3rem)] leading-none font-extrabold tracking-[-.03em] tabular-nums" -%}
@@ -8,7 +9,7 @@
 {%- set small = [
   ["Runs", h.runs, "scored by event", "text-accent"],
   ["Tasks", h.tasks, "on " + h.siteCount + " sites", "text-ink"],
-  ["Models", h.models | length, "all Claude", "text-ink"],
+  ["Models", h.models | length, "from " + f.families + " vendors", "text-ink"],
   ["Fixes", h.fixes, h.checkerFixes + " checker, " + h.harnessFixes + " harness", "text-ink"]
 ] -%}
 {#- Wide screens: the intro on the left, a panel of numbers on the right. Narrower: the numbers as pills under the intro. -#}
