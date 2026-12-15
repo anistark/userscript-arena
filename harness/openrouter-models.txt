@@ -1,0 +1,10 @@
+# OpenRouter models for the open-weight comparison, one id per line (# starts a comment).
+# Prices are per million tokens as OpenRouter listed them on 2026-12-15: input / output.
+# `just run-or-all <condition> [samples]` runs every line. Check https://openrouter.ai/models before a big run.
+z-ai/glm-5.4                         # 1.40 / 4.40
+deepseek/deepseek-v4-pro-0813        # 0.55 / 2.00
+deepseek/deepseek-v4.1-flash-1214    # 0.08 / 0.10, small tier
+qwen/qwen4-max                       # 1.43 / 4.28
+qwen/qwen4-35b-a3b                   # 0.02 / 0.14, small tier
+moonshotai/kimi-k3.1-pro             # 0.21 / 8.10
+minimax/minimax-m4                   # 0.80 / 3.10

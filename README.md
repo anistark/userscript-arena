@@ -9,7 +9,7 @@ The tasks are packaged in [Harbor](https://harborframework.com) format.
 ```text
 userscript-arena/
 ├── tasks/          one source folder per task: source.toml, the page snapshot, reference and wrong answers
-├── harness/        shared code: the Chrome scorers, the Harbor verifier and the preview tool
+├── harness/        shared code: the Chrome scorers, the Harbor verifier, the preview tool and the OpenRouter model list
 ├── datasets/       generated Harbor tasks, one dataset per condition (don't edit by hand)
 │   ├── userscript-arena-snapshot/<task>/
 │   └── userscript-arena-preview/<task>/
@@ -57,6 +57,14 @@ The agent writes `/app/answer.json`: `{"match": [...], "css": "...", "js": "..."
 - `reward`: 1 if every applicable event passed, else 0. The mean is the durable edit rate.
 - `event_share`: the share of applicable events passed.
 - `event.<name>`: 1 or 0 per event. Events the harness couldn't run fairly are left out, never counted as passes.
+
+The leaderboard also splits each run into three stages, from the same events, to show where runs fail:
+
+- **Works**: right on the page as first loaded (`after`, `typing`).
+- **Reaches**: also right on other pages of the same kind, and when the user arrives another way (`entry`, `deepLink`, `otherPage`, `unseen`).
+- **Holds**: stays right as the page changes under it (`reload`, `scroll`, `back`, `inAppNav`, `rerender`, `timer`, `sort`).
+
+Reaches and Holds count only the runs that work. A run with `reward` 1 passed all three. The stage of each event is set in [site/src/scripts/lib/stages.ts](site/src/scripts/lib/stages.ts).
 
 ## Runs so far
 
@@ -107,10 +115,11 @@ just oracle snapshot
 
 The oracle writes each task's reference answer, so all eight trials should score 1. If one doesn't, the site has changed or your machine can't reach it. The verifier needs internet access, since the tasks run on live sites.
 
-`just run` reads an Anthropic API key from `.env` at the repository root, which is gitignored:
+`just run` reads an Anthropic API key from `.env` at the repository root, which is gitignored. `just run-or` reads an OpenRouter key from the same file:
 
 ```text
 ANTHROPIC_API_KEY=<your key>
+OPENROUTER_API_KEY=<your key>
 ```
 
 ### 2. A first run
@@ -128,6 +137,20 @@ just run preview anthropic/claude-opus-5-5 "*" 3
 ```
 
 Every task, three samples each: 24 trials. Keep trials at once to 8 or fewer. GitHub and Discourse throttle more browsers than that, and a check whose page never loads is left out, so a throttled run tells you less.
+
+**Open-weight models through OpenRouter.** `just run-or` runs any OpenRouter model with Harbor's own agent, `terminus-2`. It calls the model from your machine and drives a shell in the task's container, so the container keeps the task's network rules and only the model changes between runs:
+
+```sh
+just run-or snapshot z-ai/glm-5.4 width
+```
+
+The arguments go in order: condition, OpenRouter model id, task name or glob, samples and trials at once. `harness/openrouter-models.txt` lists the models for the open-weight comparison: GLM, DeepSeek, Qwen, Kimi and MiniMax. `just run-or-all` runs each of them in turn:
+
+```sh
+just run-or-all preview 3
+```
+
+There is no spend cap per trial, so set a credit limit on the OpenRouter key. A run stops after 60 turns.
 
 **Other agents and models.** `just run` uses Harbor's Claude Code agent. For any other agent Harbor supports, call Harbor directly:
 

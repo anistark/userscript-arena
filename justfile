@@ -62,6 +62,21 @@ run condition model tasks="*" samples="1" budget="2" concurrent="4":
         --ak disable_web_search=true --ak max_budget_usd={{ budget }} -k {{ samples }} -n {{ concurrent }} \
         --env-file .env -o jobs --job-name "{{ condition }}-$(basename {{ model }})-$(date +%m%d-%H%M)" -y
 
+#   just run-or snapshot z-ai/glm-5.4 "width*"               one trial on one task
+#   just run-or preview moonshotai/kimi-k3.1-pro "*" 3       every task, three samples each
+# Needs OPENROUTER_API_KEY in .env (gitignored). terminus-2 calls the model from this machine and drives a tmux shell in the
+# container, so the task's network rules hold for everything the agent runs. There is no per-trial spend cap: set a credit
+# limit on the OpenRouter key. max_turns stops a run that loops.
+# Runs: run an OpenRouter model on a dataset in Harbor, with Harbor's own terminus-2 agent. Arguments go in order: condition model [tasks] [samples] [concurrent]
+run-or condition model tasks="*" samples="1" concurrent="4":
+    harbor run -p datasets/userscript-arena-{{ condition }} -i "{{ tasks }}" -a terminus-2 -m openrouter/{{ model }} \
+        --ak record_terminal_session=false --ak max_turns=60 -k {{ samples }} -n {{ concurrent }} \
+        --env-file .env -o jobs --job-name "{{ condition }}-$(basename {{ model }})-$(date +%m%d-%H%M)" -y
+
+# Runs: run every model in harness/openrouter-models.txt on one condition, one model after another, e.g. just run-or-all snapshot 3
+run-or-all condition samples="1" concurrent="4":
+    grep -v '^\s*#' harness/openrouter-models.txt | awk 'NF {print $1}' | while read -r m; do just run-or {{ condition }} "$m" "*" {{ samples }} {{ concurrent }}; done
+
 # Runs from a Claude Code session, scored in Harbor (scripts/arena_here.py): stage, a subagent does it, collect, score.
 
 # Runs: set up a run folder and print the subagent's prompt, e.g. just here-stage snapshot haiku width 1

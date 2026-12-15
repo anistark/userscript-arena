@@ -21,9 +21,23 @@
     <table class="w-full min-w-[720px] border-separate border-spacing-0 [&_td]:p-1 [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-1 [&_td:first-child]:bg-panel [&_td:first-child]:pr-2.5 [&_td:first-child]:font-semibold [&_td:first-child]:whitespace-nowrap [&_td:first-child]:text-soft [&_th]:px-1.5 [&_th]:pt-1.5 [&_th]:pb-2.5 [&_th]:text-center [&_th]:align-bottom [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="boardTable"></table>
   </div>
   <p class="{{ legend }}" id="boardLegend"></p>
-  <div class="mt-[18px] grid gap-3 md:hidden" id="metricsCards"></div>
+  {#- Where runs fail: the three stages of a perfect run, per model and condition -#}
+  <h2 id="stages" class="mt-[clamp(24px,3vw,36px)] scroll-mt-36 text-[clamp(1.15rem,1.6vw,1.35rem)] font-extrabold tracking-[-.01em]">Where runs fail</h2>
+  <p class="mt-1 max-w-[72ch] text-sm text-soft">Every event belongs to one of three stages. A run is perfect when it passes all three.</p>
+  <dl class="mt-3 grid gap-2 sm:grid-cols-3">
+    {%- for s in derived.stages %}
+    <div class="rounded-xl border bg-bg/40 px-3 py-2.5"><dt class="font-bold">{{ s.name }}</dt><dd class="mt-0.5 text-[13px] text-soft">{{ s.d }}.</dd><dd class="mt-1 text-xs text-mute">{{ s.labels }}</dd></div>
+    {%- endfor %}
+  </dl>
+  <div class="mt-3 grid gap-3 md:hidden" id="stageCards"></div>
   <div class="overflow-x-auto max-md:hidden">
-    <table class="mt-[18px] w-full min-w-[640px] border-separate border-spacing-0 [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-right [&_td]:text-sm [&_td]:tabular-nums [&_td:first-child]:text-left [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-right [&_th]:text-[12.5px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="metricsTable"></table>
+    <table class="mt-3 w-full min-w-[640px] border-separate border-spacing-0 [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-right [&_td]:text-sm [&_td]:tabular-nums [&_td:first-child]:text-left [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-right [&_th]:text-[12.5px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="stageTable"></table>
+  </div>
+  <p class="{{ legend }}">Works: share of runs. Reaches and Holds: share of the runs that work, so each column answers its own question. All three: perfect runs. The copy-link control is left out.</p>
+  <h2 class="mt-[clamp(24px,3vw,36px)] text-[clamp(1.15rem,1.6vw,1.35rem)] font-extrabold tracking-[-.01em]">pass@k</h2>
+  <div class="mt-3 grid gap-3 md:hidden" id="metricsCards"></div>
+  <div class="overflow-x-auto max-md:hidden">
+    <table class="mt-3 w-full min-w-[640px] border-separate border-spacing-0 [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-right [&_td]:text-sm [&_td]:tabular-nums [&_td:first-child]:text-left [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-right [&_th]:text-[12.5px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="metricsTable"></table>
   </div>
   <p class="{{ legend }}">pass@1: share of runs that were perfect. pass@k: share of task cells where at least one of the k runs was perfect. pass^k: share of cells where all k were. Event reward: mean share of events passed. The copy-link control is left out of these columns.</p>
 </div>

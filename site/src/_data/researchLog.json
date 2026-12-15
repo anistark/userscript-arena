@@ -124,5 +124,11 @@
     "kind": "site",
     "title": "The overview shows today's benchmark",
     "detail": "The overview described the planned v1: 60 tasks on self-hosted apps, four tracks and an app-upgrade event. It now shows what runs today, counted from the run data: 8 tasks on live sites, 10 durability events, 14 failure modes and 179 runs."
+  },
+  {
+    "date": "2026-12-15",
+    "kind": "site",
+    "title": "The leaderboard shows where runs fail",
+    "detail": "A perfect run passes every event, which mixes three questions. The leaderboard now splits each run into three stages: works (right on the page as first loaded), reaches (right on other pages and when the user arrives another way) and holds (stays right as the page changes). On the hard tasks, 120 of the 158 Claude runs worked on the first load. Of those 120, 112 held but only 84 reached. Most failed to reach because the match pattern only covered thread pages, so the script never loaded when the user clicked in from elsewhere in the site. The explorer can filter runs by the stage they failed."
   }
 ]

@@ -1,4 +1,5 @@
 import { all, byId, esc } from "../lib/dom.ts";
+import { STAGES, stageResult } from "../lib/stages.ts";
 import type { Run, RunDetail, Step } from "../lib/types.ts";
 import {
   badgesOf,
@@ -110,6 +111,10 @@ export function initDrawer(order: () => Run[]) {
       .join("");
     const kv: [string, string | number][] = [
       ["Score", `${r.pass}/${r.of}${r.perfect ? " ✔" : ""}`],
+      ...STAGES.map((s): [string, string] => {
+        const v = stageResult(r, s.id);
+        return [s.name, v === null ? "n/a" : v ? "✔" : "✘"];
+      }),
       ["Tool calls", r.tools ?? "n/a"],
       ["Wall time", r.secs ? `${r.secs} s` : "n/a"],
       ["Preview calls", r.cond === "snap" ? "none" : r.previews],

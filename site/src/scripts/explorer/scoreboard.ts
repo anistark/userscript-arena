@@ -1,4 +1,5 @@
 import { all, byId, esc } from "../lib/dom.ts";
+import { stageCounts } from "../lib/stages.ts";
 import type { Run } from "../lib/types.ts";
 import { condName, condShort, M, RUNS, scoreColor } from "./data.ts";
 import type { Filters } from "./filters.ts";
@@ -116,6 +117,33 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
         n: rs.length,
       };
     };
+    // Where runs fail: each stage per model and condition, over the same hard tasks
+    const share = (n: number, d: number) =>
+      d
+        ? `${pct(n / d)}<small class="block text-[11px] font-medium text-mute">${n} of ${d}</small>`
+        : "–";
+    const stagesOf = (model: string, cond: string) => {
+      const rs = RUNS.filter(
+        (r) => r.exp === boardExp && r.model === model && r.cond === cond && hard.includes(r.task),
+      );
+      return rs.length ? stageCounts(rs) : null;
+    };
+    byId("stageTable").innerHTML =
+      `<thead><tr><th>Model</th><th>Runs</th><th>Works</th><th>Reaches</th><th>Holds</th><th>All three</th></tr></thead><tbody>${conds
+        .map(
+          (c) =>
+            `<tr><td colspan="6" class="border-b-0! pt-3.5! text-left! text-[12.5px]! font-bold tracking-[.04em] text-mute uppercase">${esc(condName(c))}</td></tr>` +
+            models
+              .map((m) => {
+                const s = stagesOf(m.id, c);
+                return s
+                  ? `<tr><td>${esc(m.name)}</td><td>${s.runs}</td><td>${share(s.works, s.runs)}</td><td>${share(s.reaches, s.works)}</td><td>${share(s.holds, s.works)}</td><td>${share(s.perfect, s.runs)}</td></tr>`
+                  : "";
+              })
+              .join(""),
+        )
+        .join("")}</tbody>`;
+
     // Runs per model, task and condition: pass@k needs more than one
     const seeds = Math.max(1, ...RUNS.filter((r) => r.exp === boardExp).map((r) => r.r));
     const rows = conds
@@ -139,6 +167,24 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
     const kv = (k: string, v: string) =>
       `<div><small class="block text-[11px] font-bold tracking-[.04em] text-mute uppercase">${k}</small><b class="tabular-nums">${v}</b></div>`;
     const pc = (x: number) => `${Math.round(x * 100)}%`;
+    const frac = (n: number, d: number) =>
+      d
+        ? `${Math.round((n / d) * 100)}% <span class="font-medium text-mute">${n}/${d}</span>`
+        : "–";
+    byId("stageCards").innerHTML = conds
+      .map(
+        (c) =>
+          `<p class="pt-2 text-[12.5px] font-bold tracking-[.04em] text-mute uppercase">${esc(condName(c))}</p>` +
+          models
+            .map((m) => {
+              const s = stagesOf(m.id, c);
+              return s
+                ? `<div class="rounded-xl border bg-bg/40 p-3"><p class="mb-2 font-bold">${esc(m.name)} <span class="font-medium text-mute">· ${s.runs} runs</span></p><div class="grid grid-cols-2 gap-2 xs:grid-cols-4">${kv("Works", frac(s.works, s.runs))}${kv("Reaches", frac(s.reaches, s.works))}${kv("Holds", frac(s.holds, s.works))}${kv("All three", frac(s.perfect, s.runs))}</div></div>`
+                : "";
+            })
+            .join(""),
+      )
+      .join("");
     byId("metricsCards").innerHTML = conds
       .map(
         (c) =>

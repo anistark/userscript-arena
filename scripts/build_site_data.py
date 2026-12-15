@@ -93,10 +93,25 @@ def describe(v):
     return ", ".join(f"{k}: {json.dumps(x)[:60]}" for k, x in list(d.items())[:4])
 
 
+# Display names for the OpenRouter models in harness/openrouter-models.txt
+OPEN_MODEL_NAMES = {
+    "glm-5.4": "GLM 5.4",
+    "deepseek-v4-pro-0813": "DeepSeek V4 Pro",
+    "deepseek-v4.1-flash-1214": "DeepSeek V4.1 Flash",
+    "qwen4-max": "Qwen4 Max",
+    "qwen4-35b-a3b": "Qwen4 35B A3B",
+    "kimi-k3.1-pro": "Kimi K3.1 Pro",
+    "minimax-m4": "MiniMax M4",
+}
+
+
 def model_name(model_id):
-    """anthropic/claude-opus-5-5 -> Opus 5.5"""
+    """anthropic/claude-opus-5-5 -> Opus 5.5, openrouter/z-ai/glm-5.4 -> GLM 5.4"""
     m = re.search(r"(opus|sonnet|haiku|fable)-(\d+)-(\d+)", model_id or "")
-    return f"{m.group(1).capitalize()} {m.group(2)}.{m.group(3)}" if m else (model_id or "unknown")
+    if m:
+        return f"{m.group(1).capitalize()} {m.group(2)}.{m.group(3)}"
+    tail = (model_id or "").rsplit("/", 1)[-1]
+    return OPEN_MODEL_NAMES.get(tail) or tail or "unknown"
 
 
 def read_json(path, default=None):

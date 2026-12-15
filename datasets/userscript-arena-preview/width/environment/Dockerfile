@@ -4,6 +4,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 ENV CHROME_PATH=/usr/bin/chromium
 ENV CHROME_NO_SANDBOX=1
+RUN apt-get update && apt-get install -y --no-install-recommends tmux && rm -rf /var/lib/apt/lists/*
 COPY harness/ /opt/userscript-arena/
 COPY --chmod=755 preview /usr/local/bin/preview
 WORKDIR /app

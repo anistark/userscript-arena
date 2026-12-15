@@ -36,6 +36,10 @@ CHROMIUM = (
     "ENV CHROME_NO_SANDBOX=1\n"
 )
 
+# Terminal agents that drive a shell from outside (Harbor's terminus-2) need tmux. Installing it at
+# run time fails in snapshot containers, which have no network, so it ships in the image.
+TMUX = "RUN apt-get update && apt-get install -y --no-install-recommends tmux && rm -rf /var/lib/apt/lists/*\n"
+
 SNAPSHOT_NOTE = (
     "Scripts, styles and SVG internals were removed, long text was cut, "
     "and runs of more than 8 same-tag siblings were collapsed into a comment."
@@ -156,9 +160,9 @@ workdir = "/app"
 
 def agent_dockerfile(condition: str) -> str:
     if condition == "snapshot":
-        return f"FROM {BASE_IMAGE}\nWORKDIR /app\nCOPY snapshot.html /app/snapshot.html\nRUN mkdir -p /app/work && chown -R {AGENT_USER} /app\n"
+        return f"FROM {BASE_IMAGE}\n{TMUX}WORKDIR /app\nCOPY snapshot.html /app/snapshot.html\nRUN mkdir -p /app/work && chown -R {AGENT_USER} /app\n"
     return (
-        f"FROM {BASE_IMAGE}\n{CHROMIUM}"
+        f"FROM {BASE_IMAGE}\n{CHROMIUM}{TMUX}"
         "COPY harness/ /opt/userscript-arena/\n"
         "COPY --chmod=755 preview /usr/local/bin/preview\n"
         f"WORKDIR /app\nCOPY snapshot.html /app/snapshot.html\nRUN mkdir -p /app/work && chown -R {AGENT_USER} /app\n"

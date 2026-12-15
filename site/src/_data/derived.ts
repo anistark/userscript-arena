@@ -1,6 +1,7 @@
 /** Values computed from meta.json and runs.json at build time, shared by the templates. */
 
 import { readFileSync } from "node:fs";
+import { STAGES } from "../scripts/lib/stages.ts";
 import type { ExplorerData, LogEntry, Meta, Run } from "../scripts/lib/types.ts";
 
 // Read from disk on every build (not imported): the dev server re-runs this file when the data changes
@@ -120,6 +121,38 @@ const EVENT_KINDS = [
 const usedEvents = new Set(meta.tasks.flatMap((t) => t.events.map(([name]) => name)));
 const durability = EVENT_KINDS.filter((k) => k.ids.some((id) => usedEvents.has(id)));
 
+/** Plain names for the events, as the stage cards list them */
+const EVENT_NAMES: Record<string, string> = {
+  after: "first load",
+  typing: "typing in the page",
+  entry: "arriving from elsewhere in the site",
+  deepLink: "deep link",
+  otherPage: "other pages",
+  unseen: "other pages",
+  unseen2: "other pages",
+  reload: "reload",
+  scroll: "scroll",
+  back: "back",
+  inAppNav: "in-app navigation",
+  inAppNavBack: "in-app navigation",
+  rerender: "re-render",
+  timer: "live refresh",
+  sort: "sorting",
+};
+/** The three stages, each with the events the tasks actually score in it */
+const stages = STAGES.map((s) => {
+  const names = [
+    ...new Set(s.events.filter((e) => usedEvents.has(e)).map((e) => EVENT_NAMES[e] ?? e)),
+  ];
+  const labels = names.join(", ");
+  return {
+    id: s.id,
+    name: s.name,
+    d: s.d,
+    labels: labels.charAt(0).toUpperCase() + labels.slice(1),
+  };
+});
+
 /** Failure modes with at least one tagged run (flags on passing runs left out) */
 const failureModes = meta.modes.filter(
   (m) => m.kind === "fail" && (meta.tags[m.id]?.length ?? 0) > 0,
@@ -218,6 +251,7 @@ const findings = (() => {
 })();
 
 export default {
+  stages,
   findings,
   durability,
   failureModes,

@@ -1,4 +1,5 @@
 import { all, byId, esc } from "../lib/dom.ts";
+import { firstFailed } from "../lib/stages.ts";
 import type { Run } from "../lib/types.ts";
 import {
   badgesOf,
@@ -106,7 +107,12 @@ export function initRunList(onOpen: (id: string) => void) {
         (!F.models.length || F.models.includes(r.model)) &&
         (!F.conds.length || F.conds.includes(r.cond)) &&
         (!F.mode || (TAGS[r.id] ?? []).includes(F.mode)) &&
-        (!F.out || (F.out === "perfect" ? r.perfect : !r.perfect)),
+        (!F.out ||
+          (F.out === "perfect"
+            ? r.perfect
+            : F.out === "failed"
+              ? !r.perfect
+              : firstFailed(r) === F.out)),
     );
     const perfect = visible.filter((r) => r.perfect).length;
     const filtered = Object.values(F).some((v) => v.length);
