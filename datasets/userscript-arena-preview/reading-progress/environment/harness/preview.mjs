@@ -1,7 +1,7 @@
 // Preview tool for the screenshot-and-preview ablation. Opens a live page in headless Chrome, optionally injects a draft bundle the way the extension would (CSS + JS in an isolated world, once, after load), runs actions, evaluates an expression and saves a screenshot.
 // Usage: node preview.mjs --url URL [--bundle draft.json] [--actions "scroll:2000,key:n,wait:1500,click:SELECTOR"] [--eval "JS expression"] [--shot out.png] [--width 1400] [--height 900] [--timeout 120]
 // Every call stops after --timeout seconds (default 120, at most 300): it prints what it got so far with an error, and exits with code 2. Chrome and its profile go with it (lib/cdp.mjs cleans up on exit).
-// Only the tasks' sites may be opened: en.wikipedia.org, meta.discourse.org and github.com.
+// Only the tasks' sites may be opened: en.wikipedia.org, meta.discourse.org, github.com and developer.mozilla.org.
 // Clipboard writes are stubbed the same way the scorer stubs them (lib/clipstub.mjs), in the page and in the draft's isolated world.
 // Every copy made during the run is listed in the output's "clipboard" field.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,8 @@ const args = {}; const av = process.argv.slice(2);
 for (let i = 0; i < av.length; i += 2) args[av[i].replace(/^--/, '')] = av[i + 1];
 if (!args.url) { console.log('usage: node preview.mjs --url URL [--bundle f.json] [--actions "..."] [--eval "expr"] [--shot out.png] [--width 1400] [--height 900] [--timeout 120]'); process.exit(1); }
 const host = new URL(args.url).hostname;
-if (!['en.wikipedia.org', 'meta.discourse.org', 'github.com'].includes(host)) { console.log('refused: only en.wikipedia.org, meta.discourse.org and github.com'); process.exit(1); }
+const SITES = ['en.wikipedia.org', 'meta.discourse.org', 'github.com', 'developer.mozilla.org'];
+if (!SITES.includes(host)) { console.log(`refused: only ${SITES.join(', ')}`); process.exit(1); }
 const W = +(args.width || 1400), H = +(args.height || 900);
 const LIMIT = Math.min(Math.max(+args.timeout || 120, 10), 300);
 const out = {}; let ctx = null;

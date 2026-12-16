@@ -5,6 +5,7 @@ folder that stands in for the task's /app. Harbor then scores it through scripts
 
   stage    python3 -I scripts/arena_here.py stage snapshot haiku width 1
            makes the work folder and runs/<condition>-<model>-s<sample>/<task>/, prints the subagent's prompt
+           (with ARENA_POINTER=1 it writes the instruction to the work folder and prints a one-line pointer to it)
   (run)    a subagent of type arena-<condition>, with that model and prompt
   collect  python3 -I scripts/arena_here.py collect snapshot-haiku-s1 width <agentId>
            saves the answer, turns the transcript into an ATIF trajectory, audits file access
@@ -71,7 +72,15 @@ def stage(condition, model, task, sample):
     (out / "stage.json").write_text(json.dumps({"condition": condition, "model": model, "task": task, "sample": sample,
                                                "work": str(work), "staged_at": datetime.now().astimezone().isoformat()}, indent=1))
     (out / "prompt.txt").write_text(text)
-    print(text)
+    if os.environ.get("ARENA_POINTER"):
+        # Many runs at once: the subagent gets a one-line pointer and reads the instruction from its task folder,
+        # so the session doesn't retype every instruction. collect finds the transcript by agent id.
+        (work / "instruction.md").write_text(text)
+        pointer = f"Your task is in {work}/instruction.md. Read it, then complete it. Your final reply only needs one line saying the answer is written."
+        (out / "pointer.txt").write_text(pointer)
+        print(pointer)
+    else:
+        print(text)
 
 
 def first_prompt(path):
@@ -135,7 +144,7 @@ def collect(group, task, agent_id):
             return [remap(x) for x in v]
         return v
 
-    lines = [json.loads(l) for l in find_transcript(agent_id, (out / "prompt.txt").read_text()).read_text().splitlines() if l.strip()]
+    lines = [json.loads(l) for l in find_transcript(agent_id, ((out / "pointer.txt") if (out / "pointer.txt").exists() else (out / "prompt.txt")).read_text()).read_text().splitlines() if l.strip()]
     steps, by_call, model, version, times, audit = [], {}, None, None, [], []
     current = {}  # assistant message id -> step
     for o in lines:

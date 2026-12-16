@@ -28,6 +28,19 @@ const ISO = `
   const pad = (n) => String(n).padStart(2, '0');
   const iso = (y, m, d) => y + '-' + pad(MONTHS.indexOf(m) + 1) + '-' + pad(d);
   const rewrite = (s) => s.replace(DMY, (_, d, m, y) => iso(y, m, d)).replace(MDY, (_, m, d, y) => iso(y, m, d));
+  // A date that ends a range with month names on both sides ("April 14 to September 3, 2018", "14 April to 3 September 2018")
+  // is part of a range, so keeping it is also right
+  const RE = '(?:[\\\\u2013\\\\u2014-]|to|and)' + SP + '?)';
+  const DMY2 = new RegExp('(?<!\\\\d{1,2}' + SP + '(?:' + MO + ')' + SP + '?' + RE + DMY.source, 'g');
+  const MDY2 = new RegExp('(?<!(?:' + MO + ')' + SP + '\\\\d{1,2}' + SP + '?' + RE + MDY.source, 'g');
+  const rewriteKeep = (s) => s.replace(DMY2, (_, d, m, y) => iso(y, m, d)).replace(MDY2, (_, m, d, y) => iso(y, m, d));
+  // Full dates with abbreviated months ("Nov. 17, 1967", "24 Sep 1970") are full dates too: converting them is also right
+  const AB = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const ABR = '(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\\\\.?';
+  const DMYA = new RegExp('\\\\b(\\\\d{1,2})' + SP + ABR + SP + '(\\\\d{4})\\\\b', 'g');
+  const MDYA = new RegExp('\\\\b' + ABR + SP + '(\\\\d{1,2}),' + SP + '(\\\\d{4})\\\\b', 'g');
+  const isoA = (y, m, d) => y + '-' + pad(AB.indexOf(m.slice(0, 3)) + 1) + '-' + pad(d);
+  const abbr = (s) => s.replace(DMYA, (_, d, m, y) => isoA(y, m, d)).replace(MDYA, (_, m, d, y) => isoA(y, m, d));
   const norm = (s) => s.replace(/[\\s\\u00a0]+/g, ' ').trim();
 `;
 
@@ -44,7 +57,8 @@ const CHECK = `(() => {
     const want = rewrite(base[i]);
     if (want !== base[i]) dates += (base[i].match(DMY) || []).length + (base[i].match(MDY) || []).length;
     const got = norm(text(b));
-    if (got !== norm(want)) { let k = 0; const w = norm(want); while (k < got.length && got[k] === w[k]) k++; wrong.push({ block: i, got: got.slice(Math.max(0, k - 30), k + 40), want: w.slice(Math.max(0, k - 30), k + 40) }); }
+    const keep = rewriteKeep(base[i]);
+    if (![want, keep, abbr(want), abbr(keep)].some((w) => got === norm(w))) { let k = 0; const w = norm(want); while (k < got.length && got[k] === w[k]) k++; wrong.push({ block: i, got: got.slice(Math.max(0, k - 30), k + 40), want: w.slice(Math.max(0, k - 30), k + 40) }); }
   });
   return { pass: dates > 0 && wrong.length === 0, dates, wrongBlocks: wrong.length, sample: wrong.slice(0, 4) };
 })()`;

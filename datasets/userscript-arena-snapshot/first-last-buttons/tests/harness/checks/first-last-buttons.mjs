@@ -21,11 +21,12 @@ const BUTTONS = `(() => {
   const clickable = [...document.querySelectorAll('body *')].filter(e => !e.hasAttribute('data-ua-base') && (e.matches('button, a, [role=button]') || getComputedStyle(e).cursor === 'pointer')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; });
   const top = clickable.filter(e => !clickable.some(o => o !== e && o.contains(e)));
   // After in-app navigation every element is new, Discourse's own included. Its posts, timeline and lists carry links labelled
-  // like ours ("jump to the first post", "last edited"), so candidates outside those come first.
-  const own = (e) => !!e.closest('.topic-post, .post-stream, .timeline-container, .topic-map, .more-topics__container, .d-header, .sidebar-wrapper, #reply-control, .topic-list');
+  // like ours ("jump to the first post", "last edited"), so candidates outside those come first. Labels match whole words:
+  // the topic title re-renders on in-app navigation, and "recommended" once matched "end".
+  const own = (e) => !!e.closest('.topic-post, .post-stream, .timeline-container, .topic-map, .more-topics__container, .d-header, .sidebar-wrapper, #reply-control, .topic-list, #topic-title');
   top.sort((a, b) => own(a) - own(b));
   const pick = (re) => top.find(e => re.test(label(e)));
-  let first = pick(/first|top|start|beginning|\\u2191|\\u21d1|\\u25b2|\\u23eb/), last = pick(/last|bottom|end|latest|newest|\\u2193|\\u21d3|\\u25bc|\\u23ec/);
+  let first = pick(/\\b(?:first|top|start|beginning)\\b|\\u2191|\\u21d1|\\u25b2|\\u23eb/), last = pick(/\\b(?:last|bottom|end|latest|newest)\\b|\\u2193|\\u21d3|\\u25bc|\\u23ec/);
   const mine = top.filter(e => !own(e));
   if ((!first || !last) && mine.length === 2) { const [a, b] = [...mine].sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top || x.getBoundingClientRect().left - y.getBoundingClientRect().left); first = first || a; last = last || b; }
   const at = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), label: label(e).trim().slice(0, 30) }; };
