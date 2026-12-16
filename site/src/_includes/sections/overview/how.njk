@@ -20,7 +20,7 @@
   <div>
     <div class="rounded-[18px_18px_18px_4px] border bg-raised px-5 py-[18px] text-[clamp(1.1rem,2vw,1.5rem)] font-semibold">“Hide Suggested topics under every thread.”</div>
     <div class="mt-3.5 flex flex-wrap gap-2">
-      {%- for app in ["Wikipedia", "Discourse", "GitHub"] %}<span class="rounded-full border bg-bg px-3 py-1.5 text-sm text-soft">{{ app }}</span>{% endfor -%}
+      {%- for s in derived.findings.sites %}{% set app = s.site %}<span class="rounded-full border bg-bg px-3 py-1.5 text-sm text-soft">{{ app }}</span>{% endfor -%}
     </div>
   </div>
 </div>

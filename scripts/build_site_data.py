@@ -60,37 +60,42 @@ def pl(n, w):
     return f"{n} {w}{'' if n == 1 else 's'}"
 
 
-def describe(v):
-    """One readable line about what an event's check saw (the scorers' result shapes)."""
-    if v.get("invalid") or v.get("note"):
-        return str(v.get("invalid") or v.get("note"))
-    if isinstance(v.get("steps"), list):  # jump: one entry per key press
+def describe(v, task=""):
+    """One readable line about what an event's check saw. The first 8 tasks' scorers get their own wording, keyed by
+    task since later checkers reuse field names; the rest read as the check's own reason or its first few fields."""
+    if v.get("invalid") or v.get("note") or v.get("why"):
+        return str(v.get("invalid") or v.get("note") or v.get("why"))
+    if task == "jump" and isinstance(v.get("steps"), list):  # one entry per key press
         return " · ".join(f"post {s.get('from')} → expected {s.get('expected')}, landed {s.get('landedTop')} {'✔' if s.get('pass') else '✘'}" for s in v["steps"][:4])
-    if isinstance(v.get("failing"), list):  # sticky: per-table results
+    if task == "sticky" and isinstance(v.get("failing"), list):  # per-table results
         if not v["failing"]:
             return f"{pl(v.get('tables'), 'long table')}, all fine"
         f = v["failing"][0]
         why = [w for w, bad in (("headings not visible mid-table", f.get("midVisible") is False), ("columns out of order", f.get("order") is False),
                                 ("headings linger after the table", f.get("goneAfter") is False), ("headings moved before scrolling", f.get("inPlaceBefore") is False)) if bad]
         return f"{len(v['failing'])} of {v.get('tables')} long tables fail: " + (", ".join(why) or "see checker") + f" ({f.get('rows')} rows, {f.get('headRows')} heading rows)"
-    if "failedSteps" in v:  # dates, checked at every scroll step
+    if task == "dates" and "failedSteps" in v:  # dates, checked at every scroll step
         s = v.get("sample") or []
         s = s[0] if s and isinstance(s[0], dict) else (s[0][0] if s and isinstance(s[0], list) and s[0] else None)
         return f"{v.get('steps')} scroll steps, {v.get('failedSteps')} with a wrong date" + (f", e.g. {s.get('post')} shows “{s.get('got')}”, want “{s.get('want')}”" if s else "")
-    if "missed" in v:  # author highlight
+    if task == "author-highlight" and isinstance(v.get("missed"), list):
         return f"thread {v.get('topic')}, {pl(v.get('opPosts'), 'author post')} on screen" + (f", missed {', '.join(v['missed'][:4])}" if v["missed"] else ", all highlighted")
-    if "withOne" in v:  # copy link
+    if task == "copylink" and "withOne" in v:
         return f"{v.get('withOne')} of {v.get('headings')} headings with exactly one button" + (f", {v.get('dupes')} with more" if v.get("dupes") else "")
-    if "textWidth" in v:  # width
+    if task == "width" and "textWidth" in v:
         return f"text {v.get('textWidth')} px wide, sidebar {'visible' if v.get('sidebarVisible') else 'hidden'}" + (", sideways scroll" if v.get("hscroll") else "")
-    if "fileTableWidth" in v:  # github sidebar
+    if task == "github-sidebar" and "fileTableWidth" in v:
         return f"file list {v.get('fileTableWidth')} px wide, About {'visible' if v.get('aboutVisible') else 'hidden'}"
-    if "blockVisible" in v:  # suggested topics
+    if task == "hide-suggested" and "blockVisible" in v:
         return f"suggested topics {'visible' if v.get('blockVisible') else 'hidden'}" + (", at the bottom" if v.get("atBottom") else "")
     if "check" in v and isinstance(v["check"], dict):  # entry event: the target page's own check
-        return ("not injected on the landing page, " if v.get("injectedOnLanding") is False else "") + describe(v["check"])
-    d = {k: x for k, x in v.items() if k != "pass" and not isinstance(x, (dict, list))}
-    return ", ".join(f"{k}: {json.dumps(x)[:60]}" for k, x in list(d.items())[:4])
+        return ("not injected on the landing page, " if v.get("injectedOnLanding") is False else "") + describe(v["check"], task)
+    d = {k: x for k, x in v.items() if k not in ("pass", "path", "sameDocument") and not isinstance(x, (dict, list))}
+    line = ", ".join(f"{k}: {json.dumps(x, ensure_ascii=False)[:60]}" for k, x in list(d.items())[:4])
+    sample = v.get("sample") if isinstance(v.get("sample"), list) else []
+    if sample and not v.get("pass"):  # the first wrong item, so a failing check shows what it saw
+        line += f", e.g. {json.dumps(sample[0], ensure_ascii=False)[:160]}"
+    return line
 
 
 # Display names for the OpenRouter models in harness/openrouter-models.txt
@@ -165,8 +170,12 @@ def main():
         t = tomllib.loads(src.read_text())
         tasks[t["id"]] = t
 
+    # Jobs still running are left out whole, so a half-finished batch never shows as results
+    unfinished = {j.parent.name for j in JOBS.glob("*/result.json") if not (read_json(j) or {}).get("finished_at")}
     trials, oracle = [], []
     for result in sorted(JOBS.glob("*/*/result.json")):
+        if result.parent.parent.name in unfinished:
+            continue
         r = read_json(result)
         if not r or "task_name" not in r:
             continue
@@ -199,12 +208,12 @@ def main():
         for name in t["verifier"]["events"]:
             v = res.get(name)
             if isinstance(v, dict) and v.get("pass") is None and v:
-                ev[name] = [None, sanitize(describe(v))]
+                ev[name] = [None, sanitize(describe(v, task_id))]
                 continue
             ok = rewards.get(f"event.{name}") == 1
             applicable += 1
             passed += ok
-            ev[name] = [ok, sanitize(describe(v)) if isinstance(v, dict) else "no result"]
+            ev[name] = [ok, sanitize(describe(v, task_id)) if isinstance(v, dict) else "no result"]
         answer = read_json(tdir / "artifacts" / "app" / "answer.json")
         traj = read_json(tdir / "agent" / "trajectory.json")
         steps = steps_from_trajectory(traj)
@@ -237,6 +246,7 @@ def main():
             "id": tid, "exp": f"v{version}", "site": SITES.get(t["page"]["site"], t["page"]["site"]), "title": t["title"], "request": t["request"],
             "page": t["page"]["url"].split("://", 1)[-1], "kind": t["page"]["kind"], "trap": t["metadata"]["trap"], "pass": t["metadata"]["pass_rule"],
             "events": [[e, t["verifier"].get("event_labels", {}).get(e, e)] for e in t["verifier"]["events"]], "selftest": t["metadata"]["checker_selftest"], "first": t["metadata"]["first_reported"],
+            "control": bool(t["metadata"].get("control")),
         } for tid, t in tasks.items()],
         # Only the modes some run is tagged with: the rest of the vocabulary stays in failure-modes.json until it applies
         "modes": [m for m in fm.get("modes", []) if any(any(row["id"] == i for row in rows) for i in fm.get("tags", {}).get(m["id"], []))],

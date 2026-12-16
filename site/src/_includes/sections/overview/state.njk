@@ -31,7 +31,7 @@
         <div class="h-3.5 overflow-hidden rounded-full bg-bg"><div class="h-full rounded-full {{ bar[2] }}" style="width: {{ bar[1] }}%"></div></div>
       </div>
       {%- endfor %}
-      <p class="{{ note }}">Perfect runs on the hard tasks, the copy-link control left out. What a snapshot hides, computed layout and content that isn't loaded yet, decides these tasks.</p>
+      <p class="{{ note }}">Perfect runs on the hard tasks, the control tasks left out. What a snapshot hides, computed layout and content that isn't loaded yet, decides these tasks.</p>
     </div>
   </div>
   {%- endif %}
@@ -94,7 +94,7 @@
 {%- set limits = [
   [h.tasks, "tasks on " + h.siteCount + " sites", "Small task set", "Broader coverage needs more tasks for each kind of edit.", "lg:col-span-3 lg:row-span-2", 1],
   ["◐", "", "Limited reproducibility", "Live pages change between runs and rate-limit heavy use. Pinned, self-hosted environments would let every run see the same page.", "lg:col-span-5", 2],
-  [3, "samples at most per task and condition", "Small sample size", "Too few to separate models a few points apart. The open-weight models have one each. Confidence intervals need more samples.", "lg:col-span-4", 3],
+  [3, "samples at most per task and condition", "Small sample size", "Too few to separate models a few points apart. The 41 newer tasks and the open-weight models have one each. Confidence intervals need more samples.", "lg:col-span-4", 3],
   ["⌕", "", "Claude runs audited, not enforced", "The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the network rules. Claude Code in the same containers would close the gap.", "lg:col-span-5", 5],
   [f.families, "model vendor" + ("" if f.families == 1 else "s"), "Thin coverage outside Claude", "The open-weight models all ran through one agent, terminus-2, and Claude only through Claude Code, so model and agent are mixed. Other agents are needed before the results generalize.", "lg:col-span-4", 4],
   [0, "held-out test pages", "No held-out test pages", "Models can preview the exact page they are graded on. Grading on separate pages would rule out fitting to it.", "lg:col-span-6", 6],

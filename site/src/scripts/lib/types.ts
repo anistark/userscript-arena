@@ -29,6 +29,8 @@ export interface Task {
   events: [string, string][];
   selftest: string;
   first: string;
+  /** A task with no trap: it shows what a model does on a plain edit, and is left out of the hard-task metrics */
+  control: boolean;
 }
 export interface Mode {
   id: string;

@@ -148,5 +148,41 @@
     "kind": "checker",
     "title": "Entry events now land on a search page",
     "detail": "The thread used by the entry event of four Discourse tasks dropped off the yearly top list, so the event had nothing to click: author-highlight and hide-suggested counted it as not applicable and dates failed it. It now lands on a search for the thread. Runs published before Dec 16 were scored with the old page and are unaffected."
+  },
+  {
+    "date": "2026-12-16",
+    "kind": "dataset",
+    "title": "15 new tasks, 23 in all",
+    "detail": "Fifteen tasks joined the first eight on Wikipedia, Discourse and GitHub, each with its own trap: content loaded on scroll, merged table cells, in-app navigation, pages the model never saw. In the self-test every reference answer passes its checker and every wrong answer fails it."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "dataset",
+    "title": "26 more tasks and MDN as a fourth site, 49 in all",
+    "detail": "Twenty-six tasks brought the set to 49: 18 on Discourse, 14 on Wikipedia, 12 on GitHub and 5 on MDN, the browser documentation site. Like the first eight, each task has a snapshot and a preview version in Harbor."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "harness",
+    "title": "The preview tool opens MDN",
+    "detail": "The preview tool only allowed the first three sites, so MDN tasks could not use it. It now allows developer.mozilla.org too, and the four MDN preview runs made before the fix were run again."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "checker",
+    "title": "Three checkers fixed after the first runs on the new tasks",
+    "detail": "Four new tasks had no passing run, so their checkers were read again. first-last-buttons matched end inside other words, such as recommended in a topic title, and took that for the last-post button. table-csv counted a row that a merged cell spills past the end of the table, and the reference answer had the same bug. It also counted citation notes such as [ii] and spacing differences against a cell. iso-dates failed runs that left the end of a date range as written, or that also converted abbreviated dates such as Nov. 17, 1967. The affected runs were scored again and their old scores are kept in experiments/superseded-scores. hide-hashes was checked and its trap is real: the commit page shows the short hash as plain text."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "dataset",
+    "title": "The Claude models screen the 41 new tasks",
+    "detail": "Opus 5.5, Fable 5.2, Sonnet 5.5 and Haiku 5.5 ran each new task once in both conditions, from a Claude Code session. 318 of 328 runs counted: nine Opus snapshot runs launched a browser, which the snapshot condition rules out, and one Haiku preview run tried to delete the preview tool's call log. Perfect runs with the preview: Opus 33 of 41, Fable 31, Haiku 17 of 40 and Sonnet 16. On the hard tasks the preview lifted perfect runs from 38% to 51%. Six tasks every run passed are now labelled controls, and table-csv and hide-hashes beat every model. The open-weight models are running on the new tasks now, so for the moment they show only the first eight."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "site",
+    "title": "The leaderboard fits 49 tasks",
+    "detail": "The scoreboard now has a row per task, grouped by site, and a column per model, with a filter for each site. Control tasks come from each task's control flag instead of a fixed list, and the new event kinds, such as contents links and loading hidden items, count toward their stage."
   }
 ]

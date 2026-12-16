@@ -1,6 +1,6 @@
 import { all, byId, esc } from "../lib/dom.ts";
 import { stageCounts } from "../lib/stages.ts";
-import type { Run } from "../lib/types.ts";
+import type { Model, Run, Task } from "../lib/types.ts";
 import { condName, condShort, M, RUNS, scoreColor } from "./data.ts";
 import type { Filters } from "./filters.ts";
 
@@ -8,6 +8,7 @@ import type { Filters } from "./filters.ts";
 export function initScoreboard(onPick: (filters: Filters) => void): void {
   let boardExp = Object.keys(M.exps)[0] ?? "";
   let boardMeasure: "perfect" | "events" = "perfect";
+  let boardSite = "";
 
   const cellRuns = (exp: string, task: string, model: string, cond: string) =>
     RUNS.filter((r) => r.exp === exp && r.task === task && r.model === model && r.cond === cond);
@@ -27,46 +28,59 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
     `${Math.round(x * 100)}%<span class="ml-2 inline-block h-1.5 rounded-[3px] bg-accent align-middle" style="width:${Math.round(x * 48)}px"></span>`;
 
   const drawBoard = () => {
-    const tasks = M.tasks.filter((t) => t.exp === boardExp);
+    const tasks = M.tasks.filter((t) => t.exp === boardExp && (!boardSite || t.site === boardSite));
     const models = M.models.filter((m) => RUNS.some((r) => r.exp === boardExp && r.model === m.id));
     // The conditions this experiment ran, snapshot first
     const conds = ["snap", "prev"].filter((c) =>
       RUNS.some((r) => r.exp === boardExp && r.cond === c),
     );
+    const control = (t: Task) => (t.control ? ' <span class="text-mute">(control)</span>' : "");
+    const title = (t: Task) => t.title.replace(" (control)", "");
 
-    const head = tasks
+    // A row per task, grouped by site, and a column per model: 49 tasks don't fit across
+    const cellOf = (t: Task, m: Model) => {
+      const parts = conds.map((c) => cellScore(cellRuns(boardExp, t.id, m.id, c)));
+      if (!parts.some(Boolean))
+        return '<td><span class="block text-center text-mute">·</span></td>';
+      const label = parts
+        .map((p, i) => (p ? `${condShort(conds[i] ?? "")} ${p.v}` : ""))
+        .join(", ");
+      const inner = parts
+        .map(
+          (p, i) =>
+            (i ? '<i class="font-medium text-mute not-italic">→</i>' : "") +
+            (p
+              ? `<span class="${scoreColor(p.c)}">${p.v}</span>`
+              : '<span class="text-mute">–</span>'),
+        )
+        .join("");
+      return `<td><button class="grid min-h-10 w-full items-center gap-0.5 rounded-[10px] border bg-raised px-1.5 py-1.5 text-sm font-bold tabular-nums hover:border-accent ${conds.length === 1 ? "grid-cols-1" : "grid-cols-[1fr_auto_1fr]"}" data-t="${t.id}" data-m="${m.id}" aria-label="${esc(m.name)}, ${esc(title(t))}: ${esc(label)}">${inner}</button></td>`;
+    };
+    const sites = [...new Set(tasks.map((t) => t.site))];
+    const body = sites
       .map(
-        (t) =>
-          `<th>${esc(t.title.replace(" (control)", ""))}${t.id === "copylink" ? ' <span class="text-mute">(control)</span>' : ""}</th>`,
+        (site) =>
+          (sites.length > 1
+            ? `<tr><td colspan="${models.length + 1}" class="pt-4! pb-1! text-[12.5px]! font-bold tracking-[.04em] text-mute! uppercase">${esc(site)}</td></tr>`
+            : "") +
+          tasks
+            .filter((t) => t.site === site)
+            .map(
+              (t) =>
+                `<tr><td title="${esc(t.request)}">${esc(title(t))}${control(t)}</td>${models.map((m) => cellOf(t, m)).join("")}</tr>`,
+            )
+            .join(""),
       )
       .join("");
-    const body = models
-      .map((m) => {
-        const cells = tasks.map((t) => {
-          const parts = conds.map((c) => cellScore(cellRuns(boardExp, t.id, m.id, c)));
-          const label = parts
-            .map((p, i) => (p ? `${condShort(conds[i] ?? "")} ${p.v}` : ""))
-            .join(", ");
-          const inner = parts
-            .map((p, i) =>
-              p
-                ? `${i ? '<i class="font-medium text-mute not-italic">→</i>' : ""}<span class="${scoreColor(p.c)}">${p.v}<small class="block text-[10.5px] font-medium text-mute">${esc(condShort(conds[i] ?? ""))}</small></span>`
-                : "",
-            )
-            .join("");
-          return `<td><button class="grid min-h-[52px] w-full items-center gap-1 rounded-[10px] border bg-raised px-1.5 py-2 text-[15px] font-bold tabular-nums hover:border-accent ${conds.length === 1 ? "grid-cols-1" : "grid-cols-[1fr_auto_1fr]"}" data-t="${t.id}" data-m="${m.id}" aria-label="${esc(m.name)}, ${esc(t.title)}: ${esc(label)}">${inner}</button></td>`;
-        });
-        return `<tr><td>${esc(m.name)}</td>${cells.join("")}</tr>`;
-      })
-      .join("");
+    const head = models.map((m) => `<th>${esc(m.name)}</th>`).join("");
     const board = byId("boardTable");
-    board.innerHTML = `<thead><tr><th>Model</th>${head}</tr></thead><tbody>${body}</tbody>`;
+    board.innerHTML = `<thead><tr><th>Task</th>${head}</tr></thead><tbody>${body}</tbody>`;
 
     // Phones: the same scores as one card per model, a row per task
     const chip = (p: ReturnType<typeof cellScore>, cond: string) =>
       p
         ? `<span class="${scoreColor(p.c)}">${p.v}<small class="ml-1 text-[11px] font-medium text-mute">${esc(condShort(cond))}</small></span>`
-        : "";
+        : `<span class="text-mute">–<small class="ml-1 text-[11px] font-medium">${esc(condShort(cond))}</small></span>`;
     byId("boardCards").innerHTML = models
       .map(
         (m) =>
@@ -80,7 +94,8 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
                     chip(p, conds[i] ?? ""),
                 )
                 .join("");
-              return `<button class="grid w-full gap-1 rounded-lg border bg-raised px-3 py-2 text-left text-sm hover:border-accent" data-t="${t.id}" data-m="${m.id}"><span class="text-soft">${esc(t.title)}</span><span class="flex flex-wrap items-center gap-1.5 font-bold tabular-nums">${scores}</span></button>`;
+              if (!parts.some(Boolean)) return "";
+              return `<button class="grid w-full gap-1 rounded-lg border bg-raised px-3 py-2 text-left text-sm hover:border-accent" data-t="${t.id}" data-m="${m.id}"><span class="text-soft">${esc(title(t))}${control(t)}</span><span class="flex flex-wrap items-center gap-1.5 font-bold tabular-nums">${scores}</span></button>`;
             })
             .join("")}</div></div>`,
       )
@@ -99,10 +114,11 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
       });
     }
     const exp = M.exps[boardExp];
-    byId("boardLegend").textContent = exp ? `${exp.date}. ${exp.d}` : "";
+    byId("boardLegend").textContent =
+      `${exp ? `${exp.date}. ${exp.d} ` : ""}Each cell: snapshot only → with the preview. A dash or a dot: no counted runs there.`;
 
-    // pass@k metrics over the hard tasks (the copy-link control is left out)
-    const hard = tasks.filter((t) => t.id !== "copylink").map((t) => t.id);
+    // pass@k metrics over the hard tasks (the control tasks are left out)
+    const hard = tasks.filter((t) => !t.control).map((t) => t.id);
     const metric = (model: string, cond: string) => {
       const rs = RUNS.filter(
         (r) => r.exp === boardExp && r.model === model && r.cond === cond && hard.includes(r.task),
@@ -214,6 +230,10 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
   };
   segment("expSeg", (v) => {
     boardExp = v;
+    drawBoard();
+  });
+  segment("siteSeg", (v) => {
+    boardSite = v;
     drawBoard();
   });
   segment("metSeg", (v) => {

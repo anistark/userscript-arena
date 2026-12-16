@@ -10,6 +10,10 @@
   <div class="{{ seg }}" role="group" aria-label="Experiment" id="expSeg">
     {%- for key, e in meta.exps %}<button class="{{ segButton }}" data-v="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ e.name }}</button>{% endfor -%}
   </div>
+  <div class="{{ seg }}" role="group" aria-label="Site" id="siteSeg">
+    <button class="{{ segButton }}" data-v="" aria-pressed="true">All sites</button>
+    {%- for f in derived.findings.sites %}<button class="{{ segButton }}" data-v="{{ f.site }}" aria-pressed="false">{{ f.site }}</button>{% endfor -%}
+  </div>
   <div class="{{ seg }}" role="group" aria-label="Measure" id="metSeg">
     <button class="{{ segButton }}" data-v="perfect" aria-pressed="true">Perfect runs</button><button class="{{ segButton }}" data-v="events" aria-pressed="false">Events passed</button>
   </div>
@@ -18,7 +22,7 @@
   {#- Tables from md up; phones get the same data as cards (filled in by the script) -#}
   <div class="grid gap-3 md:hidden" id="boardCards"></div>
   <div class="overflow-x-auto max-md:hidden">
-    <table class="w-full min-w-[720px] border-separate border-spacing-0 [&_td]:p-1 [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-1 [&_td:first-child]:bg-panel [&_td:first-child]:pr-2.5 [&_td:first-child]:font-semibold [&_td:first-child]:whitespace-nowrap [&_td:first-child]:text-soft [&_th]:px-1.5 [&_th]:pt-1.5 [&_th]:pb-2.5 [&_th]:text-center [&_th]:align-bottom [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="boardTable"></table>
+    <table class="w-full min-w-[1080px] border-separate border-spacing-0 [&_td]:p-1 [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-1 [&_td:first-child]:bg-panel [&_td:first-child]:pr-2.5 [&_td:first-child]:font-semibold [&_td:first-child]:whitespace-nowrap [&_td:first-child]:text-soft [&_th]:px-1.5 [&_th]:pt-1.5 [&_th]:pb-2.5 [&_th]:text-center [&_th]:align-bottom [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="boardTable"></table>
   </div>
   <p class="{{ legend }}" id="boardLegend"></p>
   {#- Where runs fail: the three stages of a perfect run, per model and condition -#}
@@ -33,13 +37,13 @@
   <div class="overflow-x-auto max-md:hidden">
     <table class="mt-3 w-full min-w-[640px] border-separate border-spacing-0 [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-right [&_td]:text-sm [&_td]:tabular-nums [&_td:first-child]:text-left [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-right [&_th]:text-[12.5px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="stageTable"></table>
   </div>
-  <p class="{{ legend }}">Works: share of runs. Reaches and Holds: share of the runs that work, so each column answers its own question. All three: perfect runs. The copy-link control is left out.</p>
+  <p class="{{ legend }}">Works: share of runs. Reaches and Holds: share of the runs that work, so each column answers its own question. All three: perfect runs. The control tasks are left out.</p>
   <h2 class="mt-[clamp(24px,3vw,36px)] text-[clamp(1.15rem,1.6vw,1.35rem)] font-extrabold tracking-[-.01em]">pass@k</h2>
   <div class="mt-3 grid gap-3 md:hidden" id="metricsCards"></div>
   <div class="overflow-x-auto max-md:hidden">
     <table class="mt-3 w-full min-w-[640px] border-separate border-spacing-0 [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-right [&_td]:text-sm [&_td]:tabular-nums [&_td:first-child]:text-left [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-right [&_th]:text-[12.5px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="metricsTable"></table>
   </div>
-  <p class="{{ legend }}">pass@1: share of runs that were perfect. pass@k: share of task cells where at least one of the k runs was perfect. pass^k: share of cells where all k were. Event reward: mean share of events passed. The copy-link control is left out of these columns.</p>
+  <p class="{{ legend }}">pass@1: share of runs that were perfect. pass@k: share of task cells where at least one of the k runs was perfect. pass^k: share of cells where all k were. Event reward: mean share of events passed. The control tasks are left out of these columns.</p>
 </div>
 {%- else %}
 <div class="rounded-[20px] border border-dashed bg-panel/70 p-6">

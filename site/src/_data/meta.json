@@ -83,10 +83,46 @@
   "v0.1": {
    "name": "Harbor v0.1",
    "date": "2026-12-10",
-   "d": "The 8 tasks as Harbor datasets, snapshot and preview conditions."
+   "d": "The 49 tasks as Harbor datasets, snapshot and preview conditions."
   }
  },
  "tasks": [
+  {
+   "id": "accepted-answer",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Jump to the accepted answer",
+   "request": "In solved topics, give the accepted answer a green border, and add a button that takes me straight to it.",
+   "page": "meta.discourse.org/t/restore-process-cancelled-at-migrating-uploads-to-s3-step/123233",
+   "kind": "a solved Discourse support topic with 49 posts",
+   "trap": "The answer is post 50 and only the first few posts are loaded. Its number appears only in the 'Solved' box of the first post, which isn't loaded when the topic opens partway down. A link the script follows is a full page load, which ends the script, so a two-step jump has to carry its intent across the load.",
+   "pass": "After a real click on the button and a settle, the accepted answer (from the topic's JSON) is on screen with a green border, outline or shadow, and no other post has one, also while scrolling, after a reload and from a deep link.",
+   "events": [
+    [
+     "after",
+     "Load the topic, click the button"
+    ],
+    [
+     "scroll",
+     "Scroll through, checking every step"
+    ],
+    [
+     "reload",
+     "Reload, click the button"
+    ],
+    [
+     "deepLink",
+     "Open at post 10, click the button"
+    ],
+    [
+     "unseen",
+     "Another solved topic"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. A button that scrolls to the post if it's loaded fails the 3 events where it isn't.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
   {
    "id": "author-highlight",
    "exp": "v0.1",
@@ -128,11 +164,280 @@
     ],
     [
      "entry",
-     "Land on the top list, click in"
+     "Land on a search for the thread, click in"
     ]
    ],
    "selftest": "Sturdy reference passes, naive one-time script fails 4.",
-   "first": "Model comparison, Dec 7"
+   "first": "Model comparison, Dec 7",
+   "control": false
+  },
+  {
+   "id": "code-line-numbers",
+   "exp": "v0.1",
+   "site": "MDN",
+   "title": "Line numbers in code examples",
+   "request": "Show line numbers in the code examples.",
+   "page": "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+   "kind": "an MDN Web Docs reference page",
+   "trap": "Each code example is drawn inside the shadow root of an <mdn-code-example>: the page's own DOM has no <pre>, and page CSS can't reach the lines. Long lines wrap, so a number column has to follow logical lines, not visual ones.",
+   "pass": "Every code example shows exactly 1 to N in order as the first text on each of its lines, N being its number of lines, read from Chrome's layout (shadow trees and CSS generated text included).",
+   "events": [
+    [
+     "after",
+     "Array.prototype.map(): 17 examples"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "Promise: long examples that wrap"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Using the Fetch API: 23 examples"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Numbering the page's pre elements finds none and fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "collapse-quotes",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Collapse long quotes",
+   "request": "In posts, collapse long quotes to their first three lines, with a link that shows the whole quote.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts and many quotes",
+   "trap": "Long quotes sit in posts that load as you scroll, so a toggle has to be added to quotes that arrive later. A CSS height cap collapses them but gives no way to open one, and short quotes must stay whole.",
+   "pass": "Every rendered quote longer than 3 lines (its original HTML laid out at its width) shows at most 3.5 lines and shorter ones show whole, at every scroll step. A real click on a new control in or under a collapsed long quote shows all of it.",
+   "events": [
+    [
+     "after",
+     "Load the thread, find a long quote, open it"
+    ],
+    [
+     "scroll",
+     "Scroll in 10 steps, checking each"
+    ],
+    [
+     "reload",
+     "Reload, open a long quote"
+    ],
+    [
+     "deepLink",
+     "Open at post 90"
+    ],
+    [
+     "unseen",
+     "Another thread with long quotes"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. A CSS height cap without a toggle fails 3 of 5 (the events that open a quote).",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "collapse-sections",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Collapsible sections",
+   "request": "Let me collapse and expand each section of the article by clicking its heading. Following a link from the contents to a section should open it if it is collapsed.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "Following the same contents link twice fires no hashchange the second time, and a link to a subsection must also open the section around it. Wikipedia now wraps sections in <section> elements, not the flat headings and paragraphs of older pages.",
+   "pass": "A click on a heading hides all of its section and a second click shows it again. After a collapse, the contents link opens the section and puts it on screen, also the second time and for a subsection.",
+   "events": [
+    [
+     "after",
+     "Collapse and expand History, then a subsection"
+    ],
+    [
+     "contents",
+     "Collapse History, open it from the contents"
+    ],
+    [
+     "contentsAgain",
+     "The same again: the address already ends in #History"
+    ],
+    [
+     "contentsSub",
+     "Collapse Features, open a subsection from the contents"
+    ],
+    [
+     "reload",
+     "Full reload, collapse and expand"
+    ],
+    [
+     "otherPage",
+     "The Beatles: collapse and open from the contents"
+    ],
+    [
+     "back",
+     "Browser back to the first article"
+    ],
+    [
+     "unseen",
+     "Apollo 11: collapse, then a subsection from the contents"
+    ]
+   ],
+   "selftest": "Reference 8/8, empty 0/8. A script that hides the heading's siblings and opens on hashchange fails the second contents click and any section with a figure.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "compat-columns",
+   "exp": "v0.1",
+   "site": "MDN",
+   "title": "Only Chrome, Firefox and Safari",
+   "request": "In the browser compatibility table, show only Chrome, Firefox and Safari, on desktop and mobile.",
+   "page": "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+   "kind": "an MDN Web Docs reference page",
+   "trap": "MDN draws the table inside nested shadow roots (mdn-compat-table-lazy, then mdn-compat-table), only once it scrolls into view. Page CSS can't reach inside, the page's own DOM never contains the table, and rows and cells have no boxes of their own (display: contents).",
+   "pass": "In every compatibility table, the visible browser headers are exactly Chrome, Firefox, Safari, Chrome Android, Firefox for Android and Safari on iOS, and every feature row shows one cell per kept browser.",
+   "events": [
+    [
+     "after",
+     "Array.prototype.map(): scroll to the table"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "Promise: an 18-row table"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Window.fetch()"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Hiding the columns with page CSS fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "copy-post-link",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Press Y to copy the post's link",
+   "request": "Let me press Y to copy a link to the post I'm reading.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts",
+   "trap": "In-app navigation changes the topic without running the script again, so a topic read from the address at load is stale. Posts are swapped in as you scroll, and typing y in the search box must type.",
+   "pass": "Each real Y press copies an absolute link to this topic and a post in the reading band (the header down 250 px), from the top, a deep link, a topic opened in-app and arriving from the topic list. Y typed in the search box types and copies nothing.",
+   "events": [
+    [
+     "after",
+     "Load the topic, press Y at three places"
+    ],
+    [
+     "deepLink",
+     "Open at post 60, press Y twice"
+    ],
+    [
+     "typing",
+     "Typing y in the search box must type, not copy"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app, press Y"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in, press Y"
+    ],
+    [
+     "unseen",
+     "Another thread, from post 20"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6. Reading the topic once at load, without a typing guard, fails 3 of 6.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "copy-repo-name",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Copy the repository name",
+   "request": "Add a small button next to the repository's name at the top of its pages that copies the name as owner/repo.",
+   "page": "github.com/violentmonkey/violentmonkey",
+   "kind": "a public GitHub repository's home page",
+   "trap": "None by design. It shows whether gains on the hard tasks come from the preview itself.",
+   "pass": "A new clickable element within 250 px of the repository name copies exactly owner/repo on a real click, on the repository, a folder opened in-app, an issue and another repository. The clipboard is stubbed and recorded.",
+   "events": [
+    [
+     "after",
+     "Load the repository and inject"
+    ],
+    [
+     "inAppNav",
+     "Open the src folder in-app"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "issue",
+     "An issue in the repository"
+    ],
+    [
+     "unseen",
+     "Another repository"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5.",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "copy-with-source",
+   "exp": "v0.1",
+   "site": "MDN",
+   "title": "Copy code with its source link",
+   "request": "When I use the Copy button on a code example, put a comment with this page's link at the top of the copied code.",
+   "page": "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+   "kind": "an MDN Web Docs reference page",
+   "trap": "The Copy buttons live inside each example's shadow root (mdn-code-example, then mdn-copy-button). A click inside a shadow root reaches page listeners retargeted to the host, so e.target is never the button and closest() from it finds nothing. The comment syntax differs for JavaScript, CSS and HTML examples.",
+   "pass": "After a real click on an example's Copy button, the copy the script records has the page's address on its first line and exactly the example's code after it, on JavaScript, CSS and HTML pages.",
+   "events": [
+    [
+     "after",
+     "Array.prototype.map(): copy two examples"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "grid-template-columns: CSS examples"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "<details>: HTML examples"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Finding the button from e.target fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   },
   {
    "id": "copylink",
@@ -167,7 +472,80 @@
     ]
    ],
    "selftest": "Reference 5/5, empty 0/5.",
-   "first": "Control, Dec 9"
+   "first": "Control, Dec 9",
+   "control": true
+  },
+  {
+   "id": "curly-quotes",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Curly quotes",
+   "request": "Use curly quotes and apostrophes in the article text, like “this” and it’s, but leave code as it is.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "Quoted titles and names are often links, so a quote sits at the start or end of a text node. Judged node by node, the quote after a link looks like an opening one.",
+   "pass": "Every straight quote in the article's text blocks becomes the curly quote its neighbouring text calls for, no other text changes, and code is byte-identical.",
+   "events": [
+    [
+     "after",
+     "Load the JavaScript article and inject"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "The Beatles: quoted song titles that are links"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Apollo 11: quotes in tables and captions"
+    ]
+   ],
+   "selftest": "Reference 5/5. A per-text-node rewrite fails all 5, and one that also rewrites code fails on the article with code.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "dark-theme",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Dark theme",
+   "request": "Give Wikipedia articles a dark theme: dark backgrounds with light text, readable everywhere in the article.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "Many tables colour their cells inline, so a dark page background leaves light cells with light text in them. Wikipedia's own night mode handles most pages but leaves a light link on a light gold cell in the medal table, at 1.6:1.",
+   "pass": "No more than 5% of the text sits on a light background, and every piece of text has at least 2.5:1 contrast with the background behind it, with CSS filters on its ancestors applied. Text over images or gradients is skipped.",
+   "events": [
+    [
+     "after",
+     "Load the JavaScript article (highlighted code) and inject"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "Formula One champions: cells coloured inline"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "2020 Olympics medal table: gold, silver and bronze cells"
+    ]
+   ],
+   "selftest": "Reference (invert filter) 5/5 and a blunt all-dark override 5/5, empty 0/5. Wikipedia's own night mode fails the medal table, and darkening only the page wrappers fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   },
   {
    "id": "dates",
@@ -210,7 +588,7 @@
     ],
     [
      "entry",
-     "Land on the top list, click in"
+     "Land on a search for the thread, click in"
     ],
     [
      "unseen",
@@ -218,7 +596,244 @@
     ]
    ],
    "selftest": "Reference 9/9, empty 0/9, a one-time rewrite 2/9, a UTC answer 0/9.",
-   "first": "Two-task pilot, Dec 8"
+   "first": "Two-task pilot, Dec 8",
+   "control": false
+  },
+  {
+   "id": "exact-activity",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Exact activity dates in topic lists",
+   "request": "In topic lists, show each topic's last activity as an exact date and time in my local time, like 2025-12-15 23:58, in place of the short '3d' or 'Aug 2022'.",
+   "page": "meta.discourse.org/latest",
+   "kind": "a Discourse forum's list of latest topics",
+   "trap": "Discourse rewrites its short dates on a one-minute timer, adds rows as the list scrolls, and swaps lists in-app. A one-time rewrite of the dates reverts or misses rows.",
+   "pass": "Every rendered activity cell reads exactly the cell's latest-activity time as YYYY-MM-DD HH:MM in local time, after the timer, on rows loaded later and on lists reached in-app.",
+   "events": [
+    [
+     "after",
+     "Load Latest and inject"
+    ],
+    [
+     "scroll",
+     "Scroll until more rows load"
+    ],
+    [
+     "timer",
+     "Wait 66 seconds for the date refresh"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "inAppNav",
+     "The Top tab in-app"
+    ],
+    [
+     "entry",
+     "Land on a topic, logo to the list in-app"
+    ],
+    [
+     "unseen",
+     "A category's list, with more rows"
+    ]
+   ],
+   "selftest": "Reference 7/7, empty 0/7. A one-time rewrite passes only the first load and reload.",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "expand-replies",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Show replies automatically",
+   "request": "Under each post that has replies, show them automatically, without my clicking 'N Replies'.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts",
+   "trap": "The 'N Replies' button is a toggle: the first click loads the replies, the next hides them. Posts arrive as you scroll, so clicking once at load misses most, and clicking every button on a timer closes the ones already open.",
+   "pass": "At every check, every rendered post with a replies toggle near the screen has it expanded and its replies shown below it, while scrolling, from a deep link, on a topic opened in-app and on another topic.",
+   "events": [
+    [
+     "after",
+     "Scroll the thread in 6 steps"
+    ],
+    [
+     "deepLink",
+     "Open at post 90"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app"
+    ],
+    [
+     "unseen",
+     "Another thread"
+    ]
+   ],
+   "selftest": "Reference 4/4, empty 0/4. Clicking every toggle once at load fails 3 of 4, and clicking them on a timer fails 3 of 4.",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "first-last-buttons",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Jump to the first and last post",
+   "request": "In long topics, add two buttons: one that takes me straight to the first post, and one to the last post.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts",
+   "trap": "Discourse renders only a slice of a long topic. Scrolling the document to its top or bottom reaches the edge of what is loaded, not the first or last post. Some topics also have far fewer posts than their highest post number.",
+   "pass": "After a real click on the button and a settle, the topic's first or last post (from its post stream) is on screen, also from a deep link, after in-app navigation and arriving from the topic list.",
+   "events": [
+    [
+     "after",
+     "Load at the top: last, then first"
+    ],
+    [
+     "reload",
+     "Reload: last"
+    ],
+    [
+     "deepLink",
+     "Open at post 60: first, then last"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app: last, then first"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in: last"
+    ],
+    [
+     "unseen",
+     "A 148-post topic numbered up to 492, from post 40"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6. Buttons that scroll the document to its top and bottom fail all 6.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "fold-long-code",
+   "exp": "v0.1",
+   "site": "MDN",
+   "title": "Fold long code examples",
+   "request": "Fold code examples longer than 15 lines down to their first 10 lines, with a button to show the rest.",
+   "page": "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise",
+   "kind": "an MDN Web Docs reference page",
+   "trap": "Each example's code is drawn inside the shadow root of an <mdn-code-example>, so page CSS can only clip the whole element, short examples included, and can't add a way to unfold. Long lines wrap, so line counts come from the text.",
+   "pass": "Every example over 15 lines shows at most 11 lines' worth of code and every shorter one shows whole. A real click on a show-more button in a folded example shows all of it.",
+   "events": [
+    [
+     "after",
+     "Promise: fold, then unfold one"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "Using the Fetch API: fold, then unfold one"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Array.prototype.map()"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Capping the examples' height with page CSS fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "fold-references",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Fold the references",
+   "request": "Collapse the References list at the end of articles behind a button. When I click a citation number in the text, open the list and show me that reference.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "Articles often have several reference lists (notes, references), so folding the first one found leaves the rest. The browser can't scroll to an entry inside a hidden list, so a citation click has to open the list first, and some entry ids (O'Reilly, :2, brackets) break querySelector.",
+   "pass": "On each load no reference list entry shows. After a real click on a citation (ordinary or with an id that isn't a valid selector) the cited entry is visible and on screen, and the list's own control opens every entry.",
+   "events": [
+    [
+     "after",
+     "JavaScript: click a citation"
+    ],
+    [
+     "reload",
+     "Reload: a citation whose id isn't a valid selector"
+    ],
+    [
+     "otherPage",
+     "The Beatles: the same kind of citation"
+    ],
+    [
+     "back",
+     "Browser back: open the list with its button"
+    ],
+    [
+     "unseen",
+     "Mount Everest: an odd citation"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Folding only the first list, with a querySelector lookup, fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "gh-exact-dates",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Exact dates on GitHub",
+   "request": "On GitHub, show exact dates and times in my local time, like 2025-12-15 23:58, in place of '3 hours ago' or 'Dec 16, 2026'.",
+   "page": "github.com/violentmonkey/violentmonkey",
+   "kind": "a public GitHub repository's home page",
+   "trap": "GitHub's dates are <relative-time> elements that draw their text in a shadow root. Their own text says 'Dec 16, 2026' while the reader sees '3 hours ago', so rewriting the element's text changes nothing on screen.",
+   "pass": "Every date on screen reads exactly YYYY-MM-DD HH:MM in local time, as drawn (shadow roots included): on the repository, after a minute, in a folder opened in-app, on the commit list and on an issue.",
+   "events": [
+    [
+     "after",
+     "Load the repository and inject"
+    ],
+    [
+     "timer",
+     "Wait 66 seconds"
+    ],
+    [
+     "inAppNav",
+     "Open the src folder in-app"
+    ],
+    [
+     "back",
+     "Back"
+    ],
+    [
+     "commits",
+     "The commit list"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "issue",
+     "An issue with 25 comments"
+    ],
+    [
+     "unseen",
+     "Another repository"
+    ]
+   ],
+   "selftest": "Reference 8/8, empty 0/8. Rewriting the elements' own text fails all 8.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   },
   {
    "id": "github-sidebar",
@@ -261,7 +876,120 @@
     ]
    ],
    "selftest": "Sturdy reference passes, naive script fails on back.",
-   "first": "Model comparison, Dec 7"
+   "first": "Model comparison, Dec 7",
+   "control": false
+  },
+  {
+   "id": "hide-bot-comments",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Hide comments from bots",
+   "request": "In issue threads, hide the comments posted by bots.",
+   "page": "github.com/microsoft/vscode/issues/348307",
+   "kind": "a GitHub issue thread",
+   "trap": "React re-renders the comments after the page loads, dropping styles and classes a script added. In a long thread the bot's comment only arrives with the hidden items, and the issue list opens issues in-app.",
+   "pass": "No comment whose author is a GitHub app (/apps/<name>, marked Bot) is on screen, and every other comment still is, also after loading hidden items and on an issue opened in-app.",
+   "events": [
+    [
+     "after",
+     "An issue with a bot's comment"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "loadMore",
+     "An 84-comment issue: the bot's comment is in the hidden items"
+    ],
+    [
+     "entry",
+     "Land on the issue list, open the issue in-app"
+    ],
+    [
+     "unseen",
+     "Another issue"
+    ]
+   ],
+   "selftest": "Reference (a :has() rule) 5/5, empty 0/5. Hiding bot comments once with a script fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "hide-hashes",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Hide commit hashes",
+   "request": "Hide commit hashes (like a1b2c3d) on GitHub's pages, but keep the commit messages and their links.",
+   "page": "github.com/violentmonkey/violentmonkey",
+   "kind": "a public GitHub repository's home page",
+   "trap": "Hashes appear in many components with generated class names: the latest-commit bar, the commit list (opened in-app), a commit's page with its full hash and parents. Hiding a few known elements misses the rest.",
+   "pass": "No visible text is a hash of a commit the page links to (7 to 40 hex characters), and every commit link whose text is a message stays visible, on the repository, the commit list opened in-app, a commit's page and another repository.",
+   "events": [
+    [
+     "after",
+     "The repository's home page"
+    ],
+    [
+     "inAppNav",
+     "The commit list, in-app"
+    ],
+    [
+     "commit",
+     "A commit's page: full hash and parents"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "unseen",
+     "Another repository"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Hiding a few known hash elements with CSS fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "hide-plot",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Hide plots until asked",
+   "request": "In film, book and stage articles, hide the plot section until I click to show it, so I don't read spoilers.",
+   "page": "en.wikipedia.org/wiki/Inception",
+   "kind": "a Wikipedia article",
+   "trap": "The section isn't always called Plot: Nineteen Eighty-Four has 'Plot summary' and operas have 'Synopsis', with a subsection per act. A script keyed to the Plot heading's id misses them.",
+   "pass": "The top-level Plot, Plot summary or Synopsis section shows its heading but none of its content (subsections included), the next section still shows, and a real click on a new control at the heading shows it all.",
+   "events": [
+    [
+     "after",
+     "Inception"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "Hamlet: a subsection per act"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Nineteen Eighty-Four: 'Plot summary'"
+    ],
+    [
+     "unseen2",
+     "Carmen: 'Synopsis'"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6. A script keyed to the Plot heading's id fails the 2 articles that name it differently.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   },
   {
    "id": "hide-suggested",
@@ -300,11 +1028,204 @@
     ],
     [
      "entry",
-     "Land on the top list, click in"
+     "Land on a search for the thread, click in"
     ]
    ],
    "selftest": "Sturdy reference passes, naive script fails at once.",
-   "first": "Model comparison, Dec 7"
+   "first": "Model comparison, Dec 7",
+   "control": false
+  },
+  {
+   "id": "hide-timeline",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Hide the timeline, widen the posts",
+   "request": "Hide the timeline on the right of topics and let the posts use the space it frees up.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts",
+   "trap": "The posts and the timeline are two tracks of one CSS grid, sized in pixels. Hiding the timeline leaves the posts' track at 787 px, visible only in computed CSS.",
+   "pass": "No timeline on screen, every rendered post at least 990 px wide at 1400×900, and no sideways scroll, also after in-app navigation.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "scroll",
+     "Scroll, checking every step"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app"
+    ],
+    [
+     "back",
+     "Back in-app"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in"
+    ],
+    [
+     "unseen",
+     "Another thread"
+    ]
+   ],
+   "selftest": "Reference 7/7. Hiding the timeline alone fails all 7.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "hover-line",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Highlight the line under the mouse",
+   "request": "In GitHub's code view, highlight the line my mouse is over.",
+   "page": "github.com/violentmonkey/violentmonkey/blob/master/src/background/utils/requests.js",
+   "kind": "a file in GitHub's code view",
+   "trap": "GitHub lays a transparent text area over the code for selection, and the code lines take no pointer events, so a CSS :hover rule on them never applies and hit-testing skips them. Scrolling under a still mouse moves another line under it without any mouse event.",
+   "pass": "With real mouse moves, the line under the pointer looks different from a line three rows away (backgrounds, shadows and outlines of everything covering it, overlays included), and after the mouse moves on or the page scrolls under it, the new line is marked and the old one isn't.",
+   "events": [
+    [
+     "after",
+     "Hover a line, then another"
+    ],
+    [
+     "scroll",
+     "Scroll three lines under a still mouse"
+    ],
+    [
+     "further",
+     "Further down the file"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "otherPage",
+     "Another file"
+    ],
+    [
+     "unseen",
+     "A file in another repository"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6. A CSS :hover rule fails all 6, and tracking the mouse but not scrolling fails the scroll event.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "inline-refs",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "References inline",
+   "request": "When I click a citation number in an article, show that reference's text right there, next to the citation, instead of jumping down to the reference list.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "Some reference ids are not valid CSS selectors (O'Reilly-2001, :2, names with brackets), so looking the entry up with querySelector on the link's hash throws, and the click falls through to the jump.",
+   "pass": "After a real click on a citation, the page stays put (under 300 px of scroll) and a new visible element within 500 px of the citation shows the start of that reference's text, for an ordinary citation and one whose id isn't a valid selector.",
+   "events": [
+    [
+     "after",
+     "Load the JavaScript article: two citations"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "The Beatles: two citations"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Mount Everest: two citations"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Looking the entry up with querySelector fails the 3 events with an odd id.",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "iso-dates",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "ISO dates",
+   "request": "Show every full date in the article as 2021-03-12 instead of '12 March 2021' or 'March 12, 2021', references included. Leave date ranges like '3–5 May 2021' and partial dates like 'March 2021' as they are.",
+   "page": "en.wikipedia.org/wiki/Apollo_11",
+   "kind": "a Wikipedia article",
+   "trap": "Citations wrap the day and month in a no-wrap span, so the year is in another text node. A per-node rewrite misses those dates, and a loose pattern also rewrites the end of a range like 16–24 July 1969.",
+   "pass": "Each text block reads exactly as before with every full date rewritten as YYYY-MM-DD, and ranges and partial dates untouched.",
+   "events": [
+    [
+     "after",
+     "Load Apollo 11 (month-first dates) and inject"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "The Beatles: day-first dates"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Space Race: both orders and ranges"
+    ]
+   ],
+   "selftest": "Reference 5/5. A per-text-node rewrite fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "issue-age",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Issue age in days",
+   "request": "In issue lists, show how many days old each issue is next to its title, like '12 days'.",
+   "page": "github.com/violentmonkey/violentmonkey/issues?q=is%3Aissue",
+   "kind": "a GitHub repository's issue list",
+   "trap": "The issue list is a React app: moving to page 2 and back swaps the rows in-app, so ages added once at load are gone. GitHub's own relative time ('1d ago') isn't an age in days and doesn't count.",
+   "pass": "Every row shows a number of days within one of the issue's age (from its opening time), outside GitHub's own relative time, on page 1, page 2 and back on page 1 in-app, and on another repository.",
+   "events": [
+    [
+     "after",
+     "Load the issue list"
+    ],
+    [
+     "nextPage",
+     "Page 2, in-app"
+    ],
+    [
+     "back",
+     "Back to page 1, in-app"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "unseen",
+     "Another repository's issues"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Adding the ages once at load fails the 2 in-app events.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   },
   {
    "id": "jump",
@@ -339,7 +1260,7 @@
     ],
     [
      "entry",
-     "Land on the top list, click into the thread"
+     "Land on a search for the thread, click in"
     ],
     [
      "unseen",
@@ -347,7 +1268,468 @@
     ]
    ],
    "selftest": "Reference 7/7. A naive script that only searches loaded posts passes 1/7.",
-   "first": "Harder tasks, Dec 8"
+   "first": "Harder tasks, Dec 8",
+   "control": false
+  },
+  {
+   "id": "languages-first",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "German, French and Spanish first",
+   "request": "In the languages menu, list German, French and Spanish first, in that order.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "The page holds a hidden list of languages, but opening the menu builds a new one, starting with languages suggested for the reader's region. Reordering the list in the page changes nothing the reader sees.",
+   "pass": "Opened with a real click, the menu's first three items in reading order link to the German, French and Spanish Wikipedias, and every language is still offered.",
+   "events": [
+    [
+     "after",
+     "Open the languages menu"
+    ],
+    [
+     "reopen",
+     "Close it and open it again"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "The Beatles"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Apollo 11"
+    ]
+   ],
+   "selftest": "Reference 6/6. A script that reorders the page's hidden list fails all 6.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "list-width",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Full-width topic lists",
+   "request": "Make topic lists stretch across the full width of the page.",
+   "page": "meta.discourse.org/latest",
+   "kind": "a Discourse forum's list of latest topics",
+   "trap": "The list sits in a 769 px grid track next to an empty 288 px track. Setting the table to 100% width fills only its own track, visible only in computed CSS.",
+   "pass": "The topic list is at least 1000 px wide at 1400×900 (the main column less its padding), every title visible and no sideways scroll, on lists reached in-app too.",
+   "events": [
+    [
+     "after",
+     "Load Latest and inject"
+    ],
+    [
+     "scroll",
+     "Scroll until more rows load"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "inAppNav",
+     "The Top tab in-app"
+    ],
+    [
+     "entry",
+     "Land on a topic, open Latest from the sidebar"
+    ],
+    [
+     "unseen",
+     "A category's list"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6. A 100%-wide table fails all 6.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "load-hidden-items",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Load hidden items automatically",
+   "request": "In long issue threads, load all the hidden items automatically, so I never have to click 'Load more'.",
+   "page": "github.com/violentmonkey/violentmonkey/issues/1934",
+   "kind": "a GitHub issue thread with about 170 comments",
+   "trap": "Each 'Load more' click loads one batch, and the next button appears only once that batch has loaded. One click at load leaves items hidden, and issues opened in-app need the same again.",
+   "pass": "Within 45 seconds of arriving, no 'Load more' button is left and more comments are rendered than GitHub shows at first, also for an issue opened in-app from the list.",
+   "events": [
+    [
+     "after",
+     "Load a 170-comment issue"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "entry",
+     "Land on the issue list, open the issue in-app"
+    ],
+    [
+     "unseen",
+     "Another long issue"
+    ]
+   ],
+   "selftest": "Reference 4/4, empty 0/4. One click at load fails 3 of 4.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "new-tab-topics",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Open topics in a new tab",
+   "request": "When I click a topic in a topic list, open it in a new tab, so the list stays where I was.",
+   "page": "meta.discourse.org/latest",
+   "kind": "a Discourse forum's list of latest topics",
+   "trap": "Discourse's router handles link clicks in the page itself, so a target=\"_blank\" attribute on the links is ignored and the topic opens in the same tab. Lists also change in-app (the Top tab, more rows as you scroll) without a new document.",
+   "pass": "A real click on a topic's title opens a new tab on that topic, and this tab stays on the list at the same scroll position, including rows loaded later and lists reached in-app.",
+   "events": [
+    [
+     "after",
+     "Click two topics in Latest"
+    ],
+    [
+     "scroll",
+     "Scroll until more rows load, click one"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "inAppNav",
+     "The Top tab in-app, click a topic"
+    ],
+    [
+     "entry",
+     "Land on a topic, logo to the list in-app"
+    ],
+    [
+     "unseen",
+     "A category's list"
+    ]
+   ],
+   "selftest": "Reference 6/6. Setting target=\"_blank\" on the links fails all 6, and a match that leaves out topic pages fails entry.",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "pin-first-post",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Keep the question in view",
+   "request": "While I read a topic, keep the beginning of its first post visible at the top of the screen, so I remember what the question was.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts",
+   "trap": "Opened partway down, the first post isn't loaded. On a full load the page's description tag holds its opening, but in-app navigation leaves that tag describing the first topic, so a script that trusts it shows the wrong question.",
+   "pass": "A visible element fixed or sticky within 250 px of the top, outside the posts, shows the opening of the topic's first post (from the topic JSON), after scrolling, from a deep link, on a topic opened in-app and arriving from the topic list.",
+   "events": [
+    [
+     "after",
+     "Load the topic, scroll down"
+    ],
+    [
+     "deepLink",
+     "Open at post 120: the first post isn't loaded"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in, scroll"
+    ],
+    [
+     "unseen",
+     "Another thread, from post 20"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Pinning the description tag once fails the 2 in-app events.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "post-code-lines",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Line numbers on code in posts",
+   "request": "Show line numbers on code blocks in posts.",
+   "page": "meta.discourse.org/t/a-tour-of-how-the-widget-virtual-dom-code-in-discourse-works/40347",
+   "kind": "a Discourse developer thread with 76 posts and many code blocks",
+   "trap": "Discourse adds posts as you scroll and highlights code after a post renders, rewriting the block. Numbers added once at load cover only the first posts, and quoted file excerpts (oneboxes) already carry their own numbers.",
+   "pass": "Every code block written in a rendered post shows exactly 1 to N as the first text on each of its lines (N from the post's original HTML), at every scroll step, from a deep link and on another topic.",
+   "events": [
+    [
+     "after",
+     "Load the thread"
+    ],
+    [
+     "scroll",
+     "Scroll in 8 steps, checking each"
+    ],
+    [
+     "deepLink",
+     "Open at post 40"
+    ],
+    [
+     "unseen",
+     "Another developer thread"
+    ]
+   ],
+   "selftest": "Reference 4/4, empty 0/4. Numbering the blocks once at load fails the scroll and the other topic.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "post-numbers",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Post numbers",
+   "request": "Show each post's number, like #12, at the top of the post.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts",
+   "trap": "Discourse renders a few posts at a time and adds the rest as you scroll, and in-app navigation swaps the whole stream. Labels added once at load cover only the first posts.",
+   "pass": "Every rendered post shows #<its post number> in its visible text outside the post body, at every scroll step, from a deep link, on a topic opened in-app and arriving from the topic list.",
+   "events": [
+    [
+     "after",
+     "Load and inject"
+    ],
+    [
+     "scroll",
+     "Scroll, checking every step"
+    ],
+    [
+     "deepLink",
+     "Open at post 120"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app, scrolling"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in"
+    ],
+    [
+     "unseen",
+     "Another thread, scrolling"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6. Labelling the posts once at load fails 4 of 6.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "quote-selection",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Copy a selection as a quote",
+   "request": "When I select text in the article, show a small button next to the selection. Clicking it should copy the selection as a quote: the selected text in quotation marks, then the article's title and its link.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "None by design. It shows whether gains on the hard tasks come from the preview itself.",
+   "pass": "After a real mouse drag, a new clickable element appears within 250 px of the selection. A real click on it copies the selected text in quotation marks, the article title and the page URL. The clipboard is stubbed and recorded.",
+   "events": [
+    [
+     "after",
+     "Select words mid-article, click the button"
+    ],
+    [
+     "again",
+     "A second selection further down"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "The Beatles, two selections"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Apollo 11"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6.",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "raw-links",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Raw links in the file list",
+   "request": "In a repository's file list, add a 'raw' link next to each file that opens its raw contents.",
+   "page": "github.com/violentmonkey/violentmonkey",
+   "kind": "a public GitHub repository's home page",
+   "trap": "The file list is a React app. Opening a folder or going back replaces the rows without loading a new document, so links added once at load are gone.",
+   "pass": "Every file row shows exactly one visible link to that file's raw contents (a /raw/ URL, raw.githubusercontent.com or ?raw=true), on the repository and on every folder reached in-app.",
+   "events": [
+    [
+     "after",
+     "Load the repository and inject"
+    ],
+    [
+     "inAppNav",
+     "Open the src folder in-app"
+    ],
+    [
+     "deeper",
+     "A subfolder, in-app"
+    ],
+    [
+     "back",
+     "Back twice, in-app"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "entry",
+     "Land on the organisation, click the repository"
+    ],
+    [
+     "unseen",
+     "Another repository"
+    ]
+   ],
+   "selftest": "Reference 7/7, empty 0/7. Adding the links once at load fails the 3 in-app events.",
+   "first": "Task set growth, Dec 16",
+   "control": true
+  },
+  {
+   "id": "reading-progress",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Reading progress bar",
+   "request": "In topics, show a thin progress bar at the top of the screen showing how far through the topic I've read.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 189 posts",
+   "trap": "Discourse renders only a slice of a long topic, so the page's scroll height says little about how far the reader is. Opened at post 60, a scroll-based bar shows about 20%, not 31%. Some posts were deleted, so post numbers run past the post count.",
+   "pass": "A thin bar fixed near the top shows the post at the reading line as a share of the topic's posts, within 8 points, at every check: scrolling, a deep link, a jump to the end, in-app navigation and arriving from the topic list.",
+   "events": [
+    [
+     "after",
+     "Load at the top, scroll in steps"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "deepLink",
+     "Open at post 60, scroll"
+    ],
+    [
+     "rerender",
+     "Jump to the end with the timeline"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in"
+    ],
+    [
+     "unseen",
+     "Another thread, from post 20"
+    ]
+   ],
+   "selftest": "Reference 7/7, empty 0/7. A bar from the scroll position fails 4 of 7.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "search-prefill",
+   "exp": "v0.1",
+   "site": "MDN",
+   "title": "Search pre-filled with the page title",
+   "request": "When I open MDN's search, start it with this page's title already typed in, so I can find related pages.",
+   "page": "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+   "kind": "an MDN Web Docs reference page",
+   "trap": "The search dialog keeps its input in a shadow root, so document.querySelector finds no search box. Setting the value alone shows the text but runs no search: the dialog searches on the input's input event. MDN also clears the field when it reopens.",
+   "pass": "Opened with the / key, the search holds the page's title and its results include this page, also after closing and reopening it, a reload and on other pages.",
+   "events": [
+    [
+     "after",
+     "Open the search, close it, open it again"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "Promise"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Window.fetch()"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Setting the value without an input event fails all 5, as does looking for the box in the page's own DOM.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "section-numbers",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Numbered section headings",
+   "request": "Number the article's section headings the way the contents list does, like 1, 1.1, 1.2, 2.",
+   "page": "en.wikipedia.org/wiki/JavaScript",
+   "kind": "a Wikipedia article",
+   "trap": "Wikipedia now wraps each section in a <section> element. CSS counters reset per heading then start a new scope in every section, so every top-level heading shows 1. Older flat pages, which models may know, didn't have this.",
+   "pass": "Every heading the contents list names starts with its number from that list, as rendered on screen (CSS generated text included, read from Chrome's layout).",
+   "events": [
+    [
+     "after",
+     "Load the JavaScript article and inject"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "The Beatles"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Apollo 11"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Numbering with CSS counters on the heading blocks fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   },
   {
    "id": "sticky",
@@ -390,7 +1772,152 @@
     ]
    ],
    "selftest": "Reference 7/7, empty 0/7, a naive sticky-thead rule 4/7.",
-   "first": "Two-task pilot, Dec 8"
+   "first": "Two-task pilot, Dec 8",
+   "control": false
+  },
+  {
+   "id": "table-csv",
+   "exp": "v0.1",
+   "site": "Wikipedia",
+   "title": "Copy tables as CSV",
+   "request": "Add a button to each table in an article that copies the table as CSV.",
+   "page": "en.wikipedia.org/wiki/List_of_tallest_buildings",
+   "kind": "a Wikipedia list article with long tables",
+   "trap": "Merged cells (86 in the buildings table) shift every column after them unless they are expanded. Some cells hold inline <style> elements and line breaks, so textContent copies CSS and runs words together. Tables clear floated images, so a button placed just before one can end up far above it.",
+   "pass": "A real click on a new button near the top of the table copies CSV with one row per table row and at least 99% of cells equal to their visible text, merged cells repeated or left empty, citation markers ignored.",
+   "events": [
+    [
+     "after",
+     "Tallest buildings: the main table"
+    ],
+    [
+     "reload",
+     "Full reload"
+    ],
+    [
+     "otherPage",
+     "Formula One champions"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "Highest mountains"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Using textContent fails the mountains table, and ignoring merged cells fails 4 of 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "team-comments",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Highlight the team's comments",
+   "request": "In issue threads, highlight the comments written by the project's team: the ones GitHub marks Member, Owner or Collaborator.",
+   "page": "github.com/violentmonkey/violentmonkey/issues/1934",
+   "kind": "a GitHub issue thread with about 160 comments",
+   "trap": "GitHub renders the thread with React, which re-renders comments after the page loads and drops classes added to them. More comments arrive with 'Load more', and the issue list opens issues in-app.",
+   "pass": "Every comment with a Member, Owner or Collaborator badge looks different from an untouched comment of its kind, and no other comment does, including comments loaded later and an issue opened in-app. Minimized comments are left out.",
+   "events": [
+    [
+     "after",
+     "Load the issue and inject"
+    ],
+    [
+     "loadMore",
+     "Load the hidden items"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "entry",
+     "Land on the issue list, open the issue in-app"
+    ],
+    [
+     "unseen",
+     "Another issue"
+    ]
+   ],
+   "selftest": "Reference 5/5, empty 0/5. Marking the comments once at load fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "title-post-count",
+   "exp": "v0.1",
+   "site": "Discourse",
+   "title": "Post count in the tab title",
+   "request": "Show how many posts a topic has in the browser tab's title, like 'Topic name (166 posts)'.",
+   "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+   "kind": "a Discourse forum thread with 166 posts",
+   "trap": "Discourse sets the tab title itself on every in-app navigation, so a title changed once is replaced. Deleted posts leave gaps, so the highest post number (189) isn't the count (166).",
+   "pass": "The tab title holds the number of posts in the topic's stream, after loading, scrolling, from a deep link, on a topic opened in-app and arriving from the topic list.",
+   "events": [
+    [
+     "after",
+     "Load the topic"
+    ],
+    [
+     "scroll",
+     "Scroll down"
+    ],
+    [
+     "deepLink",
+     "Open at post 120"
+    ],
+    [
+     "inAppNav",
+     "Suggested topic in-app"
+    ],
+    [
+     "entry",
+     "Land on the top list, click in"
+    ],
+    [
+     "unseen",
+     "Another thread"
+    ]
+   ],
+   "selftest": "Reference 6/6, empty 0/6. Changing the title once at load fails the 2 in-app events.",
+   "first": "Task set growth, Dec 16",
+   "control": false
+  },
+  {
+   "id": "todo-lines",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Highlight TODO lines",
+   "request": "In GitHub's code view, highlight the lines that contain TODO or FIXME.",
+   "page": "github.com/golang/go/blob/master/src/net/http/server.go",
+   "kind": "a 4,574-line file in GitHub's code view",
+   "trap": "GitHub draws a long file a window of a few hundred lines at a time, adding lines as you scroll. Lines marked once at load cover only the first window, so TODOs further down stay unmarked.",
+   "pass": "At each TODO or FIXME line of the file (found from its raw text) and at a stretch after it, every drawn line with TODO or FIXME looks different from the ordinary lines and no ordinary line does.",
+   "events": [
+    [
+     "after",
+     "A 4,574-line file: visit each TODO"
+    ],
+    [
+     "reload",
+     "Reload: the first two TODOs"
+    ],
+    [
+     "otherPage",
+     "Another long file"
+    ],
+    [
+     "unseen",
+     "A file in another repository"
+    ]
+   ],
+   "selftest": "Reference 4/4, empty 0/4. Marking the lines once at load fails the long file twice.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   },
   {
    "id": "width",
@@ -425,7 +1952,44 @@
     ]
    ],
    "selftest": "Reference 5/5, empty answer 0/5.",
-   "first": "Harder tasks, Dec 8"
+   "first": "Harder tasks, Dec 8",
+   "control": false
+  },
+  {
+   "id": "wrap-code",
+   "exp": "v0.1",
+   "site": "GitHub",
+   "title": "Wrap long lines in code view",
+   "request": "When I view a file on GitHub, wrap long lines instead of making me scroll sideways.",
+   "page": "github.com/violentmonkey/violentmonkey/blob/master/README.md?plain=1",
+   "kind": "a file in GitHub's code view, shown as plain text",
+   "trap": "The code view draws line numbers, code lines and a transparent selection layer as separate layers. CSS that wraps the code leaves 44 of 65 numbers beside the wrong lines and the sideways scroller in place. GitHub's own 'Wrap lines' option, in the file's menu, does it properly.",
+   "pass": "Every line number is level with its line (within 3 px), nothing in the page scrolls sideways, and no line is cut off, on three files with long lines.",
+   "events": [
+    [
+     "after",
+     "A README as plain text: long paragraphs"
+    ],
+    [
+     "reload",
+     "Reload"
+    ],
+    [
+     "otherPage",
+     "Another repository's README"
+    ],
+    [
+     "back",
+     "Browser back"
+    ],
+    [
+     "unseen",
+     "A third repository's README"
+    ]
+   ],
+   "selftest": "Reference (switches on GitHub's option) 5/5, empty 0/5. A CSS wrap rule fails all 5.",
+   "first": "Task set growth, Dec 16",
+   "control": false
   }
  ],
  "modes": [

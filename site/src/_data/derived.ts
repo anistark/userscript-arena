@@ -86,7 +86,7 @@ const hero = {
   fixes: researchLog.filter((l) => l.kind === "checker" || l.kind === "harness").length,
   checkerFixes: researchLog.filter((l) => l.kind === "checker").length,
   harnessFixes: researchLog.filter((l) => l.kind === "harness").length,
-  /** Perfect runs on the hard tasks (the copy-link control left out), snapshot only vs with the preview.
+  /** Perfect runs on the hard tasks (the control tasks left out), snapshot only vs with the preview.
       Null until both conditions have runs. */
   lift: (() => {
     // Only model and task pairs that ran in both conditions, so the two counts share a base
@@ -96,7 +96,8 @@ const hero = {
           (o) => o.cond === c && o.model === r.model && o.task === r.task && o.exp === r.exp,
         ),
       );
-    const hard = runs.filter((r) => r.task !== "copylink" && both(r));
+    const controls = new Set(meta.tasks.filter((t) => t.control).map((t) => t.id));
+    const hard = runs.filter((r) => !controls.has(r.task) && both(r));
     const of = (cond: string) => hard.filter((r) => r.cond === cond);
     if (!of("snap").length || !of("prev").length) return null;
     const perfect = (cond: string) => of(cond).filter((r) => r.perfect).length;
@@ -123,12 +124,23 @@ const hero = {
     The first check after load and the typing check (a side-effect guard) aren't durability events. */
 const EVENT_KINDS = [
   { icon: "↻", label: "Reload", ids: ["reload"] },
-  { icon: "⇣", label: "Scroll", ids: ["scroll"] },
+  { icon: "⇣", label: "Scroll", ids: ["scroll", "further"] },
   { icon: "←", label: "Back", ids: ["back"] },
-  { icon: "⇄", label: "In-app navigation", ids: ["inAppNav", "inAppNavBack"] },
+  {
+    icon: "⇄",
+    label: "In-app navigation",
+    ids: ["inAppNav", "inAppNavBack", "nextPage", "deeper"],
+  },
+  { icon: "§", label: "Contents links", ids: ["contents", "contentsAgain", "contentsSub"] },
   { icon: "↘", label: "Entry from another page", ids: ["entry"], hot: true },
   { icon: "⟳", label: "Re-render", ids: ["rerender"] },
-  { icon: "▦", label: "Unseen pages", ids: ["unseen", "unseen2", "otherPage"] },
+  {
+    icon: "▦",
+    label: "Unseen pages",
+    ids: ["unseen", "unseen2", "otherPage", "commit", "commits", "issue"],
+  },
+  { icon: "⊕", label: "Loading hidden items", ids: ["loadMore"] },
+  { icon: "↺", label: "Doing it again", ids: ["again", "reopen"] },
   { icon: "◷", label: "Live refresh", ids: ["timer"] },
   { icon: "⇅", label: "Sorting a table", ids: ["sort"] },
   { icon: "⌖", label: "Deep link", ids: ["deepLink"] },
@@ -153,6 +165,18 @@ const EVENT_NAMES: Record<string, string> = {
   rerender: "re-render",
   timer: "live refresh",
   sort: "sorting",
+  further: "scroll",
+  nextPage: "in-app navigation",
+  deeper: "in-app navigation",
+  commit: "other pages",
+  commits: "other pages",
+  issue: "other pages",
+  contents: "contents links",
+  contentsAgain: "contents links",
+  contentsSub: "contents links",
+  loadMore: "loading hidden items",
+  reopen: "closing and reopening",
+  again: "doing it again",
 };
 /** The three stages, each with the events the tasks actually score in it */
 const stages = STAGES.map((s) => {
@@ -257,7 +281,7 @@ const findings = (() => {
       ...runs.filter((r) => r.ev.after?.[0] === true && r.ev.entry?.[0] === false).map((r) => r.id),
     ]).size,
     rerender: event("rerender"),
-    inAppNav: event("inAppNav", "inAppNavBack"),
+    inAppNav: event("inAppNav", "inAppNavBack", "nextPage", "deeper"),
     /** Models whose perfect rate rose with the preview */
     helped: gains.filter((g) => g.gain > 0).length,
     mostGain: gains[0] ?? null,

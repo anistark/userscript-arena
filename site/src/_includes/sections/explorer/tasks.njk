@@ -1,6 +1,6 @@
 {%- from "components/ui.njk" import band -%}
 {#- The tasks, newest first. Each row opens the task's own page (explorer-task.njk). -#}
-{%- set siteDot = { "Wikipedia": "bg-ink", "Discourse": "bg-amber", "GitHub": "bg-accent" } -%}
+{%- set siteDot = { "Wikipedia": "bg-ink", "Discourse": "bg-amber", "GitHub": "bg-accent", "MDN": "bg-ok" } -%}
 {% call band("tasks", "", "What each model was asked to do", "Newest first. The bar is the share of runs that passed every event, so a short bar means a hard task.", "md", false) %}
 <div class="overflow-hidden rounded-2xl border bg-panel">
   <div class="grid grid-cols-[minmax(0,1fr)_88px_200px_96px] items-center gap-4 border-b px-4 py-2.5 text-xs font-bold tracking-[.04em] text-mute uppercase max-md:hidden" aria-hidden="true">
