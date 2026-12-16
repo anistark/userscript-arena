@@ -1,0 +1,13 @@
+{
+  "id": "hide-hashes",
+  "scorer": "module",
+  "scorerTask": "hide-hashes",
+  "entry": false,
+  "events": [
+    "after",
+    "inAppNav",
+    "commit",
+    "reload",
+    "unseen"
+  ]
+}

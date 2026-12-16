@@ -1,0 +1,12 @@
+{
+  "id": "expand-replies",
+  "scorer": "module",
+  "scorerTask": "expand-replies",
+  "entry": false,
+  "events": [
+    "after",
+    "deepLink",
+    "inAppNav",
+    "unseen"
+  ]
+}

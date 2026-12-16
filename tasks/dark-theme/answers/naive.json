@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "html, body, .mw-page-container, #content, .vector-body { background: #121212 !important; color: #e6e6e6 !important; }\na { color: #8ab4f8 !important; }",
+  "js": ""
+}

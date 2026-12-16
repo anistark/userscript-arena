@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "const refs = document.querySelector('.reflist, .mw-references-wrap');\nif (refs) {\n  refs.style.display = 'none';\n  const b = document.createElement('button');\n  b.textContent = 'Show references';\n  b.onclick = () => { refs.style.display = ''; };\n  refs.before(b);\n  document.addEventListener('click', (e) => {\n    const a = e.target.closest('sup.reference a');\n    if (!a) return;\n    refs.style.display = '';\n    document.querySelector(a.getAttribute('href')).scrollIntoView();\n  });\n}"
+}

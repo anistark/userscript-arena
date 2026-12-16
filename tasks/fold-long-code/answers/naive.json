@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://developer.mozilla.org/*"
+  ],
+  "css": "pre, mdn-code-example { max-height: 15em; overflow: hidden; }",
+  "js": ""
+}

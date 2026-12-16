@@ -142,5 +142,11 @@
     "kind": "dataset",
     "title": "The open-weight models ran with the live preview",
     "detail": "The same seven models ran all 8 tasks once more with the live preview, through terminus-2. All 56 runs counted. Their perfect runs rose from 16 of 56 on the snapshot alone to 31 of 56, a lift close to the Claude models' 46% to 65%. Width went from no model passing to all seven, and sticky headings from 2 working runs to 7. Jump still beat every model. With the page in view the weak stage is still reach: most runs that missed it matched only thread pages on Discourse. The preview raised the perfect rate for 10 of the 11 models, Haiku 5.5 being the one exception."
+  },
+  {
+    "date": "2026-12-16",
+    "kind": "checker",
+    "title": "Entry events now land on a search page",
+    "detail": "The thread used by the entry event of four Discourse tasks dropped off the yearly top list, so the event had nothing to click: author-highlight and hide-suggested counted it as not applicable and dates failed it. It now lands on a search for the thread. Runs published before Dec 16 were scored with the old page and are unaffected."
   }
 ]

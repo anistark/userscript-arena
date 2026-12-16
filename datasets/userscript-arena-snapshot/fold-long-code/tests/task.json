@@ -1,0 +1,13 @@
+{
+  "id": "fold-long-code",
+  "scorer": "module",
+  "scorerTask": "fold-long-code",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

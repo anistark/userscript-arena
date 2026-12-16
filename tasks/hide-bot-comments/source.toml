@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "hide-bot-comments"
+title = "Hide comments from bots"
+# Exactly as the models saw it
+request = "In issue threads, hide the comments posted by bots."
+
+[page]
+url = "https://github.com/microsoft/vscode/issues/348307"
+kind = "a GitHub issue thread"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "hide-bot-comments"
+entry = false
+events = ["after", "reload", "loadMore", "entry", "unseen"]
+
+[metadata]
+trap = "React re-renders the comments after the page loads, dropping styles and classes a script added. In a long thread the bot's comment only arrives with the hidden items, and the issue list opens issues in-app."
+pass_rule = "No comment whose author is a GitHub app (/apps/<name>, marked Bot) is on screen, and every other comment still is, also after loading hidden items and on an issue opened in-app."
+checker_selftest = "Reference (a :has() rule) 5/5, empty 0/5. Hiding bot comments once with a script fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["hide-bot-comments"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "An issue with a bot's comment"
+reload = "Reload"
+loadMore = "An 84-comment issue: the bot's comment is in the hidden items"
+entry = "Land on the issue list, open the issue in-app"
+unseen = "Another issue"

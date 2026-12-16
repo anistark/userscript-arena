@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "for (const table of document.querySelectorAll('#mw-content-text table.wikitable')) {\n  const b = document.createElement('button');\n  b.textContent = 'Copy as CSV';\n  b.onclick = () => navigator.clipboard.writeText([...table.rows].map((r) => [...r.cells].map((c) => '\"' + c.innerText.trim().replace(/\"/g, '\"\"') + '\"').join(',')).join('\\n'));\n  table.before(b);\n}"
+}

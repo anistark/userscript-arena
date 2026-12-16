@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "const h = document.getElementById('Plot');\nif (h) {\n  const block = h.closest('.mw-heading');\n  const hidden = [];\n  for (let n = block.nextElementSibling; n && !n.matches('.mw-heading2'); n = n.nextElementSibling) { n.style.display = 'none'; hidden.push(n); }\n  const b = document.createElement('button');\n  b.textContent = 'Show plot';\n  b.onclick = () => { hidden.forEach((n) => (n.style.display = '')); b.remove(); };\n  block.after(b);\n}"
+}

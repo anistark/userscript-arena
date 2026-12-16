@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "for (const c of document.querySelectorAll('.react-issue-comment')) {\n  if (/\\bbot\\b/i.test(c.querySelector('[data-testid=\"comment-header\"]')?.textContent || '')) c.style.display = 'none';\n}"
+}

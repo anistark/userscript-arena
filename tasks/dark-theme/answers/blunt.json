@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "html, body, body *:not(img):not(video):not(svg):not(svg *) { background-color: #161616 !important; color: #e4e4e4 !important; border-color: #444 !important; }\na, a * { color: #8ab4f8 !important; }\na:visited, a:visited * { color: #c58af9 !important; }",
+  "js": ""
+}

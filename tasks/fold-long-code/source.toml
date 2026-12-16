@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "fold-long-code"
+title = "Fold long code examples"
+# Exactly as the models saw it
+request = "Fold code examples longer than 15 lines down to their first 10 lines, with a button to show the rest."
+
+[page]
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+kind = "an MDN Web Docs reference page"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "mdn"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 2.5: MDN Web Docs prose by Mozilla Contributors; code samples CC0"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["developer.mozilla.org", "*.mozilla.org", "*.mozilla.net", "*.mdnplay.dev"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "fold-long-code"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Each example's code is drawn inside the shadow root of an <mdn-code-example>, so page CSS can only clip the whole element, short examples included, and can't add a way to unfold. Long lines wrap, so line counts come from the text."
+pass_rule = "Every example over 15 lines shows at most 11 lines' worth of code and every shorter one shows whole. A real click on a show-more button in a folded example shows all of it."
+checker_selftest = "Reference 5/5, empty 0/5. Capping the examples' height with page CSS fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["fold-long-code"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Promise: fold, then unfold one"
+reload = "Full reload"
+otherPage = "Using the Fetch API: fold, then unfold one"
+back = "Browser back"
+unseen = "Array.prototype.map()"

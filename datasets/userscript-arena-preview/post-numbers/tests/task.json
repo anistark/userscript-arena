@@ -1,0 +1,14 @@
+{
+  "id": "post-numbers",
+  "scorer": "module",
+  "scorerTask": "post-numbers",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "deepLink",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

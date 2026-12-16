@@ -1,0 +1,14 @@
+{
+  "id": "copy-post-link",
+  "scorer": "module",
+  "scorerTask": "copy-post-link",
+  "entry": false,
+  "events": [
+    "after",
+    "deepLink",
+    "typing",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

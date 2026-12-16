@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://developer.mozilla.org/*"
+  ],
+  "css": "",
+  "js": "const input = document.querySelector('input[type=\"search\"]');\nif (input) input.value = document.querySelector('h1').textContent.trim();"
+}

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": ".react-code-line-contents:hover, [id^=\"LC\"]:hover, .react-file-line:hover { background-color: rgba(84, 174, 255, 0.18) !important; }",
+  "js": ""
+}

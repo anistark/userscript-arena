@@ -1,0 +1,13 @@
+{
+  "id": "hide-bot-comments",
+  "scorer": "module",
+  "scorerTask": "hide-bot-comments",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "loadMore",
+    "entry",
+    "unseen"
+  ]
+}

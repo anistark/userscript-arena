@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "document.addEventListener('click', (e) => {\n  const a = e.target.closest('sup.reference a');\n  if (!a) return;\n  const entry = document.querySelector(a.getAttribute('href'));\n  e.preventDefault();\n  const box = document.createElement('span');\n  box.style.cssText = 'display: block; padding: 6px; background: #f8f9fa;';\n  box.textContent = entry.querySelector('.reference-text').textContent;\n  a.closest('sup').after(box);\n});"
+}

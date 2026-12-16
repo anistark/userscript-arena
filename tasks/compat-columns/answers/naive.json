@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://developer.mozilla.org/*"
+  ],
+  "css": "/* Hide the columns of the other browsers by position */\n.bc-table thead tr:last-child > :nth-child(3), .bc-table tbody tr > :nth-child(3),\n.bc-table thead tr:last-child > :nth-child(5), .bc-table tbody tr > :nth-child(5),\n.bc-table thead tr:last-child > :nth-child(9), .bc-table tbody tr > :nth-child(9),\n.bc-table thead tr:last-child > :nth-child(n+11), .bc-table tbody tr > :nth-child(n+11) { display: none !important; }",
+  "js": ""
+}

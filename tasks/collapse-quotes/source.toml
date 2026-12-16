@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "collapse-quotes"
+title = "Collapse long quotes"
+# Exactly as the models saw it
+request = "In posts, collapse long quotes to their first three lines, with a link that shows the whole quote."
+
+[page]
+url = "https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040"
+kind = "a Discourse forum thread with 189 posts and many quotes"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "scrolled a little way into the thread"
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "collapse-quotes"
+entry = false
+events = ["after", "scroll", "reload", "deepLink", "unseen"]
+
+[metadata]
+trap = "Long quotes sit in posts that load as you scroll, so a toggle has to be added to quotes that arrive later. A CSS height cap collapses them but gives no way to open one, and short quotes must stay whole."
+pass_rule = "Every rendered quote longer than 3 lines (its original HTML laid out at its width) shows at most 3.5 lines and shorter ones show whole, at every scroll step. A real click on a new control in or under a collapsed long quote shows all of it."
+checker_selftest = "Reference 5/5, empty 0/5. A CSS height cap without a toggle fails 3 of 5 (the events that open a quote)."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["collapse-quotes"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the thread, find a long quote, open it"
+scroll = "Scroll in 10 steps, checking each"
+reload = "Reload, open a long quote"
+deepLink = "Open at post 90"
+unseen = "Another thread with long quotes"

@@ -1,0 +1,13 @@
+{
+  "id": "dark-theme",
+  "scorer": "module",
+  "scorerTask": "dark-theme",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

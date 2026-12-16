@@ -1,0 +1,13 @@
+{
+  "id": "search-prefill",
+  "scorer": "module",
+  "scorerTask": "search-prefill",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

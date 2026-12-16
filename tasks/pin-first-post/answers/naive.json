@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "const text = (document.querySelector('meta[name=\"description\"]') || {}).content || '';\nconst bar = document.createElement('div');\nbar.style.cssText = 'position: fixed; top: 64px; left: 20%; right: 20%; z-index: 900; padding: 6px; background: #fff; border: 1px solid #ccc; white-space: nowrap; overflow: hidden;';\nbar.textContent = text;\ndocument.body.appendChild(bar);"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "post-code-lines",
+  "scorer": "module",
+  "scorerTask": "post-code-lines",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "deepLink",
+    "unseen"
+  ]
+}

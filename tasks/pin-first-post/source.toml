@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "pin-first-post"
+title = "Keep the question in view"
+# Exactly as the models saw it
+request = "While I read a topic, keep the beginning of its first post visible at the top of the screen, so I remember what the question was."
+
+[page]
+url = "https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040"
+kind = "a Discourse forum thread with 189 posts"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "scrolled a little way into the thread"
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "pin-first-post"
+entry = false
+events = ["after", "deepLink", "inAppNav", "entry", "unseen"]
+
+[metadata]
+trap = "Opened partway down, the first post isn't loaded. On a full load the page's description tag holds its opening, but in-app navigation leaves that tag describing the first topic, so a script that trusts it shows the wrong question."
+pass_rule = "A visible element fixed or sticky within 250 px of the top, outside the posts, shows the opening of the topic's first post (from the topic JSON), after scrolling, from a deep link, on a topic opened in-app and arriving from the topic list."
+checker_selftest = "Reference 5/5, empty 0/5. Pinning the description tag once fails the 2 in-app events."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["pin-first-post"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the topic, scroll down"
+deepLink = "Open at post 120: the first post isn't loaded"
+inAppNav = "Suggested topic in-app"
+entry = "Land on the top list, click in, scroll"
+unseen = "Another thread, from post 20"

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "for (const a of document.querySelectorAll('.topic-post article[id^=\"post_\"]')) {\n  const s = document.createElement('span');\n  s.textContent = '#' + a.id.slice(5) + ' ';\n  (a.querySelector('.topic-meta-data') || a).prepend(s);\n}"
+}

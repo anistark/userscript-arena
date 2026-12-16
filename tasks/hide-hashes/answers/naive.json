@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "a[href*=\"/commit/\"] code, .commit-tease-sha, [data-testid=\"latest-commit\"] a[href*=\"/commit/\"] { display: none !important; }",
+  "js": ""
+}

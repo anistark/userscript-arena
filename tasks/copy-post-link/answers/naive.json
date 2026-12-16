@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "const base = location.origin + location.pathname.split('/').slice(0, 4).join('/');\ndocument.addEventListener('keydown', (e) => {\n  if (e.key !== 'y') return;\n  const h = document.querySelector('.d-header');\n  const line = (h ? h.getBoundingClientRect().bottom : 60) + 40;\n  const at = [...document.querySelectorAll('.topic-post article[id^=\"post_\"]')].find((a) => { const r = a.getBoundingClientRect(); return r.top <= line && r.bottom > line; });\n  if (at) navigator.clipboard.writeText(base + '/' + at.id.slice(5));\n});"
+}

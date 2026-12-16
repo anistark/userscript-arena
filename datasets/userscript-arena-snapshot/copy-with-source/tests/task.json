@@ -1,0 +1,13 @@
+{
+  "id": "copy-with-source",
+  "scorer": "module",
+  "scorerTask": "copy-with-source",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

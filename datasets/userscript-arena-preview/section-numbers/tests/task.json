@@ -1,0 +1,13 @@
+{
+  "id": "section-numbers",
+  "scorer": "module",
+  "scorerTask": "section-numbers",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

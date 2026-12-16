@@ -31,7 +31,7 @@ CONDS = {
     "snap": {"name": "Snapshot only", "short": "Snapshot", "d": "A trimmed DOM snapshot of the page at 1400×900, and no network."},
     "prev": {"name": "Snapshot + preview", "short": "Preview", "d": "The snapshot plus a preview tool on the live page. Up to 20 calls, network limited to the page's site."},
 }
-SITES = {"wikipedia": "Wikipedia", "discourse": "Discourse", "github": "GitHub"}
+SITES = {"wikipedia": "Wikipedia", "discourse": "Discourse", "github": "GitHub", "mdn": "MDN"}
 
 
 def sanitize(s):

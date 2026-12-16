@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "fold-references"
+title = "Fold the references"
+# Exactly as the models saw it
+request = "Collapse the References list at the end of articles behind a button. When I click a citation number in the text, open the list and show me that reference."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "fold-references"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Articles often have several reference lists (notes, references), so folding the first one found leaves the rest. The browser can't scroll to an entry inside a hidden list, so a citation click has to open the list first, and some entry ids (O'Reilly, :2, brackets) break querySelector."
+pass_rule = "On each load no reference list entry shows. After a real click on a citation (ordinary or with an id that isn't a valid selector) the cited entry is visible and on screen, and the list's own control opens every entry."
+checker_selftest = "Reference 5/5, empty 0/5. Folding only the first list, with a querySelector lookup, fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["fold-references"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "JavaScript: click a citation"
+reload = "Reload: a citation whose id isn't a valid selector"
+otherPage = "The Beatles: the same kind of citation"
+back = "Browser back: open the list with its button"
+unseen = "Mount Everest: an odd citation"

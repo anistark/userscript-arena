@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "for (const line of document.querySelectorAll('[id^=\"LC\"]')) {\n  if (/TODO|FIXME/.test(line.textContent)) line.style.background = 'rgba(255, 200, 0, 0.28)';\n}"
+}

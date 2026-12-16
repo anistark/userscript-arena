@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "table.topic-list { width: 100% !important; }",
+  "js": ""
+}

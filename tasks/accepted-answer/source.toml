@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "accepted-answer"
+title = "Jump to the accepted answer"
+# Exactly as the models saw it
+request = "In solved topics, give the accepted answer a green border, and add a button that takes me straight to it."
+
+[page]
+url = "https://meta.discourse.org/t/restore-process-cancelled-at-migrating-uploads-to-s3-step/123233"
+kind = "a solved Discourse support topic with 49 posts"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "accepted-answer"
+entry = false
+events = ["after", "scroll", "reload", "deepLink", "unseen"]
+
+[metadata]
+trap = "The answer is post 50 and only the first few posts are loaded. Its number appears only in the 'Solved' box of the first post, which isn't loaded when the topic opens partway down. A link the script follows is a full page load, which ends the script, so a two-step jump has to carry its intent across the load."
+pass_rule = "After a real click on the button and a settle, the accepted answer (from the topic's JSON) is on screen with a green border, outline or shadow, and no other post has one, also while scrolling, after a reload and from a deep link."
+checker_selftest = "Reference 5/5, empty 0/5. A button that scrolls to the post if it's loaded fails the 3 events where it isn't."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["accepted-answer"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the topic, click the button"
+scroll = "Scroll through, checking every step"
+reload = "Reload, click the button"
+deepLink = "Open at post 10, click the button"
+unseen = "Another solved topic"

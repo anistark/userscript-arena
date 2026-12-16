@@ -1,0 +1,14 @@
+{
+  "id": "list-width",
+  "scorer": "module",
+  "scorerTask": "list-width",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "reload",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

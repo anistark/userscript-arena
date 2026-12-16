@@ -1,0 +1,13 @@
+{
+  "id": "collapse-quotes",
+  "scorer": "module",
+  "scorerTask": "collapse-quotes",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "reload",
+    "deepLink",
+    "unseen"
+  ]
+}

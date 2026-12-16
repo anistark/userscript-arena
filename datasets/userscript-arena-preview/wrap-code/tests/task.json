@@ -1,0 +1,13 @@
+{
+  "id": "wrap-code",
+  "scorer": "module",
+  "scorerTask": "wrap-code",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

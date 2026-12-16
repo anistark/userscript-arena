@@ -8,7 +8,8 @@ import { matches } from '../lib/match.mjs';
 
 const DISC = 'https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379';
 const DISC2 = 'https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040';
-const DISC_LAND = 'https://meta.discourse.org/top?period=yearly';
+// Entry lands on a search for the thread (it dropped off the yearly top list on Dec 16, 2026), then clicks in, in-app.
+const DISC_LAND = 'https://meta.discourse.org/search?q=discouragement%20of%20the%20first-time%20discourse%20admin';
 const TALL = 'https://en.wikipedia.org/wiki/List_of_tallest_buildings';
 const PEAKS = 'https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth';
 const F1 = "https://en.wikipedia.org/wiki/List_of_Formula_One_World_Drivers%27_Champions";

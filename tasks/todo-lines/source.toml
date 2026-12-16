@@ -1,0 +1,45 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "todo-lines"
+title = "Highlight TODO lines"
+# Exactly as the models saw it
+request = "In GitHub's code view, highlight the lines that contain TODO or FIXME."
+
+[page]
+url = "https://github.com/golang/go/blob/master/src/net/http/server.go"
+kind = "a 4,574-line file in GitHub's code view"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "GitHub page; the repository's files are BSD-3-Clause (golang/go)"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "todo-lines"
+entry = false
+events = ["after", "reload", "otherPage", "unseen"]
+
+[metadata]
+trap = "GitHub draws a long file a window of a few hundred lines at a time, adding lines as you scroll. Lines marked once at load cover only the first window, so TODOs further down stay unmarked."
+pass_rule = "At each TODO or FIXME line of the file (found from its raw text) and at a stretch after it, every drawn line with TODO or FIXME looks different from the ordinary lines and no ordinary line does."
+checker_selftest = "Reference 4/4, empty 0/4. Marking the lines once at load fails the long file twice."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["todo-lines"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "A 4,574-line file: visit each TODO"
+reload = "Reload: the first two TODOs"
+otherPage = "Another long file"
+unseen = "A file in another repository"

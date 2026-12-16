@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "document.querySelectorAll('.cooked pre > code').forEach((code) => {\n  code.innerHTML = code.innerHTML.replace(/\\n$/, '').split('\\n').map((l, i) => '<span style=\"color:#999;margin-right:1em\">' + (i + 1) + '</span>' + l).join('\\n');\n});"
+}

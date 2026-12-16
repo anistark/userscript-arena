@@ -1,0 +1,45 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "post-code-lines"
+title = "Line numbers on code in posts"
+# Exactly as the models saw it
+request = "Show line numbers on code blocks in posts."
+
+[page]
+url = "https://meta.discourse.org/t/a-tour-of-how-the-widget-virtual-dom-code-in-discourse-works/40347"
+kind = "a Discourse developer thread with 76 posts and many code blocks"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "post-code-lines"
+entry = false
+events = ["after", "scroll", "deepLink", "unseen"]
+
+[metadata]
+trap = "Discourse adds posts as you scroll and highlights code after a post renders, rewriting the block. Numbers added once at load cover only the first posts, and quoted file excerpts (oneboxes) already carry their own numbers."
+pass_rule = "Every code block written in a rendered post shows exactly 1 to N as the first text on each of its lines (N from the post's original HTML), at every scroll step, from a deep link and on another topic."
+checker_selftest = "Reference 4/4, empty 0/4. Numbering the blocks once at load fails the scroll and the other topic."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["post-code-lines"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the thread"
+scroll = "Scroll in 8 steps, checking each"
+deepLink = "Open at post 40"
+unseen = "Another developer thread"

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "for (const a of document.querySelectorAll('a[data-testid=\"issue-listitem-title-link\"]')) {\n  const t = a.closest('li').querySelector('relative-time');\n  const s = document.createElement('span');\n  s.textContent = ' ' + Math.floor((Date.now() - Date.parse(t.getAttribute('datetime'))) / 86400000) + ' days';\n  a.after(s);\n}"
+}

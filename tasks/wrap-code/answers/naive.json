@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": ".react-code-text, .react-code-line-contents, .react-file-line { white-space: pre-wrap !important; word-break: break-word; }",
+  "js": ""
+}

@@ -35,7 +35,9 @@ export default async (t) => {
   t.res.inAppNav = (await t.evaluate('location.pathname')).endsWith('/src') ? { ...(await t.check(CHECK)), sameDocument: same } : { pass: null, invalid: 'folder did not open', clicked: went };
   const deeper = await t.click('tr.react-directory-row a[aria-label$="(Directory)"]', 3000);
   await t.ensure(); t.res.deeper = deeper ? await t.check(CHECK) : { pass: null, invalid: 'no subfolder' };
-  await t.back(2500); await t.back(2500); t.res.back = await t.check(CHECK);
+  // Back in-app until the repository root (the subfolder may not have added a history entry of its own)
+  for (let i = 0; i < 3 && (await t.evaluate('location.pathname')) !== '/violentmonkey/violentmonkey'; i++) await t.back(2500);
+  t.res.back = await t.check(CHECK);
   await t.reload(); t.res.reload = await t.check(CHECK);
   // Entry: land on the organisation page and click through to the repository
   await t.goto(ORG, 3000);

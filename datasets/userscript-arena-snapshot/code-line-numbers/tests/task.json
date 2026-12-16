@@ -1,0 +1,13 @@
+{
+  "id": "code-line-numbers",
+  "scorer": "module",
+  "scorerTask": "code-line-numbers",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

@@ -89,6 +89,63 @@ export async function runTask(task, bundle, opts = {}) {
     for (const type of ['keyDown', 'char', 'keyUp'])
       await b.send('Input.dispatchKeyEvent', { type, key: k, text: type === 'char' ? k : undefined, code: `Key${k.toUpperCase()}`, windowsVirtualKeyCode: k.toUpperCase().charCodeAt(0) });
   };
+  // Text as Chrome laid it out, CSS generated text and shadow trees included (counters too, which no page API can read), for
+  // every element carrying the attribute `attr`: { [attr value]: text }. Mark the elements in the page first.
+  // With { runs: true }: { [attr value]: [{ t, x, y, w, h }] }, one entry per line fragment of laid-out text, in page coordinates.
+  const rendered = async (attr, { runs = false } = {}) => {
+    const snap = await b.send('DOMSnapshot.captureSnapshot', { computedStyles: [] });
+    const d = snap.documents[0], S = snap.strings, parent = d.nodes.parentIndex, attrs = d.nodes.attributes;
+    const owner = new Map();
+    const ownerOf = (i) => {
+      const seen = [];
+      let found = null;
+      for (let x = i; x >= 0; x = parent[x]) {
+        if (owner.has(x)) { found = owner.get(x); break; }
+        seen.push(x);
+        const a = attrs[x] || [];
+        for (let j = 0; j < a.length; j += 2) if (S[a[j]] === attr) { found = S[a[j + 1]]; break; }
+        if (found !== null) break;
+      }
+      for (const x of seen) owner.set(x, found);
+      return found;
+    };
+    const out = {};
+    d.layout.nodeIndex.forEach((ni, k) => {
+      const ti = d.layout.text[k];
+      if (ti < 0) return;
+      const o = ownerOf(ni);
+      if (o === null) return;
+      if (runs) return; // runs come from the per-line text boxes below
+      out[o] = (out[o] || '') + S[ti];
+    });
+    // One entry per line fragment of laid-out text: a text node that wraps gives one box per line
+    if (runs) {
+      const tb = d.textBoxes;
+      tb.layoutIndex.forEach((li, i) => {
+        const ti = d.layout.text[li];
+        if (ti < 0) return;
+        const o = ownerOf(d.layout.nodeIndex[li]);
+        if (o === null) return;
+        const [x, y, w, h] = tb.bounds[i];
+        (out[o] = out[o] || []).push({ t: S[ti].substr(tb.start[i], tb.length[i]), x, y, w, h });
+      });
+    }
+    return out;
+  };
+  // Wait until the page stops moving (scroll position and address unchanged for `quiet` ms, at most `max` ms). Scripts may load
+  // new pages themselves: an extension injects them on every full load, so inject on any new document seen meanwhile.
+  const settle = async ({ quiet = 3000, max = 45000 } = {}) => {
+    let last = '', still = 0;
+    for (let waited = 0; waited < max && still < quiet; waited += 300) {
+      await sleep(300);
+      let k = '';
+      try { await ensure(); k = await b.evaluate('Math.round(scrollY) + location.pathname'); } catch { k = 'loading'; }
+      still = k === last && k !== 'loading' ? still + 300 : 0;
+      last = k;
+    }
+    await sleep(600);
+    try { await ensure(); } catch {}
+  };
   // What the script copied since the document loaded (recorded by the clipboard stub in the script's world).
   const clipboard = async () => (ctx ? await b.evaluate('window.__uaClip || []', ctx) : []);
 
@@ -104,6 +161,8 @@ export async function runTask(task, bundle, opts = {}) {
     hover,
     key,
     clipboard,
+    rendered,
+    settle,
     send: b.send,
     // Other tabs: the browser's page targets (the task's own page included), and closing one
     pages: b.pages,

@@ -1,0 +1,13 @@
+{
+  "id": "fold-references",
+  "scorer": "module",
+  "scorerTask": "fold-references",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "pin-first-post",
+  "scorer": "module",
+  "scorerTask": "pin-first-post",
+  "entry": false,
+  "events": [
+    "after",
+    "deepLink",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

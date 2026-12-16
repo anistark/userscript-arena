@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "const style = document.createElement('style');\nstyle.textContent = '.topic-post:has(.accepted-label) article { outline: 2px solid #1e9e4a !important; }';\ndocument.head.appendChild(style);\nconst b = document.createElement('button');\nb.textContent = 'Go to the accepted answer';\nb.style.cssText = 'position: fixed; left: 50%; top: 72px; z-index: 1500;';\nb.onclick = () => { const n = document.querySelector('aside.accepted-answers [data-post]')?.dataset.post; document.getElementById('post_' + n)?.scrollIntoView(); };\ndocument.body.appendChild(b);"
+}

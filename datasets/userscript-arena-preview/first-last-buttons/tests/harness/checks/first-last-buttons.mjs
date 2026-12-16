@@ -36,14 +36,12 @@ const ONSCREEN = (n) => `(() => { const e = document.getElementById('post_${'${n
 const TO_BOTTOM = `(async () => { for (let i = 0; i < 120; i++) { scrollTo(0, document.documentElement.scrollHeight); await new Promise(r => setTimeout(r, 400)); if (document.querySelector('.more-topics__container a.title')) return true; } return false; })()`;
 
 export default async (t) => {
-  // Wait until the page stops scrolling and changing address for 3 s (at most 40 s)
-  const settle = async () => { let last = '', still = 0; for (let i = 0; i < 100 && still < 10; i++) { await t.sleep(300); const k = await t.evaluate('Math.round(scrollY) + location.pathname'); still = k === last ? still + 1 : 0; last = k; } await t.sleep(600); await t.ensure(); };
   const go = async (which) => {
     let ends; try { ends = await t.evaluate(ENDS); } catch { return { pass: null, error: 'topic JSON unavailable' }; }
     if (!ends) return { pass: null, invalid: 'not on a topic' };
     const b = await t.evaluate(BUTTONS);
     if (!b[which]) return { pass: false, why: `no ${which}-post button on screen`, candidates: b.candidates };
-    await t.clickAt(b[which].x, b[which].y); await settle();
+    await t.clickAt(b[which].x, b[which].y); await t.settle();
     const n = ends[which]; const s = await t.evaluate(ONSCREEN(n).replace('${n}', n));
     return { pass: !!s.onScreen, want: `post ${n}`, ...s, button: b[which].label, posts: ends.posts };
   };

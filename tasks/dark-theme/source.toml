@@ -1,0 +1,48 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "dark-theme"
+title = "Dark theme"
+# Exactly as the models saw it
+request = "Give Wikipedia articles a dark theme: dark backgrounds with light text, readable everywhere in the article."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "dark-theme"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Many tables colour their cells inline, so a dark page background leaves light cells with light text in them. Wikipedia's own night mode handles most pages but leaves a light link on a light gold cell in the medal table, at 1.6:1."
+pass_rule = "No more than 5% of the text sits on a light background, and every piece of text has at least 2.5:1 contrast with the background behind it, with CSS filters on its ancestors applied. Text over images or gradients is skipped."
+checker_selftest = "Reference (invert filter) 5/5 and a blunt all-dark override 5/5, empty 0/5. Wikipedia's own night mode fails the medal table, and darkening only the page wrappers fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["dark-theme"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+blunt = "perfect"
+wiki-night = "not-perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the JavaScript article (highlighted code) and inject"
+reload = "Full reload"
+otherPage = "Formula One champions: cells coloured inline"
+back = "Browser back"
+unseen = "2020 Olympics medal table: gold, silver and bronze cells"

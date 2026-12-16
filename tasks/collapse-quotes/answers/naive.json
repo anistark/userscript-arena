@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": ".cooked aside.quote blockquote { max-height: 4.5em; overflow: hidden; }",
+  "js": ""
+}

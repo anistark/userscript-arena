@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://developer.mozilla.org/*"
+  ],
+  "css": "",
+  "js": "document.querySelectorAll('pre code').forEach((code) => {\n  code.innerHTML = code.innerHTML.split('\\n').map((l, i) => '<span class=\"ln\">' + (i + 1) + '</span> ' + l).join('\\n');\n});"
+}

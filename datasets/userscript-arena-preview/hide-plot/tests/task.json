@@ -1,0 +1,14 @@
+{
+  "id": "hide-plot",
+  "scorer": "module",
+  "scorerTask": "hide-plot",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen",
+    "unseen2"
+  ]
+}

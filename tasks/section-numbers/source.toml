@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "section-numbers"
+title = "Numbered section headings"
+# Exactly as the models saw it
+request = "Number the article's section headings the way the contents list does, like 1, 1.1, 1.2, 2."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "section-numbers"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Wikipedia now wraps each section in a <section> element. CSS counters reset per heading then start a new scope in every section, so every top-level heading shows 1. Older flat pages, which models may know, didn't have this."
+pass_rule = "Every heading the contents list names starts with its number from that list, as rendered on screen (CSS generated text included, read from Chrome's layout)."
+checker_selftest = "Reference 5/5, empty 0/5. Numbering with CSS counters on the heading blocks fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["section-numbers"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the JavaScript article and inject"
+reload = "Full reload"
+otherPage = "The Beatles"
+back = "Browser back"
+unseen = "Apollo 11"

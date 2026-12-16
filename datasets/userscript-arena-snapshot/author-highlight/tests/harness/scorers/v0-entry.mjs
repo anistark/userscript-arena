@@ -5,9 +5,10 @@ import { launch, sleep } from '../lib/cdp.mjs';
 
 import { matches } from '../lib/match.mjs';
 
+// Entry lands on a search for the thread (it dropped off the yearly top list on Dec 16, 2026), then clicks in, in-app.
 const SETUP = {
-  t3: { land: 'https://meta.discourse.org/top?period=yearly', link: 'a[href*="/391379"]', target: 'https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379' },
-  t4: { land: 'https://meta.discourse.org/top?period=yearly', link: 'a[href*="/391379"]', target: 'https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379' },
+  t3: { land: 'https://meta.discourse.org/search?q=discouragement%20of%20the%20first-time%20discourse%20admin', link: 'a[href*="/391379"]', target: 'https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379' },
+  t4: { land: 'https://meta.discourse.org/search?q=discouragement%20of%20the%20first-time%20discourse%20admin', link: 'a[href*="/391379"]', target: 'https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379' },
   t5: { land: 'https://github.com/greasemonkey', link: 'a[href="/greasemonkey/greasemonkey"]', target: 'https://github.com/greasemonkey/greasemonkey' },
 };
 const src = readFileSync(new URL('./v0.mjs', import.meta.url), 'utf8'); // reuses the v0 checks

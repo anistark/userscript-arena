@@ -1,0 +1,47 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "title-post-count"
+title = "Post count in the tab title"
+# Exactly as the models saw it
+request = "Show how many posts a topic has in the browser tab's title, like 'Topic name (166 posts)'."
+
+[page]
+url = "https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040"
+kind = "a Discourse forum thread with 166 posts"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "scrolled a little way into the thread"
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "title-post-count"
+entry = false
+events = ["after", "scroll", "deepLink", "inAppNav", "entry", "unseen"]
+
+[metadata]
+trap = "Discourse sets the tab title itself on every in-app navigation, so a title changed once is replaced. Deleted posts leave gaps, so the highest post number (189) isn't the count (166)."
+pass_rule = "The tab title holds the number of posts in the topic's stream, after loading, scrolling, from a deep link, on a topic opened in-app and arriving from the topic list."
+checker_selftest = "Reference 6/6, empty 0/6. Changing the title once at load fails the 2 in-app events."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["title-post-count"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the topic"
+scroll = "Scroll down"
+deepLink = "Open at post 120"
+inAppNav = "Suggested topic in-app"
+entry = "Land on the top list, click in"
+unseen = "Another thread"

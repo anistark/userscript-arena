@@ -1,0 +1,13 @@
+{
+  "id": "accepted-answer",
+  "scorer": "module",
+  "scorerTask": "accepted-answer",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "reload",
+    "deepLink",
+    "unseen"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "hover-line",
+  "scorer": "module",
+  "scorerTask": "hover-line",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "further",
+    "reload",
+    "otherPage",
+    "unseen"
+  ]
+}

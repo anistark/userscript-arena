@@ -1,0 +1,13 @@
+{
+  "id": "table-csv",
+  "scorer": "module",
+  "scorerTask": "table-csv",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

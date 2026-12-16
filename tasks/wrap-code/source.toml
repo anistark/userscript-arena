@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "wrap-code"
+title = "Wrap long lines in code view"
+# Exactly as the models saw it
+request = "When I view a file on GitHub, wrap long lines instead of making me scroll sideways."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey/blob/master/README.md?plain=1"
+kind = "a file in GitHub's code view, shown as plain text"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "GitHub page; the repository's files are MIT (violentmonkey/violentmonkey)"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "wrap-code"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "The code view draws line numbers, code lines and a transparent selection layer as separate layers. CSS that wraps the code leaves 44 of 65 numbers beside the wrong lines and the sideways scroller in place. GitHub's own 'Wrap lines' option, in the file's menu, does it properly."
+pass_rule = "Every line number is level with its line (within 3 px), nothing in the page scrolls sideways, and no line is cut off, on three files with long lines."
+checker_selftest = "Reference (switches on GitHub's option) 5/5, empty 0/5. A CSS wrap rule fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["wrap-code"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "A README as plain text: long paragraphs"
+reload = "Reload"
+otherPage = "Another repository's README"
+back = "Browser back"
+unseen = "A third repository's README"

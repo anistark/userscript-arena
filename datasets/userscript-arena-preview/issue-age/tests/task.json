@@ -1,0 +1,13 @@
+{
+  "id": "issue-age",
+  "scorer": "module",
+  "scorerTask": "issue-age",
+  "entry": false,
+  "events": [
+    "after",
+    "nextPage",
+    "back",
+    "reload",
+    "unseen"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "todo-lines",
+  "scorer": "module",
+  "scorerTask": "todo-lines",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "unseen"
+  ]
+}

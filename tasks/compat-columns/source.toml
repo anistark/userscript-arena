@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "compat-columns"
+title = "Only Chrome, Firefox and Safari"
+# Exactly as the models saw it
+request = "In the browser compatibility table, show only Chrome, Firefox and Safari, on desktop and mobile."
+
+[page]
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+kind = "an MDN Web Docs reference page"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "mdn"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 2.5: MDN Web Docs prose by Mozilla Contributors; code samples CC0"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["developer.mozilla.org", "*.mozilla.org", "*.mozilla.net", "*.mdnplay.dev"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "compat-columns"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "MDN draws the table inside nested shadow roots (mdn-compat-table-lazy, then mdn-compat-table), only once it scrolls into view. Page CSS can't reach inside, the page's own DOM never contains the table, and rows and cells have no boxes of their own (display: contents)."
+pass_rule = "In every compatibility table, the visible browser headers are exactly Chrome, Firefox, Safari, Chrome Android, Firefox for Android and Safari on iOS, and every feature row shows one cell per kept browser."
+checker_selftest = "Reference 5/5, empty 0/5. Hiding the columns with page CSS fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["compat-columns"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Array.prototype.map(): scroll to the table"
+reload = "Full reload"
+otherPage = "Promise: an 18-row table"
+back = "Browser back"
+unseen = "Window.fetch()"

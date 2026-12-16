@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "setTimeout(() => {\n  const c = document.querySelector('.timeline-replies');\n  const m = c && c.textContent.match(/\\/\\s*(\\d+)/);\n  if (m) document.title += ' (' + m[1] + ' posts)';\n}, 1000);"
+}

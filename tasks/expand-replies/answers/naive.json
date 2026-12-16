@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "document.querySelectorAll('.topic-post button.show-replies').forEach((b) => b.click());"
+}

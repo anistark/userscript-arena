@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://developer.mozilla.org/*"
+  ],
+  "css": "",
+  "js": "document.addEventListener('click', (e) => {\n  const btn = e.target.closest('mdn-copy-button, .copy-button, button');\n  if (!btn || !/copy/i.test(btn.textContent + (btn.getAttribute('aria-label') || ''))) return;\n  const pre = btn.closest('mdn-code-example, .code-example')?.querySelector('pre');\n  if (pre) navigator.clipboard.writeText('// ' + location.href + '\\n' + pre.textContent);\n});"
+}

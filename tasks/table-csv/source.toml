@@ -1,0 +1,47 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "table-csv"
+title = "Copy tables as CSV"
+# Exactly as the models saw it
+request = "Add a button to each table in an article that copies the table as CSV."
+
+[page]
+url = "https://en.wikipedia.org/wiki/List_of_tallest_buildings"
+kind = "a Wikipedia list article with long tables"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "table-csv"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Merged cells (86 in the buildings table) shift every column after them unless they are expanded. Some cells hold inline <style> elements and line breaks, so textContent copies CSS and runs words together. Tables clear floated images, so a button placed just before one can end up far above it."
+pass_rule = "A real click on a new button near the top of the table copies CSV with one row per table row and at least 99% of cells equal to their visible text, merged cells repeated or left empty, citation markers ignored."
+checker_selftest = "Reference 5/5, empty 0/5. Using textContent fails the mountains table, and ignoring merged cells fails 4 of 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["table-csv"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+nospans = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Tallest buildings: the main table"
+reload = "Full reload"
+otherPage = "Formula One champions"
+back = "Browser back"
+unseen = "Highest mountains"

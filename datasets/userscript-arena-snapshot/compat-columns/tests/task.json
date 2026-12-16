@@ -1,0 +1,13 @@
+{
+  "id": "compat-columns",
+  "scorer": "module",
+  "scorerTask": "compat-columns",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}
