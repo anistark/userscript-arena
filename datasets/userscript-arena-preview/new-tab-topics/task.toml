@@ -15,7 +15,7 @@ title = "Open topics in a new tab"
 site = "discourse"
 page_url = "https://meta.discourse.org/latest"
 events = ["after", "scroll", "reload", "inAppNav", "entry", "unseen"]
-control = false
+control = true
 trap = "Discourse's router handles link clicks in the page itself, so a target=\"_blank\" attribute on the links is ignored and the topic opens in the same tab. Lists also change in-app (the Top tab, more rows as you scroll) without a new document."
 pass_rule = "A real click on a topic's title opens a new tab on that topic, and this tab stays on the list at the same scroll position, including rows loaded later and lists reached in-app."
 checker_selftest = "Reference 6/6. Setting target=\"_blank\" on the links fails all 6, and a match that leaves out topic pages fails entry."

@@ -29,7 +29,7 @@ checker_selftest = "Reference 6/6. Setting target=\"_blank\" on the links fails 
 first_reported = "Task set growth, Dec 16"
 # Task ids for this task in the run explorer data (site/src/_data)
 explorer_ids = ["new-tab-topics"]
-control = false
+control = true
 
 # Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
 [answers]
