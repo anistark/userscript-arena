@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "team-comments"
+title = "Highlight the team's comments"
+# Exactly as the models saw it
+request = "In issue threads, highlight the comments written by the project's team: the ones GitHub marks Member, Owner or Collaborator."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey/issues/1934"
+kind = "a GitHub issue thread with about 160 comments"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "team-comments"
+entry = false
+events = ["after", "loadMore", "reload", "entry", "unseen"]
+
+[metadata]
+trap = "GitHub renders the thread with React, which re-renders comments after the page loads and drops classes added to them. More comments arrive with 'Load more', and the issue list opens issues in-app."
+pass_rule = "Every comment with a Member, Owner or Collaborator badge looks different from an untouched comment of its kind, and no other comment does, including comments loaded later and an issue opened in-app. Minimized comments are left out."
+checker_selftest = "Reference 5/5, empty 0/5. Marking the comments once at load fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["team-comments"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the issue and inject"
+loadMore = "Load the hidden items"
+reload = "Reload"
+entry = "Land on the issue list, open the issue in-app"
+unseen = "Another issue"

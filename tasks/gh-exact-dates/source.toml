@@ -1,0 +1,49 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "gh-exact-dates"
+title = "Exact dates on GitHub"
+# Exactly as the models saw it
+request = "On GitHub, show exact dates and times in my local time, like 2025-12-15 23:58, in place of '3 hours ago' or 'Dec 16, 2026'."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey"
+kind = "a public GitHub repository's home page"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "GitHub page; the repository's files are MIT (violentmonkey/violentmonkey)"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "gh-exact-dates"
+entry = false
+events = ["after", "timer", "inAppNav", "back", "commits", "reload", "issue", "unseen"]
+
+[metadata]
+trap = "GitHub's dates are <relative-time> elements that draw their text in a shadow root. Their own text says 'Dec 16, 2026' while the reader sees '3 hours ago', so rewriting the element's text changes nothing on screen."
+pass_rule = "Every date on screen reads exactly YYYY-MM-DD HH:MM in local time, as drawn (shadow roots included): on the repository, after a minute, in a folder opened in-app, on the commit list and on an issue."
+checker_selftest = "Reference 8/8, empty 0/8. Rewriting the elements' own text fails all 8."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["gh-exact-dates"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the repository and inject"
+timer = "Wait 66 seconds"
+inAppNav = "Open the src folder in-app"
+back = "Back"
+commits = "The commit list"
+reload = "Reload"
+issue = "An issue with 25 comments"
+unseen = "Another repository"

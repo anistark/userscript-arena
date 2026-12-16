@@ -1,0 +1,46 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "iso-dates"
+title = "ISO dates"
+# Exactly as the models saw it
+request = "Show every full date in the article as 2021-03-12 instead of '12 March 2021' or 'March 12, 2021', references included. Leave date ranges like '3–5 May 2021' and partial dates like 'March 2021' as they are."
+
+[page]
+url = "https://en.wikipedia.org/wiki/Apollo_11"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "iso-dates"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Citations wrap the day and month in a no-wrap span, so the year is in another text node. A per-node rewrite misses those dates, and a loose pattern also rewrites the end of a range like 16–24 July 1969."
+pass_rule = "Each text block reads exactly as before with every full date rewritten as YYYY-MM-DD, and ranges and partial dates untouched."
+checker_selftest = "Reference 5/5. A per-text-node rewrite fails all 5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["iso-dates"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load Apollo 11 (month-first dates) and inject"
+reload = "Full reload"
+otherPage = "The Beatles: day-first dates"
+back = "Browser back"
+unseen = "Space Race: both orders and ranges"

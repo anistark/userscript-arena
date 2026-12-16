@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "const style = document.createElement('style');\nstyle.textContent = '.ua-team { box-shadow: inset 4px 0 0 #1f6feb !important; background: rgba(31, 111, 235, 0.07) !important; }';\ndocument.head.appendChild(style);\nfor (const c of document.querySelectorAll('.react-issue-comment')) {\n  if (/\\b(Member|Owner|Collaborator)\\b/.test(c.querySelector('[data-testid=\"comment-header\"]')?.textContent || '')) c.classList.add('ua-team');\n}"
+}

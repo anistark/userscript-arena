@@ -1,0 +1,48 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "reading-progress"
+title = "Reading progress bar"
+# Exactly as the models saw it
+request = "In topics, show a thin progress bar at the top of the screen showing how far through the topic I've read."
+
+[page]
+url = "https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040"
+kind = "a Discourse forum thread with 189 posts"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "scrolled a little way into the thread"
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "reading-progress"
+entry = false
+events = ["after", "reload", "deepLink", "rerender", "inAppNav", "entry", "unseen"]
+
+[metadata]
+trap = "Discourse renders only a slice of a long topic, so the page's scroll height says little about how far the reader is. Opened at post 60, a scroll-based bar shows about 20%, not 31%. Some posts were deleted, so post numbers run past the post count."
+pass_rule = "A thin bar fixed near the top shows the post at the reading line as a share of the topic's posts, within 8 points, at every check: scrolling, a deep link, a jump to the end, in-app navigation and arriving from the topic list."
+checker_selftest = "Reference 7/7, empty 0/7. A bar from the scroll position fails 4 of 7."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["reading-progress"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load at the top, scroll in steps"
+reload = "Reload"
+deepLink = "Open at post 60, scroll"
+rerender = "Jump to the end with the timeline"
+inAppNav = "Suggested topic in-app"
+entry = "Land on the top list, click in"
+unseen = "Another thread, from post 20"

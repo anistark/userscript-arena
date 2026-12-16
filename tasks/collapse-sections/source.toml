@@ -1,0 +1,49 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "collapse-sections"
+title = "Collapsible sections"
+# Exactly as the models saw it
+request = "Let me collapse and expand each section of the article by clicking its heading. Following a link from the contents to a section should open it if it is collapsed."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "collapse-sections"
+entry = false
+events = ["after", "contents", "contentsAgain", "contentsSub", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Following the same contents link twice fires no hashchange the second time, and a link to a subsection must also open the section around it. Wikipedia now wraps sections in <section> elements, not the flat headings and paragraphs of older pages."
+pass_rule = "A click on a heading hides all of its section and a second click shows it again. After a collapse, the contents link opens the section and puts it on screen, also the second time and for a subsection."
+checker_selftest = "Reference 8/8, empty 0/8. A script that hides the heading's siblings and opens on hashchange fails the second contents click and any section with a figure."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["collapse-sections"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Collapse and expand History, then a subsection"
+contents = "Collapse History, open it from the contents"
+contentsAgain = "The same again: the address already ends in #History"
+contentsSub = "Collapse Features, open a subsection from the contents"
+reload = "Full reload, collapse and expand"
+otherPage = "The Beatles: collapse and open from the contents"
+back = "Browser back to the first article"
+unseen = "Apollo 11: collapse, then a subsection from the contents"

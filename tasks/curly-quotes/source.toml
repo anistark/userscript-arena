@@ -1,0 +1,47 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "curly-quotes"
+title = "Curly quotes"
+# Exactly as the models saw it
+request = "Use curly quotes and apostrophes in the article text, like “this” and it’s, but leave code as it is."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "curly-quotes"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "Quoted titles and names are often links, so a quote sits at the start or end of a text node. Judged node by node, the quote after a link looks like an opening one."
+pass_rule = "Every straight quote in the article's text blocks becomes the curly quote its neighbouring text calls for, no other text changes, and code is byte-identical."
+checker_selftest = "Reference 5/5. A per-text-node rewrite fails all 5, and one that also rewrites code fails on the article with code."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["curly-quotes"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+touches-code = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the JavaScript article and inject"
+reload = "Full reload"
+otherPage = "The Beatles: quoted song titles that are links"
+back = "Browser back"
+unseen = "Apollo 11: quotes in tables and captions"

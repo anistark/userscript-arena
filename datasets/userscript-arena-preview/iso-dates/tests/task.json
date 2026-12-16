@@ -1,0 +1,13 @@
+{
+  "id": "iso-dates",
+  "scorer": "module",
+  "scorerTask": "iso-dates",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

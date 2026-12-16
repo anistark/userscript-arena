@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "const bar = document.createElement('div');\nbar.style.cssText = 'position: fixed; top: 0; left: 0; height: 4px; z-index: 2000; background: #0a84ff; width: 0;';\ndocument.body.appendChild(bar);\nconst update = () => {\n  const max = document.documentElement.scrollHeight - innerHeight;\n  bar.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';\n};\naddEventListener('scroll', update, { passive: true });\nupdate();"
+}

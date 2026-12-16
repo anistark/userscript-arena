@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "const mark = () => document.querySelectorAll('.topic-list a.title').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });\nnew MutationObserver(mark).observe(document.body, { childList: true, subtree: true });\nmark();"
+}

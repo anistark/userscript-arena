@@ -1,0 +1,12 @@
+#!/bin/bash
+# Oracle: write the task's reference answer.
+set -euo pipefail
+cat > /app/answer.json <<'ANSWER'
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];\nconst MO = MONTHS.join('|'), SP = '[ \\\\u00a0]';\n// A day-first date right after \"16–\" or \"16 to\" is the end of a range: leave it.\nconst DMY = new RegExp('(?<!(?<!\\\\d)\\\\d{1,2}' + SP + '?(?:[\\\\u2013\\\\u2014-]|to|and)' + SP + '?)\\\\b(\\\\d{1,2})' + SP + '(' + MO + ')' + SP + '(\\\\d{4})\\\\b', 'g');\nconst MDY = new RegExp('\\\\b(' + MO + ')' + SP + '(\\\\d{1,2}),' + SP + '(\\\\d{4})\\\\b', 'g');\nconst pad = (n) => String(n).padStart(2, '0');\nconst iso = (y, m, d) => y + '-' + pad(MONTHS.indexOf(m) + 1) + '-' + pad(d);\nconst SKIP = 'code, pre, kbd, samp, style, script, textarea';\nconst BLOCK = 'p, li, dd, dt, blockquote, td, th, figcaption, caption, h1, h2, h3, h4, h5, h6, div, table, ul, ol, dl';\nconst root = document.querySelector('#mw-content-text .mw-parser-output');\nif (root) {\n  // Text nodes grouped by block, so a date split across a link and plain text is still found\n  const groups = new Map();\n  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);\n  for (let n = walker.nextNode(); n; n = walker.nextNode()) {\n    if (n.parentElement.closest(SKIP)) continue;\n    const b = n.parentElement.closest(BLOCK);\n    if (!groups.has(b)) groups.set(b, []);\n    groups.get(b).push(n);\n  }\n  for (const nodes of groups.values()) {\n    const text = nodes.map((n) => n.textContent).join('');\n    const hits = [];\n    for (const m of text.matchAll(DMY)) hits.push([m.index, m.index + m[0].length, iso(m[3], m[2], m[1])]);\n    for (const m of text.matchAll(MDY)) hits.push([m.index, m.index + m[0].length, iso(m[3], m[1], m[2])]);\n    hits.sort((a, b) => b[0] - a[0]);\n    for (const [start, end, rep] of hits) {\n      // Replace text[start, end) across the nodes that hold it: the replacement goes in the first one\n      let pos = 0, placed = false;\n      for (const n of nodes) {\n        const s = n.textContent, a = pos, z = pos + s.length;\n        pos = z;\n        if (z <= start || a >= end) continue;\n        const from = Math.max(start, a) - a, to = Math.min(end, z) - a;\n        n.textContent = s.slice(0, from) + (placed ? '' : rep) + s.slice(to);\n        placed = true;\n      }\n    }\n  }\n}"
+}
+ANSWER

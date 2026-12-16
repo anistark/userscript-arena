@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "const b = [...document.querySelectorAll('button')].find((x) => /load more/i.test(x.textContent));\nif (b) b.click();"
+}

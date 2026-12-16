@@ -1,0 +1,14 @@
+{
+  "id": "quote-selection",
+  "scorer": "module",
+  "scorerTask": "quote-selection",
+  "entry": false,
+  "events": [
+    "after",
+    "again",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

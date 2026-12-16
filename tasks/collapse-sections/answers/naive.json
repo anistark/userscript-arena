@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "for (const h of document.querySelectorAll('#mw-content-text .mw-heading')) {\n  h.style.cursor = 'pointer';\n  h.addEventListener('click', (ev) => {\n    if (ev.target.closest('a')) return;\n    for (let n = h.nextElementSibling; n; n = n.nextElementSibling) n.hidden = !n.hidden;\n  });\n}\naddEventListener('hashchange', () => {\n  const h = document.getElementById(decodeURIComponent(location.hash.slice(1)));\n  const w = h && h.closest('.mw-heading');\n  if (!w) return;\n  for (let n = w.nextElementSibling; n; n = n.nextElementSibling) n.hidden = false;\n  for (let s = w.parentElement; s && s.matches('section'); s = s.parentElement) for (const k of s.children) k.hidden = false;\n  w.scrollIntoView();\n});"
+}

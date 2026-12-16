@@ -1,7 +1,7 @@
 // Harbor verifier for a Userscript Arena task. Runs the task's scorer on the submitted bundle and writes the rewards.
 // Usage: node verify.mjs [--config task.json] [--answer /app/answer.json] [--out /logs/verifier]
 //
-// task.json: { "id", "scorer": "v0" | "pilot2" | "pilot3", "scorerTask", "entry": bool, "events": ["after", ...] }
+// task.json: { "id", "scorer": "v0" | "pilot2" | "pilot3" | "module", "scorerTask", "entry": bool, "events": ["after", ...] }
 // Writes to --out:
 //   reward.json   numbers only, as Harbor requires:
 //                   reward             1 if every applicable event passed (the durable edit rate counts these), else 0

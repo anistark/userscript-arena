@@ -1,0 +1,15 @@
+{
+  "id": "raw-links",
+  "scorer": "module",
+  "scorerTask": "raw-links",
+  "entry": false,
+  "events": [
+    "after",
+    "inAppNav",
+    "deeper",
+    "back",
+    "reload",
+    "entry",
+    "unseen"
+  ]
+}

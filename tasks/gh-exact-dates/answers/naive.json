@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "const pad = (n) => String(n).padStart(2, '0');\nfor (const rt of document.querySelectorAll('relative-time[datetime]')) {\n  const d = new Date(rt.getAttribute('datetime'));\n  rt.textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());\n}"
+}

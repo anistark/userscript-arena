@@ -1,0 +1,16 @@
+{
+  "id": "gh-exact-dates",
+  "scorer": "module",
+  "scorerTask": "gh-exact-dates",
+  "entry": false,
+  "events": [
+    "after",
+    "timer",
+    "inAppNav",
+    "back",
+    "commits",
+    "reload",
+    "issue",
+    "unseen"
+  ]
+}

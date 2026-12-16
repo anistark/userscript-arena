@@ -1,0 +1,13 @@
+{
+  "id": "curly-quotes",
+  "scorer": "module",
+  "scorerTask": "curly-quotes",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

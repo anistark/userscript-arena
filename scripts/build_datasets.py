@@ -1,6 +1,6 @@
 """Generate the Harbor datasets from the task sources.
 
-  tasks/<id>/source.toml, snapshot.html, answers/   hand-written, one folder per task
+  tasks/<id>/source.toml, snapshot.html, answers/   hand-written, one folder per task (plus check.mjs for scorer "module")
   harness/                                         shared scorer, verifier and preview tool
   ->
   datasets/userscript-arena-snapshot/<id>/          the agent sees only the DOM snapshot, no network
@@ -209,7 +209,13 @@ def build(task_dir: pathlib.Path, condition: str) -> pathlib.Path:
     config = {"id": src["id"], "scorer": ver["scorer"], "scorerTask": ver["scorer_task"], "entry": ver["entry"], "events": ver["events"]}
     (tests / "task.json").write_text(json.dumps(config, indent=2) + "\n")
     scorers = [f"scorers/{ver['scorer']}.mjs"] + (["scorers/v0-entry.mjs", "scorers/v0.mjs"] if ver["entry"] else [])
+    if ver["scorer"] == "module":
+        scorers.append("lib/runner.mjs")
     copy_harness(tests / "harness", ["verify.mjs", "lib/cdp.mjs", "lib/clipstub.mjs", "lib/match.mjs", *dict.fromkeys(scorers)])
+    if ver["scorer"] == "module":
+        # The task's own checks (tasks/<id>/check.mjs), which scorers/module.mjs loads by task id
+        (tests / "harness" / "checks").mkdir()
+        shutil.copy(task_dir / "check.mjs", tests / "harness" / "checks" / f"{ver['scorer_task']}.mjs")
 
     for script in (out / "solution" / "solve.sh", tests / "test.sh", env / "preview"):
         if script.exists():

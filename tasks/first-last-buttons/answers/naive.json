@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "const box = document.createElement('div');\nbox.style.cssText = 'position: fixed; right: 16px; bottom: 16px; z-index: 1500; display: flex; flex-direction: column; gap: 6px;';\nconst make = (label, go) => { const b = document.createElement('button'); b.textContent = label; b.onclick = go; return b; };\nbox.append(make('First post', () => scrollTo(0, 0)), make('Last post', () => scrollTo(0, document.documentElement.scrollHeight)));\ndocument.body.appendChild(box);"
+}

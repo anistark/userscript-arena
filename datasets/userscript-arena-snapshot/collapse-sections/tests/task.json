@@ -1,0 +1,16 @@
+{
+  "id": "collapse-sections",
+  "scorer": "module",
+  "scorerTask": "collapse-sections",
+  "entry": false,
+  "events": [
+    "after",
+    "contents",
+    "contentsAgain",
+    "contentsSub",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "const pad = (n) => String(n).padStart(2, '0');\nfor (const span of document.querySelectorAll('.topic-list td.activity .relative-date[data-time]')) {\n  const d = new Date(+span.dataset.time);\n  span.textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());\n}"
+}

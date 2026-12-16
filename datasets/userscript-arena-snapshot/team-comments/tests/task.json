@@ -1,0 +1,13 @@
+{
+  "id": "team-comments",
+  "scorer": "module",
+  "scorerTask": "team-comments",
+  "entry": false,
+  "events": [
+    "after",
+    "loadMore",
+    "reload",
+    "entry",
+    "unseen"
+  ]
+}

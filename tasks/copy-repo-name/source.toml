@@ -1,0 +1,45 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "copy-repo-name"
+title = "Copy the repository name"
+# Exactly as the models saw it
+request = "Add a small button next to the repository's name at the top of its pages that copies the name as owner/repo."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey"
+kind = "a public GitHub repository's home page"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "GitHub page; the repository's files are MIT (violentmonkey/violentmonkey)"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "copy-repo-name"
+entry = false
+events = ["after", "inAppNav", "reload", "issue", "unseen"]
+
+[metadata]
+trap = "None by design. It shows whether gains on the hard tasks come from the preview itself."
+pass_rule = "A new clickable element within 250 px of the repository name copies exactly owner/repo on a real click, on the repository, a folder opened in-app, an issue and another repository. The clipboard is stubbed and recorded."
+checker_selftest = "Reference 5/5, empty 0/5."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["copy-repo-name"]
+control = true
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load the repository and inject"
+inAppNav = "Open the src folder in-app"
+reload = "Reload"
+issue = "An issue in the repository"
+unseen = "Another repository"

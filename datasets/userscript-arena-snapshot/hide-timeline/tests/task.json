@@ -1,0 +1,15 @@
+{
+  "id": "hide-timeline",
+  "scorer": "module",
+  "scorerTask": "hide-timeline",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "scroll",
+    "inAppNav",
+    "back",
+    "entry",
+    "unseen"
+  ]
+}

@@ -1,0 +1,48 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "exact-activity"
+title = "Exact activity dates in topic lists"
+# Exactly as the models saw it
+request = "In topic lists, show each topic's last activity as an exact date and time in my local time, like 2025-12-15 23:58, in place of the short '3d' or 'Aug 2022'."
+
+[page]
+url = "https://meta.discourse.org/latest"
+kind = "a Discourse forum's list of latest topics"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "exact-activity"
+entry = false
+events = ["after", "scroll", "timer", "reload", "inAppNav", "entry", "unseen"]
+
+[metadata]
+trap = "Discourse rewrites its short dates on a one-minute timer, adds rows as the list scrolls, and swaps lists in-app. A one-time rewrite of the dates reverts or misses rows."
+pass_rule = "Every rendered activity cell reads exactly the cell's latest-activity time as YYYY-MM-DD HH:MM in local time, after the timer, on rows loaded later and on lists reached in-app."
+checker_selftest = "Reference 7/7, empty 0/7. A one-time rewrite passes only the first load and reload."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["exact-activity"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load Latest and inject"
+scroll = "Scroll until more rows load"
+timer = "Wait 66 seconds for the date refresh"
+reload = "Reload"
+inAppNav = "The Top tab in-app"
+entry = "Land on a topic, logo to the list in-app"
+unseen = "A category's list, with more rows"

@@ -1,0 +1,12 @@
+{
+  "id": "load-hidden-items",
+  "scorer": "module",
+  "scorerTask": "load-hidden-items",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "entry",
+    "unseen"
+  ]
+}

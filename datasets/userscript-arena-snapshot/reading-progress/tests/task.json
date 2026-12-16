@@ -1,0 +1,15 @@
+{
+  "id": "reading-progress",
+  "scorer": "module",
+  "scorerTask": "reading-progress",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "deepLink",
+    "rerender",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

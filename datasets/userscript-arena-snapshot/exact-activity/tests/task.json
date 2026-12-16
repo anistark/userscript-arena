@@ -1,0 +1,15 @@
+{
+  "id": "exact-activity",
+  "scorer": "module",
+  "scorerTask": "exact-activity",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "timer",
+    "reload",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

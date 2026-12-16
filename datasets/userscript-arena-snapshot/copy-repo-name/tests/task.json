@@ -1,0 +1,13 @@
+{
+  "id": "copy-repo-name",
+  "scorer": "module",
+  "scorerTask": "copy-repo-name",
+  "entry": false,
+  "events": [
+    "after",
+    "inAppNav",
+    "reload",
+    "issue",
+    "unseen"
+  ]
+}

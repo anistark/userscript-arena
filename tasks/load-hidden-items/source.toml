@@ -1,0 +1,45 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "load-hidden-items"
+title = "Load hidden items automatically"
+# Exactly as the models saw it
+request = "In long issue threads, load all the hidden items automatically, so I never have to click 'Load more'."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey/issues/1934"
+kind = "a GitHub issue thread with about 170 comments"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "load-hidden-items"
+entry = false
+events = ["after", "reload", "entry", "unseen"]
+
+[metadata]
+trap = "Each 'Load more' click loads one batch, and the next button appears only once that batch has loaded. One click at load leaves items hidden, and issues opened in-app need the same again."
+pass_rule = "Within 45 seconds of arriving, no 'Load more' button is left and more comments are rendered than GitHub shows at first, also for an issue opened in-app from the list."
+checker_selftest = "Reference 4/4, empty 0/4. One click at load fails 3 of 4."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["load-hidden-items"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load a 170-comment issue"
+reload = "Reload"
+entry = "Land on the issue list, open the issue in-app"
+unseen = "Another long issue"

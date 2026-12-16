@@ -1,0 +1,14 @@
+{
+  "id": "new-tab-topics",
+  "scorer": "module",
+  "scorerTask": "new-tab-topics",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "reload",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

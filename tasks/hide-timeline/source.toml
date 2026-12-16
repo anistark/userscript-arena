@@ -1,0 +1,49 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "hide-timeline"
+title = "Hide the timeline, widen the posts"
+# Exactly as the models saw it
+request = "Hide the timeline on the right of topics and let the posts use the space it frees up."
+
+[page]
+url = "https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040"
+kind = "a Discourse forum thread with 189 posts"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "scrolled a little way into the thread"
+site = "discourse"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "hide-timeline"
+entry = false
+events = ["after", "reload", "scroll", "inAppNav", "back", "entry", "unseen"]
+
+[metadata]
+trap = "The posts and the timeline are two tracks of one CSS grid, sized in pixels. Hiding the timeline leaves the posts' track at 787 px, visible only in computed CSS."
+pass_rule = "No timeline on screen, every rendered post at least 990 px wide at 1400×900, and no sideways scroll, also after in-app navigation."
+checker_selftest = "Reference 7/7. Hiding the timeline alone fails all 7."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["hide-timeline"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+narrow = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Load and inject"
+reload = "Reload"
+scroll = "Scroll, checking every step"
+inAppNav = "Suggested topic in-app"
+back = "Back in-app"
+entry = "Land on the top list, click in"
+unseen = "Another thread"

@@ -1,0 +1,47 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "languages-first"
+title = "German, French and Spanish first"
+# Exactly as the models saw it
+request = "In the languages menu, list German, French and Spanish first, in that order."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page\'s content: it keeps the source\'s license, not the project\'s (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "languages-first"
+entry = false
+events = ["after", "reopen", "reload", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "The page holds a hidden list of languages, but opening the menu builds a new one, starting with languages suggested for the reader's region. Reordering the list in the page changes nothing the reader sees."
+pass_rule = "Opened with a real click, the menu's first three items in reading order link to the German, French and Spanish Wikipedias, and every language is still offered."
+checker_selftest = "Reference 6/6. A script that reorders the page's hidden list fails all 6."
+first_reported = "Task set growth, Dec 16"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["languages-first"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Open the languages menu"
+reopen = "Close it and open it again"
+reload = "Full reload"
+otherPage = "The Beatles"
+back = "Browser back"
+unseen = "Apollo 11"

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "const root = document.querySelector('#mw-content-text .mw-parser-output');\nconst walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);\nfor (let n = walker.nextNode(); n; n = walker.nextNode()) {\n  if (n.parentElement.closest('code, pre')) continue;\n  n.textContent = n.textContent\n    .replace(/(^|[\\s(\\[])\"/g, '$1“').replace(/\"/g, '”')\n    .replace(/(^|[\\s(\\[])'/g, '$1‘').replace(/'/g, '’');\n}"
+}

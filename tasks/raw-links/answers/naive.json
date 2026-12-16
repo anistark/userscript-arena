@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "for (const a of document.querySelectorAll('tr.react-directory-row a[aria-label$=\"(File)\"]')) {\n  const raw = document.createElement('a');\n  raw.href = a.href.replace('/blob/', '/raw/');\n  raw.textContent = 'raw';\n  raw.style.marginLeft = '8px';\n  a.after(raw);\n}"
+}

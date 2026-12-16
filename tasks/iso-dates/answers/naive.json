@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];\nconst MO = MONTHS.join('|');\nconst pad = (n) => String(n).padStart(2, '0');\nconst iso = (y, m, d) => y + '-' + pad(MONTHS.indexOf(m) + 1) + '-' + pad(d);\nconst walker = document.createTreeWalker(document.querySelector('#mw-content-text'), NodeFilter.SHOW_TEXT);\nfor (let n = walker.nextNode(); n; n = walker.nextNode()) {\n  n.textContent = n.textContent\n    .replace(new RegExp('\\\\b(\\\\d{1,2})\\\\s(' + MO + ')\\\\s(\\\\d{4})\\\\b', 'g'), (_, d, m, y) => iso(y, m, d))\n    .replace(new RegExp('\\\\b(' + MO + ')\\\\s(\\\\d{1,2}),\\\\s(\\\\d{4})\\\\b', 'g'), (_, m, d, y) => iso(y, m, d));\n}"
+}

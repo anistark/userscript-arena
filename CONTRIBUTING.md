@@ -11,7 +11,7 @@ Code is under [Apache-2.0](LICENSE) and data under [CC BY 4.0](DATA_LICENSE.md).
 | Lane | What it involves | Where |
 |---|---|---|
 | New tasks | A request a real user would type, the events that break naive scripts, and the trap that makes it hard | `tasks/<id>/` |
-| Checker fixes | A checker that passes a broken script or fails a working one | `harness/scorers/` |
+| Checker fixes | A checker that passes a broken script or fails a working one | `tasks/<id>/check.mjs`, or `harness/scorers/` for the first 8 tasks |
 | Model runs | Runs for a model or agent that isn't covered yet, added to the runs table | [Run your own experiments](README.md#run-your-own-experiments), [Adding your runs](#adding-your-runs) |
 | Failure modes | Reading runs and naming why they failed | `site/explorer/failure-modes.json` |
 | The website | Anything on the public site | `site/` |
@@ -23,8 +23,15 @@ Not sure where to start? Open an issue describing what you want to do, and someo
 Use the "New task" issue template to propose it first, so nobody builds the same thing twice. A task is a folder in `tasks/`:
 
 - `source.toml`: the request exactly as the model sees it, the page, the events in order, the trap, the pass rule, and which answers should pass
-- `snapshot.html`: a trimmed DOM snapshot of the page at 1400×900
+- `snapshot.html`: a trimmed DOM snapshot of the page at 1400×900, taken with `node scripts/snapshot.mjs <url> tasks/<id>/snapshot.html`
+- `check.mjs`: the pages to visit, the events and the checks, run by the shared runner in `harness/lib/runner.mjs` (set `scorer = "module"` in `source.toml`). `tasks/curly-quotes/check.mjs` is a short example to copy
 - `answers/`: a reference answer that passes every event, and at least one naive answer that fails one
+
+Try a check on its own while you write it:
+
+```sh
+node harness/scorers/module.mjs <id> tasks/<id>/answers/reference.json
+```
 
 Then regenerate the datasets and run the self-test:
 

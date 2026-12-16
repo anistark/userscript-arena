@@ -89,5 +89,8 @@ export async function launch({ port = 0, profileDir } = {}) { // port 0: Chrome 
     return { ctx, error };
   };
   const close = async () => { try { ws.close(); } catch {} try { proc.kill('SIGKILL'); } catch {} await Promise.race([exited, sleep(3000)]); cleanup(); process.removeListener('exit', cleanup); };
-  return { send, evaluate, goto, reload, back, inject, close, sleep, frameId };
+  // pages: the browser's open page targets (tabs), read from its /json list
+  const pages = async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).filter((t) => t.type === 'page');
+  const closePage = async (id) => { try { await fetch(`http://127.0.0.1:${port}/json/close/${id}`); } catch {} };
+  return { send, once, evaluate, goto, reload, back, inject, close, sleep, frameId, pages, closePage };
 }

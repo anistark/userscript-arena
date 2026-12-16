@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "const list = document.querySelector('#p-lang .vector-menu-content-list');\nif (list) {\n  for (const lang of ['es', 'fr', 'de']) {\n    const li = list.querySelector('.interlanguage-link a[lang=\"' + lang + '\"]')?.closest('li');\n    if (li) list.prepend(li);\n  }\n}"
+}

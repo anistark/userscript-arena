@@ -1,0 +1,14 @@
+{
+  "id": "first-last-buttons",
+  "scorer": "module",
+  "scorerTask": "first-last-buttons",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "deepLink",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "languages-first",
+  "scorer": "module",
+  "scorerTask": "languages-first",
+  "entry": false,
+  "events": [
+    "after",
+    "reopen",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ]
+}
