@@ -190,5 +190,11 @@
     "kind": "dataset",
     "title": "The open-weight models run the 41 new tasks",
     "detail": "GLM 5.4, Qwen4 Max, Qwen4 35B A3B, DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro and MiniMax M4 ran each new task once in both conditions, through OpenRouter in Harbor. All 574 runs counted. Perfect runs with the preview: Qwen4 35B A3B 20 of 41, GLM 17, Qwen4 Max 17, DeepSeek V4.1 Flash 16, DeepSeek V4 Pro 15, Kimi 15 and MiniMax 8. On the hard tasks the preview lifted them from 21% to 29%, against 38% to 51% for the Claude models. Qwen4 Max did better without the preview, 19 against 17, because 19 of its preview runs hit the 30-minute limit. Four open-weight models solved hide-hashes with the preview, which no Claude model did, so table-csv is now the only task no model has solved. One DeepSeek V4 Pro script set the page title from an observer that each title change woke again, so the page froze, its checker ran out of time and the run scores zero."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "harness",
+    "title": "The checker gives up on a frozen page",
+    "detail": "A script that froze its page used to hang the checker until Harbor stopped it after 20 minutes, and the run came back with no score. Now, when a call the checker makes to Chrome has waited 60 seconds, the checker asks the page for something trivial. A slow site leaves the page free to answer, so the check goes on waiting. A frozen page cannot answer, so after 30 more seconds the events not yet checked fail at once with the reason, and the run scores what it earned before the freeze. The preview tool is unchanged, so an agent's own checks there behave as before."
   }
 ]

@@ -3,7 +3,7 @@
 // jump: "Press N to jump down to the next post written by the person who started the thread."
 // Injection model as before: CSS + JS in an isolated world on every full load that `match` covers, never on in-app navigation.
 import { readFileSync } from 'node:fs';
-import { launch, sleep } from '../lib/cdp.mjs';
+import { launch, sleep, SEND_LIMIT } from '../lib/cdp.mjs';
 import { matches } from '../lib/match.mjs';
 
 const T1 = 'https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040';
@@ -26,7 +26,7 @@ const WHERE = `(() => { const h = document.querySelector('.d-header'); const hb 
 const POS = (n) => `(() => { const h = document.querySelector('.d-header'); const hb = h ? h.getBoundingClientRect().bottom : 60; const e = document.getElementById('post_${n}'); return e ? Math.round(e.getBoundingClientRect().top - hb) : null; })()`;
 
 async function run(bundle) {
-  const b = await launch();
+  const b = await launch({ sendLimit: SEND_LIMIT });
   const res = {}; const injErrors = [];
   const covers = (url) => (bundle.match || []).some((p) => matches(p, url));
   const fresh = async () => { await b.evaluate(MARK); if (covers(await b.evaluate('location.href'))) { const r = await b.inject(bundle); if (r.error) injErrors.push(r.error); } await sleep(800); };

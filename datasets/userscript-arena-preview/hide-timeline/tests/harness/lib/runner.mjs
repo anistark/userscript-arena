@@ -2,7 +2,7 @@
 // A check module exports `default async (t) => { t.res.after = await t.check(EXPR); ... }`, where t is the context built here.
 // Injection model as in the other scorers: CSS + JS in an isolated world on every full document load whose URL `match`
 // covers, never on in-app navigation. The clipboard stub is installed in that world before the script, so copies are recorded.
-import { launch, sleep } from './cdp.mjs';
+import { launch, sleep, SEND_LIMIT } from './cdp.mjs';
 import { CLIP_STUB } from './clipstub.mjs';
 import { matches } from './match.mjs';
 
@@ -16,7 +16,7 @@ export const AT_BOTTOM = 'innerHeight + scrollY >= document.documentElement.scro
 
 // opts.baseline: a main-world expression run on every full load before the script is injected, to record the untouched page.
 export async function runTask(task, bundle, opts = {}) {
-  const b = await launch();
+  const b = await launch({ sendLimit: SEND_LIMIT });
   const res = {};
   const injErrors = [];
   let ctx = null; // the content script's isolated world in the current document

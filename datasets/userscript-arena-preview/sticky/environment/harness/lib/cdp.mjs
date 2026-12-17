@@ -10,6 +10,14 @@ const CHROME = process.env.CHROME_PATH || (process.platform === 'darwin' ? '/App
 // (the task images set CHROME_NO_SANDBOX=1).
 const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === '1' || (typeof process.getuid === 'function' && process.getuid() === 0) ? ['--no-sandbox'] : [];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Freeze detection for the scorers: once a DevTools call has waited SEND_LIMIT ms, the page is asked to evaluate `1`. A call
+// can be slow for a good reason (a check fetching the topic's JSON from a slow site), but then the page's main thread is free
+// and answers at once. If the probe gets no answer in PROBE_LIMIT ms either, the page is frozen. The preview tool leaves this
+// off, so an agent's own expression there behaves as before.
+export const SEND_LIMIT = 60000;
+const PROBE_LIMIT = 30000;
+// Errors from a frozen page start with this, so the runner can tell them from harness errors
+export const FROZEN = 'The page stopped responding';
 
 // A kill signal (a harness timeout, Ctrl-C) skips Node's exit handlers, which would leave Chrome and its profile behind.
 // Turn the common signals into a normal exit so every launch's cleanup runs. Registered once per process.
@@ -17,7 +25,7 @@ for (const [sig, code] of [['SIGTERM', 143], ['SIGINT', 130], ['SIGHUP', 129]]) 
   if (!process.listenerCount(sig)) process.once(sig, () => process.exit(code));
 }
 
-export async function launch({ port = 0, profileDir } = {}) { // port 0: Chrome picks a free port and writes it to DevToolsActivePort, so parallel runs never share a browser
+export async function launch({ port = 0, profileDir, sendLimit = 0 } = {}) { // port 0: Chrome picks a free port and writes it to DevToolsActivePort, so parallel runs never share a browser
   const dir = profileDir || mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'ua-chrome-'));
   // A throwaway profile is deleted when Chrome closes, or when this process exits without closing it (an error or a crash).
   // Before Dec 9 these were never deleted, and about 950 of them filled the disk.
@@ -45,7 +53,34 @@ export async function launch({ port = 0, profileDir } = {}) { // port 0: Chrome 
     if (msg.id && pending.has(msg.id)) { const { res, rej } = pending.get(msg.id); pending.delete(msg.id); msg.error ? rej(new Error(msg.error.message)) : res(msg.result); }
     else if (msg.method) for (const l of listeners) l(msg);
   };
-  const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+  // A script can freeze the page (an observer that wakes itself forever), and then Chrome never answers. With sendLimit set, a
+  // watchdog probes the page when a call has waited that long. A frozen page fails every pending and later call at once, so it
+  // fails its remaining events in about a minute and a half instead of running into the verifier's time limit.
+  let frozen = null;
+  const send = (method, params = {}) => new Promise((res, rej) => {
+    if (frozen) return rej(new Error(frozen));
+    const i = ++id;
+    pending.set(i, { res, rej, method, at: Date.now() });
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+  let probing = false, lastProbe = 0;
+  const watchdog = sendLimit && setInterval(async () => {
+    const now = Date.now();
+    const slow = [...pending.values()].find((p) => now - p.at > sendLimit);
+    if (!slow || probing || frozen || now - lastProbe < sendLimit) return;
+    probing = true; lastProbe = now;
+    let timer;
+    const answered = await Promise.race([
+      send('Runtime.evaluate', { expression: '1' }).then(() => true, () => true),
+      new Promise((r) => { timer = setTimeout(() => r(false), PROBE_LIMIT); }),
+    ]);
+    clearTimeout(timer);
+    probing = false;
+    if (answered || frozen) return;
+    frozen = `${FROZEN} (${slow.method} got no answer in ${Math.round((Date.now() - slow.at) / 1000)} s, and the page did not answer a check either)`;
+    for (const [i, p] of pending) { pending.delete(i); p.rej(new Error(frozen)); }
+  }, 5000);
+  if (watchdog) watchdog.unref();
   // once: resolves with the first matching event's params, or null after ms. Accepts one method or a list, and cleans up either way.
   const once = (method, ms = 30000) => new Promise((res) => {
     const methods = [].concat(method);
@@ -88,7 +123,7 @@ export async function launch({ port = 0, profileDir } = {}) { // port 0: Chrome 
     if (bundle.js) { try { await evaluate(`(() => {\n${bundle.js}\n})()`, ctx); } catch (e) { error = e.message.split('\n')[0]; } }
     return { ctx, error };
   };
-  const close = async () => { try { ws.close(); } catch {} try { proc.kill('SIGKILL'); } catch {} await Promise.race([exited, sleep(3000)]); cleanup(); process.removeListener('exit', cleanup); };
+  const close = async () => { clearInterval(watchdog); try { ws.close(); } catch {} try { proc.kill('SIGKILL'); } catch {} await Promise.race([exited, sleep(3000)]); cleanup(); process.removeListener('exit', cleanup); };
   // pages: the browser's open page targets (tabs), read from its /json list
   const pages = async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).filter((t) => t.type === 'page');
   const closePage = async (id) => { try { await fetch(`http://127.0.0.1:${port}/json/close/${id}`); } catch {} };

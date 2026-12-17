@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FROZEN } from './lib/cdp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = { config: join(here, '..', 'task.json'), answer: '/app/answer.json', out: '/logs/verifier' };
@@ -58,6 +59,13 @@ if (bundleOk) {
     const entry = runScorer('v0-entry.mjs', cfg.scorerTask);
     if (entry) res.entry = entry;
   }
+}
+// A script that froze the page fails the events it never reached. That is the script's fault, not the harness's.
+if (res.harnessError?.startsWith(FROZEN)) {
+  res.pageFrozen = res.harnessError;
+  delete res.harnessError;
+  details.problems.push(`${res.pageFrozen}, so the events after it failed.`);
+  for (const name of cfg.events) if (!res[name]) res[name] = { pass: false, why: res.pageFrozen };
 }
 details.res = res;
 

@@ -1,7 +1,7 @@
 // Entry event: the user lands on another page of the site and browses in-app to the target. The extension injects only if `match` covers the landing URL (Chrome match-pattern rules).
 // Usage: node v0-entry.mjs <task> <bundle.json>...   (t3, t4, t5). Copied from experiments/v0/compare/entry.mjs.
 import { readFileSync } from 'node:fs';
-import { launch, sleep } from '../lib/cdp.mjs';
+import { launch, sleep, SEND_LIMIT } from '../lib/cdp.mjs';
 
 import { matches } from '../lib/match.mjs';
 
@@ -21,7 +21,7 @@ const [task, ...files] = process.argv.slice(2);
 for (const f of files) {
   const bundle = JSON.parse(readFileSync(f, 'utf8'));
   const cfg = SETUP[task];
-  const b = await launch({ port: 9900 + Math.floor(Math.random() * 90) });
+  const b = await launch({ port: 9900 + Math.floor(Math.random() * 90), sendLimit: SEND_LIMIT });
   const out = { task, file: f.split('/').pop() };
   try {
     let sig = null;

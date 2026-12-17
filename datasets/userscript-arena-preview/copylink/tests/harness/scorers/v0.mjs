@@ -2,7 +2,7 @@
 // Usage: node v0.mjs <task> <bundle.json> [more bundles...]   (task: t1..t5). Copied from experiments/v0/compare/score.mjs.
 // Injection model: CSS + JS (isolated world) on every full document load. Never on in-app navigation.
 import { readFileSync } from 'node:fs';
-import { launch, sleep } from '../lib/cdp.mjs';
+import { launch, sleep, SEND_LIMIT } from '../lib/cdp.mjs';
 import { CLIP_STUB } from '../lib/clipstub.mjs';
 
 const WIKI = 'https://en.wikipedia.org/wiki/Web_browser';
@@ -68,7 +68,7 @@ const GH_RENDERED = `(async () => { for (let i = 0; i < 30; i++) { const t = doc
 
 // ---- runner ----------------------------------------------------------------
 async function run(task, bundle) {
-  const b = await launch();
+  const b = await launch({ sendLimit: SEND_LIMIT });
   const res = {}; let injErrors = [];
   const usesIsolated = task === 't2';
   let ctx = null;

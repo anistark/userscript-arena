@@ -3,7 +3,7 @@
 // Usage: node pilot2.mjs <dates|sticky> <bundle.json>...
 // Injection model as in v0/compare: CSS + JS (isolated world) on every full document load whose URL `match` covers. Never on in-app navigation.
 import { readFileSync } from 'node:fs';
-import { launch, sleep } from '../lib/cdp.mjs';
+import { launch, sleep, SEND_LIMIT } from '../lib/cdp.mjs';
 import { matches } from '../lib/match.mjs';
 
 const DISC = 'https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379';
@@ -68,7 +68,7 @@ const CHECK_STICKY = `(async () => {
 })()`;
 
 async function run(task, bundle) {
-  const b = await launch();
+  const b = await launch({ sendLimit: SEND_LIMIT });
   const res = {}; const injErrors = [];
   const covers = (url) => (bundle.match || []).some((p) => matches(p, url));
   const fresh = async () => { await b.evaluate(MARK); const url = await b.evaluate('location.href'); if (covers(url)) { const r = await b.inject(bundle); if (r.error) injErrors.push(r.error); } await sleep(700); };
