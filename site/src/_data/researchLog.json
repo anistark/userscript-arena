@@ -196,5 +196,11 @@
     "kind": "harness",
     "title": "The checker gives up on a frozen page",
     "detail": "A script that froze its page used to hang the checker until Harbor stopped it after 20 minutes, and the run came back with no score. Now, when a call the checker makes to Chrome has waited 60 seconds, the checker asks the page for something trivial. A slow site leaves the page free to answer, so the check goes on waiting. A frozen page cannot answer, so after 30 more seconds the events not yet checked fail at once with the reason, and the run scores what it earned before the freeze. The preview tool is unchanged, so an agent's own checks there behave as before."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "harness",
+    "title": "The first eight tasks' checker now honours match",
+    "detail": "The checker for the first eight tasks injected an answer on every page it loaded, whatever its match patterns said. The task instructions and the other checkers inject only where match covers the page, as an extension would, and now this checker does too. So a script that matched only the snapshot's own URL no longer runs on the other article, thread or repository the checker opens. Twenty runs from DeepSeek V4.1 Flash, Kimi K3.1 Pro and MiniMax M4 were rescored. Each fails the event on the page its match left out, and ten lose a perfect score: six on github-sidebar, three on copylink and one on width. No Claude run changes. Across all models, the preview lift on the hard tasks is now 27% to 41%, down from 28% to 42%. On the first eight tasks in the snapshot condition, Kimi and MiniMax are now perfect on none, not the 1 to 3 the Dec 15 entry gave. The explorer tags these runs Too-narrow match."
   }
 ]

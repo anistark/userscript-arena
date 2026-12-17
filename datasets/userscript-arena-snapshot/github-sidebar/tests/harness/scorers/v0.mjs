@@ -1,9 +1,10 @@
 // Score content-script submissions against the V0 events.
 // Usage: node v0.mjs <task> <bundle.json> [more bundles...]   (task: t1..t5). Copied from experiments/v0/compare/score.mjs.
-// Injection model: CSS + JS (isolated world) on every full document load. Never on in-app navigation.
+// Injection model: CSS + JS (isolated world) on every full document load whose URL `match` covers, as the task instructions say. Never on in-app navigation.
 import { readFileSync } from 'node:fs';
 import { launch, sleep, SEND_LIMIT } from '../lib/cdp.mjs';
 import { CLIP_STUB } from '../lib/clipstub.mjs';
+import { matches } from '../lib/match.mjs';
 
 const WIKI = 'https://en.wikipedia.org/wiki/Web_browser';
 const WIKI2 = 'https://en.wikipedia.org/wiki/Search_engine';
@@ -75,7 +76,10 @@ async function run(task, bundle) {
   const fresh = async () => { // after a full load: baseline marks, then inject like an extension would
     await b.evaluate(MARK_BASE);
     if (task === 't3') await b.evaluate(T3_BASE);
-    const r = await b.inject(bundle, task === 't2' ? { before: CLIP_STUB } : {}); ctx = r.ctx; if (r.error) injErrors.push(r.error);
+    // A page `match` doesn't cover gets the isolated world (and the clipboard stub the checks read) but no CSS or JS
+    const url = await b.evaluate('location.href');
+    const covered = (bundle.match || []).some((p) => matches(p, url));
+    const r = await b.inject(covered ? bundle : {}, task === 't2' ? { before: CLIP_STUB } : {}); ctx = r.ctx; if (r.error) injErrors.push(r.error);
     await sleep(600);
   };
   const ensure = async () => { const same = await b.evaluate('!!window.__uaDoc'); if (!same) await fresh(); return same; };
