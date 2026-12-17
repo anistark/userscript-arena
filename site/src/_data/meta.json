@@ -2377,7 +2377,7 @@
   "here-snapshot-sonnet-s3-1210-2144--hide-suggested__y8i6LBG": "Correct CSS but the /t/* match missed the entry event from the top list."
  },
  "validation": {
-  "oracle_trials": 16,
-  "oracle_passed": 16
+  "oracle_trials": 98,
+  "oracle_passed": 98
  }
 }

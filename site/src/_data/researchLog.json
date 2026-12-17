@@ -184,5 +184,11 @@
     "kind": "site",
     "title": "The leaderboard fits 49 tasks",
     "detail": "The scoreboard now has a row per task, grouped by site, and a column per model, with a filter for each site. Control tasks come from each task's control flag instead of a fixed list, and the new event kinds, such as contents links and loading hidden items, count toward their stage."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "dataset",
+    "title": "The open-weight models run the 41 new tasks",
+    "detail": "GLM 5.4, Qwen4 Max, Qwen4 35B A3B, DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro and MiniMax M4 ran each new task once in both conditions, through OpenRouter in Harbor. All 574 runs counted. Perfect runs with the preview: Qwen4 35B A3B 20 of 41, GLM 17, Qwen4 Max 17, DeepSeek V4.1 Flash 16, DeepSeek V4 Pro 15, Kimi 15 and MiniMax 8. On the hard tasks the preview lifted them from 21% to 29%, against 38% to 51% for the Claude models. Qwen4 Max did better without the preview, 19 against 17, because 19 of its preview runs hit the 30-minute limit. Four open-weight models solved hide-hashes with the preview, which no Claude model did, so table-csv is now the only task no model has solved. One DeepSeek V4 Pro script set the page title from an observer that each title change woke again, so the page froze, its checker ran out of time and the run scores zero."
   }
 ]
