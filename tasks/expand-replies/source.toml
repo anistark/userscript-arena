@@ -29,7 +29,7 @@ checker_selftest = "Reference 4/4, empty 0/4. Clicking every toggle once at load
 first_reported = "Task set growth, Dec 16"
 # Task ids for this task in the run explorer data (site/src/_data)
 explorer_ids = ["expand-replies"]
-control = true
+control = false
 
 # Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
 [answers]

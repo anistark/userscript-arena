@@ -202,5 +202,11 @@
     "kind": "harness",
     "title": "The first eight tasks' checker now honours match",
     "detail": "The checker for the first eight tasks injected an answer on every page it loaded, whatever its match patterns said. The task instructions and the other checkers inject only where match covers the page, as an extension would, and now this checker does too. So a script that matched only the snapshot's own URL no longer runs on the other article, thread or repository the checker opens. Twenty runs from DeepSeek V4.1 Flash, Kimi K3.1 Pro and MiniMax M4 were rescored. Each fails the event on the page its match left out, and ten lose a perfect score: six on github-sidebar, three on copylink and one on width. No Claude run changes. Across all models, the preview lift on the hard tasks is now 27% to 41%, down from 28% to 42%. On the first eight tasks in the snapshot condition, Kimi and MiniMax are now perfect on none, not the 1 to 3 the Dec 15 entry gave. The explorer tags these runs Too-narrow match."
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "dataset",
+    "title": "Only the two tasks with no trap stay controls",
+    "detail": "The six tasks labelled controls earlier today were picked because every Claude screening run passed them, but each has a trap written down, and the open-weight models failed them like other trap tasks: collapse-quotes was perfect in 6 of their 14 runs. copy-repo-name turned out to have a trap nobody had written down. The home page's repository name link isn't on a folder or an issue page, so a button tied to it shows only on the home page, and Haiku and Sonnet missed that in both conditions. A control is now a task with no trap by design, which leaves copylink and quote-selection. The other seven count as hard tasks, so the hard-task numbers move. Across all models the preview now lifts perfect runs from 34% to 47%. On the 41 new tasks the Claude models go from 48% to 58%, and the open-weight models from 29% to 38%."
   }
 ]

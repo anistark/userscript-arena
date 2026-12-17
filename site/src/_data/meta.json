@@ -241,7 +241,7 @@
    ],
    "selftest": "Reference 5/5, empty 0/5. A CSS height cap without a toggle fails 3 of 5 (the events that open a quote).",
    "first": "Task set growth, Dec 16",
-   "control": true
+   "control": false
   },
   {
    "id": "collapse-sections",
@@ -375,7 +375,7 @@
    "request": "Add a small button next to the repository's name at the top of its pages that copies the name as owner/repo.",
    "page": "github.com/violentmonkey/violentmonkey",
    "kind": "a public GitHub repository's home page",
-   "trap": "None by design. It shows whether gains on the hard tasks come from the preview itself.",
+   "trap": "The repository's other pages draw the header differently. The home page's repo-title-component and repo-name-link aren't on a folder or an issue page, so a button tied to them shows only on the home page, and the snapshot shows only the home page.",
    "pass": "A new clickable element within 250 px of the repository name copies exactly owner/repo on a real click, on the repository, a folder opened in-app, an issue and another repository. The clipboard is stubbed and recorded.",
    "events": [
     [
@@ -401,7 +401,7 @@
    ],
    "selftest": "Reference 5/5, empty 0/5.",
    "first": "Task set growth, Dec 16",
-   "control": true
+   "control": false
   },
   {
    "id": "copy-with-source",
@@ -641,7 +641,7 @@
    ],
    "selftest": "Reference 7/7, empty 0/7. A one-time rewrite passes only the first load and reload.",
    "first": "Task set growth, Dec 16",
-   "control": true
+   "control": false
   },
   {
    "id": "expand-replies",
@@ -673,7 +673,7 @@
    ],
    "selftest": "Reference 4/4, empty 0/4. Clicking every toggle once at load fails 3 of 4, and clicking them on a timer fails 3 of 4.",
    "first": "Task set growth, Dec 16",
-   "control": true
+   "control": false
   },
   {
    "id": "first-last-buttons",
@@ -1153,7 +1153,7 @@
    ],
    "selftest": "Reference 5/5, empty 0/5. Looking the entry up with querySelector fails the 3 events with an odd id.",
    "first": "Task set growth, Dec 16",
-   "control": true
+   "control": false
   },
   {
    "id": "iso-dates",
@@ -1421,7 +1421,7 @@
    ],
    "selftest": "Reference 6/6. Setting target=\"_blank\" on the links fails all 6, and a match that leaves out topic pages fails entry.",
    "first": "Task set growth, Dec 16",
-   "control": true
+   "control": false
   },
   {
    "id": "pin-first-post",
@@ -1613,7 +1613,7 @@
    ],
    "selftest": "Reference 7/7, empty 0/7. Adding the links once at load fails the 3 in-app events.",
    "first": "Task set growth, Dec 16",
-   "control": true
+   "control": false
   },
   {
    "id": "reading-progress",

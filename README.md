@@ -32,7 +32,7 @@ Each generated task is a standard Harbor task:
 
 ## Tasks
 
-49 tasks on public pages of Wikipedia (14), Discourse (18), GitHub (12) and MDN (5). The 8 marked ★ have model runs so far. The rest were added on Dec 16 and are waiting for their first runs. Each task's trap, pass rule and events are in its `tasks/<id>/source.toml`.
+49 tasks on public pages of Wikipedia (14), Discourse (18), GitHub (12) and MDN (5). The 8 marked ★ were the first set, and the other 41 were added on Dec 16 and 17. The 2 marked (control) have no trap by design, so they show what the preview adds on a plain edit, and they're left out of the hard-task numbers. Each task's trap, pass rule and events are in its `tasks/<id>/source.toml`.
 
 | Task | Site | Request |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Each generated task is a standard Harbor task:
 | `dark-theme` | Wikipedia | Give Wikipedia articles a dark theme: dark backgrounds with light text, readable everywhere in the article. |
 | `fold-references` | Wikipedia | Collapse the References list at the end of articles behind a button. When I click a citation number in the text, open the list and show me that reference. |
 | `hide-plot` | Wikipedia | In film, book and stage articles, hide the plot section until I click to show it, so I don't read spoilers. |
-| `inline-refs` | Wikipedia | When I click a citation number in an article, show that reference's text right there, next to the citation, instead of jumping down to the reference list. (control) |
+| `inline-refs` | Wikipedia | When I click a citation number in an article, show that reference's text right there, next to the citation, instead of jumping down to the reference list. |
 | `iso-dates` | Wikipedia | Show every full date in the article as 2021-03-12 instead of '12 March 2021' or 'March 12, 2021', references included. Leave date ranges like '3–5 May 2021' and partial dates like 'March 2021' as they are. |
 | `languages-first` | Wikipedia | In the languages menu, list German, French and Spanish first, in that order. |
 | `quote-selection` | Wikipedia | When I select text in the article, show a small button next to the selection. Clicking it should copy the selection as a quote: the selected text in quotation marks, then the article's title and its link. (control) |
@@ -55,28 +55,28 @@ Each generated task is a standard Harbor task:
 | `hide-suggested` | Discourse | Hide 'Suggested topics' at the bottom. ★ |
 | `jump` | Discourse | Let me press N to jump down to the next post written by the person who started the thread. ★ |
 | `accepted-answer` | Discourse | In solved topics, give the accepted answer a green border, and add a button that takes me straight to it. |
-| `collapse-quotes` | Discourse | In posts, collapse long quotes to their first three lines, with a link that shows the whole quote. (control) |
+| `collapse-quotes` | Discourse | In posts, collapse long quotes to their first three lines, with a link that shows the whole quote. |
 | `copy-post-link` | Discourse | Let me press Y to copy a link to the post I'm reading. |
-| `exact-activity` | Discourse | In topic lists, show each topic's last activity as an exact date and time in my local time, like 2025-12-15 23:58, in place of the short '3d' or 'Aug 2022'. (control) |
-| `expand-replies` | Discourse | Under each post that has replies, show them automatically, without my clicking 'N Replies'. (control) |
+| `exact-activity` | Discourse | In topic lists, show each topic's last activity as an exact date and time in my local time, like 2025-12-15 23:58, in place of the short '3d' or 'Aug 2022'. |
+| `expand-replies` | Discourse | Under each post that has replies, show them automatically, without my clicking 'N Replies'. |
 | `first-last-buttons` | Discourse | In long topics, add two buttons: one that takes me straight to the first post, and one to the last post. |
 | `hide-timeline` | Discourse | Hide the timeline on the right of topics and let the posts use the space it frees up. |
 | `list-width` | Discourse | Make topic lists stretch across the full width of the page. |
-| `new-tab-topics` | Discourse | When I click a topic in a topic list, open it in a new tab, so the list stays where I was. (control) |
+| `new-tab-topics` | Discourse | When I click a topic in a topic list, open it in a new tab, so the list stays where I was. |
 | `pin-first-post` | Discourse | While I read a topic, keep the beginning of its first post visible at the top of the screen, so I remember what the question was. |
 | `post-code-lines` | Discourse | Show line numbers on code blocks in posts. |
 | `post-numbers` | Discourse | Show each post's number, like #12, at the top of the post. |
 | `reading-progress` | Discourse | In topics, show a thin progress bar at the top of the screen showing how far through the topic I've read. |
 | `title-post-count` | Discourse | Show how many posts a topic has in the browser tab's title, like 'Topic name (166 posts)'. |
 | `github-sidebar` | GitHub | Hide the right sidebar so the file list is full width. ★ |
-| `copy-repo-name` | GitHub | Add a small button next to the repository's name at the top of its pages that copies the name as owner/repo. (control) |
+| `copy-repo-name` | GitHub | Add a small button next to the repository's name at the top of its pages that copies the name as owner/repo. |
 | `gh-exact-dates` | GitHub | On GitHub, show exact dates and times in my local time, like 2025-12-15 23:58, in place of '3 hours ago' or 'Dec 16, 2026'. |
 | `hide-bot-comments` | GitHub | In issue threads, hide the comments posted by bots. |
 | `hide-hashes` | GitHub | Hide commit hashes (like a1b2c3d) on GitHub's pages, but keep the commit messages and their links. |
 | `hover-line` | GitHub | In GitHub's code view, highlight the line my mouse is over. |
 | `issue-age` | GitHub | In issue lists, show how many days old each issue is next to its title, like '12 days'. |
 | `load-hidden-items` | GitHub | In long issue threads, load all the hidden items automatically, so I never have to click 'Load more'. |
-| `raw-links` | GitHub | In a repository's file list, add a 'raw' link next to each file that opens its raw contents. (control) |
+| `raw-links` | GitHub | In a repository's file list, add a 'raw' link next to each file that opens its raw contents. |
 | `team-comments` | GitHub | In issue threads, highlight the comments written by the project's team: the ones GitHub marks Member, Owner or Collaborator. |
 | `todo-lines` | GitHub | In GitHub's code view, highlight the lines that contain TODO or FIXME. |
 | `wrap-code` | GitHub | When I view a file on GitHub, wrap long lines instead of making me scroll sideways. |

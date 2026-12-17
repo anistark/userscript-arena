@@ -23,13 +23,13 @@ entry = false
 events = ["after", "inAppNav", "reload", "issue", "unseen"]
 
 [metadata]
-trap = "None by design. It shows whether gains on the hard tasks come from the preview itself."
+trap = "The repository's other pages draw the header differently. The home page's repo-title-component and repo-name-link aren't on a folder or an issue page, so a button tied to them shows only on the home page, and the snapshot shows only the home page."
 pass_rule = "A new clickable element within 250 px of the repository name copies exactly owner/repo on a real click, on the repository, a folder opened in-app, an issue and another repository. The clipboard is stubbed and recorded."
 checker_selftest = "Reference 5/5, empty 0/5."
 first_reported = "Task set growth, Dec 16"
 # Task ids for this task in the run explorer data (site/src/_data)
 explorer_ids = ["copy-repo-name"]
-control = true
+control = false
 
 # Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
 [answers]

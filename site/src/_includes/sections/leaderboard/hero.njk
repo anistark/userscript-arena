@@ -21,7 +21,7 @@
     </div>
 
     {%- if lb.lift %}
-    <div class="{{ card }} justify-center sm:col-start-1 sm:row-span-2 sm:row-start-1" title="Perfect runs on the hard tasks (copy link left out), same model and task pairs in both conditions, {{ lb.lift.of }} runs each">
+    <div class="{{ card }} justify-center sm:col-start-1 sm:row-span-2 sm:row-start-1" title="Perfect runs on the hard tasks (the control tasks left out), same model and task pairs in both conditions, {{ lb.lift.of }} runs each">
       <p class="{{ cardLabel }}">What the preview adds</p>
       <b class="mt-2 block text-[clamp(2.2rem,3.2vw,3rem)] leading-none font-extrabold tracking-[-.03em] tabular-nums"><span class="text-mute">{{ lb.lift.snapshot }}%</span> <span class="text-[.7em] text-mute">→</span> <span class="text-amber">{{ lb.lift.preview }}%</span></b>
       <p class="mt-2 text-sm text-soft">of runs perfect on the hard tasks</p>
