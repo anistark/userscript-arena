@@ -5,6 +5,7 @@
   jobs/<job>/<trial>/verifier/details.json  what each event's check saw
   jobs/<job>/<trial>/artifacts/app/answer.json   the submitted script
   jobs/<job>/<trial>/agent/trajectory.json  the agent's steps (ATIF), when the agent writes one
+  jobs/<job>/<trial>/agent/run.json         wall time for replayed runs, and who reported a reported run
   site/explorer/failure-modes.json          failure-mode vocabulary, and hand tags and notes per trial
   ->
   site/src/_data/runs.json                  one row per model trial
@@ -193,8 +194,17 @@ def main():
         cfg = r.get("config") or {}
         agent = r.get("agent_info") or {}
         model_id = ((agent.get("model_info") or {}).get("name")) or (cfg.get("agent") or {}).get("model_name") or agent.get("name")
-        mkey = re.sub(r"[^a-z0-9]+", "-", model_name(model_id).lower()).strip("-")
-        models.setdefault(mkey, {"id": mkey, "name": model_name(model_id), "full": model_id, "agent": agent.get("name")})
+        record = read_json(tdir / "agent" / "run.json", {}) or {}  # runs made in a Claude Code session or reported (harbor_replay)
+        reported = record.get("reported")
+        if reported:
+            # A reported run is its own entry, model and harness together, so it never mixes with runs made here
+            name = f"{reported.get('model_name') or model_name(model_id)} · {reported.get('harness')}"
+            mkey = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            models.setdefault(mkey, {"id": mkey, "name": name, "full": model_id, "agent": reported.get("harness"),
+                                     "by": reported.get("reported_by"), "harness": reported.get("harness")})
+        else:
+            mkey = re.sub(r"[^a-z0-9]+", "-", model_name(model_id).lower()).strip("-")
+            models.setdefault(mkey, {"id": mkey, "name": model_name(model_id), "full": model_id, "agent": agent.get("name")})
         cond = COND[condition]
         key = (task_id, cond, mkey)
         counter[key] = counter.get(key, 0) + 1
@@ -218,7 +228,6 @@ def main():
         traj = read_json(tdir / "agent" / "trajectory.json")
         steps = steps_from_trajectory(traj)
         timing = r.get("agent_execution") or {}
-        record = read_json(tdir / "agent" / "run.json", {}) or {}  # runs made in a Claude Code session (harbor_replay)
         secs = record.get("secs")
         if secs is None and timing.get("started_at") and timing.get("finished_at"):
             from datetime import datetime

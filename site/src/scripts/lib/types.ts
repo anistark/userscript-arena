@@ -4,6 +4,9 @@ export interface Model {
   id: string;
   name: string;
   full: string;
+  /** A run reported from someone else's harness: their GitHub username, and the harness */
+  by?: string;
+  harness?: string;
 }
 export interface Cond {
   name: string;

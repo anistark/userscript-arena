@@ -2,7 +2,7 @@
     The README is the one full copy of the steps, so this stays short. -#}
 {%- from "components/ui.njk" import band, codeBlock -%}
 {%- set steps = [
-  ["Set up", "Clone the repository, install Harbor, and check that every task's reference answer passes.", "git clone " + site.repo + "\ncd userscript-arena\nuv tool install harbor\njust oracle snapshot"],
+  ["Set up", "Fork the repository on GitHub, clone your fork and add this one as upstream. Then install Harbor and check that every task's reference answer passes.", "git clone https://github.com/<your-username>/userscript-arena\ncd userscript-arena\ngit remote add upstream " + site.repo + "\nuv tool install harbor\njust oracle snapshot"],
   ["Run a model", "Every task in the preview condition, three samples each. An Anthropic API key goes in .env. For open-weight models, an OpenRouter key and just run-or run them through terminus-2.", "just run preview anthropic/claude-opus-5-5 \"*\" 3"],
   ["Read the results", "Browse the trials in Harbor's viewer, or rebuild this site's data from your own jobs and open the leaderboard and explorer.", "harbor view jobs\njust site-data\njust dev"]
 ] -%}

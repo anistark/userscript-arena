@@ -95,6 +95,20 @@ here-collect group task agent="":
 here-score group tasks="":
     python3 -I scripts/arena_here.py score {{ group }} {{ tasks }}
 
+# Reported runs, from any harness, scored here (scripts/rollouts.py). See "Reporting your rollouts" in the README.
+
+# Reports: bundle Harbor job folders to report, e.g. just pack-run my-agent-glm my-github-name jobs/2026-12-18__10-00-00
+pack-run name github_user +jobs:
+    python3 -I scripts/rollouts.py pack {{ name }} {{ github_user }} {{ jobs }}
+
+# Reports: check a bundle's layout, answers and run.toml, without Docker (a folder or a .zip)
+check-run bundle:
+    python3 -I scripts/rollouts.py check {{ bundle }}
+
+# Reports: check a bundle, then score every run in it in Harbor with this repo's checkers. Results land in jobs/
+score-run bundle:
+    python3 -I scripts/rollouts.py score {{ bundle }}
+
 # Tasks: lint the generated tasks with Harbor
 lint-tasks:
     harbor lint datasets/userscript-arena-snapshot/* datasets/userscript-arena-preview/*
@@ -110,3 +124,27 @@ spec:
 # Internal: build the spec and serve it on this machine
 spec-preview spec_port="8766": spec
     python3 -I -m http.server {{ spec_port }} --bind 127.0.0.1 --directory internal/spec
+
+# Fast-forward only, so it stops rather than merge if your main has its own commits.
+# Repo: bring your fork's main up to date with upstream (this repository) and push it to your fork. Needs an upstream remote.
+sync-upstream:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! git remote get-url upstream >/dev/null 2>&1; then
+        echo "No upstream remote. Add it with:"
+        echo "  git remote add upstream https://github.com/anistark/userscript-arena"
+        exit 1
+    fi
+    git fetch upstream
+    if [ "$(git branch --show-current)" = main ]; then
+        git merge --ff-only upstream/main
+    else
+        git fetch upstream main:main
+    fi
+    if [ "$(git remote get-url origin 2>/dev/null)" != "$(git remote get-url upstream)" ]; then
+        git push origin main
+    fi
+    branch="$(git branch --show-current)"
+    if [ -n "$branch" ] && [ "$branch" != main ]; then
+        echo "main is up to date. To bring $branch onto it: git rebase main"
+    fi

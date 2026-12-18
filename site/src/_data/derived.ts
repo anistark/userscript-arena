@@ -29,8 +29,11 @@ const MODEL_ORDER: Record<string, number> = {
   minimax: 10,
 };
 const modelRank = (id: string) => MODEL_ORDER[id] ?? MODEL_ORDER[id.split("-")[0] ?? id] ?? 99;
+/** Reported runs (someone else's harness) come after the models run here, even when the model is the same */
+const rankOf = (m: Meta["models"][number]) => (m.by ? 100 : modelRank(m.id));
 // The explorer's tables list models in meta order, so sort it here once
-meta.models.sort((a, b) => modelRank(a.id) - modelRank(b.id));
+meta.models.sort((a, b) => rankOf(a) - rankOf(b));
+const modelIndex: Record<string, number> = Object.fromEntries(meta.models.map((m, i) => [m.id, i]));
 const COND_ORDER: Record<string, number> = { snap: 0, prev: 1, prev2: 2 };
 const taskOrder = Object.fromEntries(meta.tasks.map((t, i) => [t.id, i]));
 
@@ -39,7 +42,7 @@ const runs = [...(runsJson as unknown as Run[])].sort(
   (a, b) =>
     (a.exp === b.exp ? 0 : a.exp === "abl" ? -1 : 1) ||
     (taskOrder[a.task] ?? 0) - (taskOrder[b.task] ?? 0) ||
-    modelRank(a.model) - modelRank(b.model) ||
+    (modelIndex[a.model] ?? 99) - (modelIndex[b.model] ?? 99) ||
     (COND_ORDER[a.cond] ?? 9) - (COND_ORDER[b.cond] ?? 9) ||
     a.r - b.r,
 );
@@ -116,6 +119,8 @@ const hero = {
       perfect,
       runs: own.length,
       pct: own.length ? Math.round((perfect / own.length) * 100) : 0,
+      /** Ran every task, in either condition: only these compete for the leaderboard's top model */
+      allTasks: new Set(own.map((r) => r.task)).size === meta.tasks.length,
     };
   }),
 };
@@ -207,7 +212,7 @@ const addedOn = (first: string) => {
     ? `2026-${String(month + 1).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`
     : "";
 };
-const models = [...meta.models].sort((a, b) => modelRank(a.id) - modelRank(b.id));
+const models = [...meta.models].sort((a, b) => rankOf(a) - rankOf(b));
 const cell = (own: Run[]) => ({ perfect: own.filter((r) => r.perfect).length, runs: own.length });
 
 /** One page per task (/explorer/tasks/<id>/): the spec, how each model did in each condition, and each event's pass rate */
@@ -239,8 +244,9 @@ const taskPages = meta.tasks
 
 /** The leaderboard hero's three cards: the best model, what the preview adds, and the hardest task */
 const leaderboard = (() => {
+  // A partial run (a few reported tasks, say) can't top the board on a handful of runs
   const byModel = hero.models
-    .filter((m) => m.runs)
+    .filter((m) => m.runs && m.allTasks)
     .sort((a, b) => b.pct - a.pct || b.perfect - a.perfect);
   const hardest = [...taskPages].filter((t) => t.runs).sort((a, b) => a.pct - b.pct)[0] ?? null;
   const lift = hero.lift && {

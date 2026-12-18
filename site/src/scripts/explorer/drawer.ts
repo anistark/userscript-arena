@@ -7,6 +7,7 @@ import {
   condShort,
   eventsOf,
   M,
+  MODEL,
   modelName,
   RUNS,
   RUNS_BASE,
@@ -121,6 +122,15 @@ export function initDrawer(order: () => Run[]) {
       ["Screenshots viewed", r.looks],
       ["Steps", r.steps],
       ["Submitted", r.submitted ? "yes" : "no"],
+      ...((): [string, string][] => {
+        const m = MODEL[r.model];
+        return m?.by
+          ? [
+              ["Harness", m.harness ?? "n/a"],
+              ["Reported by", `@${m.by}`],
+            ]
+          : [];
+      })(),
     ];
     const tags = TAGS[r.id] ?? [];
     dBody.innerHTML = `<div class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-2">${kv

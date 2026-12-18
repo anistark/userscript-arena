@@ -20,5 +20,7 @@ __pycache__/
 .DS_Store
 .env
 runs/
+# Rollout bundles packed or unpacked by scripts/rollouts.py
+reports/
 # The site's per-run details (steps, script, report) are published with it
 !site/src/assets/runs/

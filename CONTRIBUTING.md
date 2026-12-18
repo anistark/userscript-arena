@@ -12,7 +12,7 @@ Code is under [Apache-2.0](LICENSE) and data under [CC BY 4.0](DATA_LICENSE.md).
 |---|---|---|
 | New tasks | A request a real user would type, the events that break naive scripts, and the trap that makes it hard | `tasks/<id>/` |
 | Checker fixes | A checker that passes a broken script or fails a working one | `tasks/<id>/check.mjs`, or `harness/scorers/` for the first 8 tasks |
-| Model runs | Runs for a model or agent that isn't covered yet, added to the runs table | [Run your own experiments](README.md#run-your-own-experiments), [Adding your runs](#adding-your-runs) |
+| Model runs | Runs for a model or agent that isn't covered yet, added to the website | [Run your own experiments](README.md#run-your-own-experiments), [Reporting your rollouts](README.md#reporting-your-rollouts) |
 | Failure modes | Reading runs and naming why they failed | `site/explorer/failure-modes.json` |
 | The website | Anything on the public site | `site/` |
 
@@ -60,20 +60,9 @@ Runs are scored in Harbor so every result goes through the same verifier. [Run y
 
 ## Adding your runs
 
-Every run goes in the [Runs so far](README.md#runs-so-far) table in the README, so the table stays a full record of what has been run. A row names the run and links to its results on the website. It doesn't list scores: those live on the site.
+Report them as a rollout bundle in a "Report a run" issue. [Reporting your rollouts](README.md#reporting-your-rollouts) in the README covers the bundle, `just pack-run` and `just check-run`. Run every task if you can, ideally in both conditions with three samples each. A smaller run is welcome too, as long as the issue says so.
 
-1. **Run the current datasets.** Regenerate them first with `just datasets` so you score against the current checkers. Run every task, ideally in both conditions with three samples each (`-k 3`). A smaller run is welcome too, as long as its row says so.
-2. **Leave out trials that broke the rules.** Read each trial's steps. A trial that used something its task doesn't offer is left out.
-3. **Add one row for the run**, newest first:
-   - **Run:** a short name, such as "Codex, GPT models".
-   - **Date:** the day the run was scored, as YYYY-MM-DD.
-   - **What ran:** the agent, the models, the conditions, and the tasks × samples.
-   - **Trials:** trials counted out of trials made.
-   - **Results:** leave it as "pending". A maintainer fills in the website links once the run is on the site.
-   - **Run by:** your GitHub username.
-4. **Open a pull request** with the row. Attach or link the job folders from `jobs/`, which hold every trial's answer, trajectory and verifier output. Remove anything private from them first, such as local paths in the trajectories.
-
-A maintainer checks the job folders, adds the run to the website's leaderboard and explorer, and links it from your row. If a checker fix later changes the scores, the change goes in the research log.
+For maintainers: unpack and score the bundle with `just score-run <zip>`, read the trajectories, and leave out any run that broke its task's rules. Then rebuild the site data with `just site-data` and add a research log entry for the run. The explorer shows the harness and who reported it on every reported run.
 
 ## Pull requests
 

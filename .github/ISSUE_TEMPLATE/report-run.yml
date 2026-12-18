@@ -1,0 +1,61 @@
+name: Report a run
+description: Report runs of the tasks on your own model or harness, so they're scored here and added to the site
+title: "Run: "
+labels: ["runs"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Attach your rollout bundle as a zip, or link to it. "Reporting your rollouts" in the README describes the bundle, and `just pack-run` builds one from Harbor jobs. Run `just check-run` on it first.
+
+        We score every run again here with the current checkers, so the published scores come from the same verifier as everyone else's. A run without a trajectory, or one that broke its task's rules, isn't published.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The model id, and how the site should name it
+      placeholder: z-ai/glm-5.4 (GLM 5.4)
+    validations:
+      required: true
+  - type: input
+    id: harness
+    attributes:
+      label: Harness
+      description: The agent or harness that ran the tasks, with its version and a link if it's public
+      placeholder: my-agent 0.3.1, https://github.com/...
+    validations:
+      required: true
+  - type: checkboxes
+    id: conditions
+    attributes:
+      label: Conditions
+      options:
+        - label: snapshot
+        - label: preview
+  - type: input
+    id: scope
+    attributes:
+      label: Tasks and samples
+      description: Which tasks, and how many samples of each
+      placeholder: All 49 tasks, 3 samples each
+    validations:
+      required: true
+  - type: textarea
+    id: bundle
+    attributes:
+      label: Bundle
+      description: Drag the zip here, or paste a link to it. Take local paths and anything private out of the trajectories first.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything we should know
+      description: Changes to the prompt or tools, runs you left out and why, errors you hit
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Task rules
+      options:
+        - label: I read the trajectories, and every run in the bundle kept to its task's rules. Snapshot runs had no network and no browser. Preview runs reached the live page only through the preview tool, 20 calls at most. No run used web search or read files outside its task folder.
+          required: true

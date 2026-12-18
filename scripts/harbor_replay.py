@@ -61,3 +61,37 @@ class ReplayAgent(BaseAgent):
             return
         await environment.upload_file(answer, "/app/answer.json")
         await environment.exec(command="chown node /app/answer.json", user="root")
+
+
+class ReportedAgent(ReplayAgent):
+    """Replays a run someone reported from their own harness (scripts/rollouts.py score).
+
+    runs_dir is one <condition>/s<sample>/ folder of the bundle, report its run.toml. The trial's agent/run.json gets
+    who reported the run and with what harness, which the site shows next to it.
+    """
+
+    def __init__(self, logs_dir: Path, *args, report: str | None = None, **kwargs):
+        if not report:
+            raise ValueError("ReportedAgent needs --ak report=<bundle>/run.toml")
+        import tomllib
+        self._report = tomllib.loads(Path(report).read_text())  # before the base class, which may ask for version()
+        super().__init__(logs_dir, *args, **kwargs)
+
+    @staticmethod
+    @override
+    def name() -> str:
+        return "reported"
+
+    @override
+    def version(self) -> str:
+        return str(self._report.get("harness_version") or "unknown")
+
+    @override
+    async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
+        await super().run(instruction, environment, context)
+        for log in self._run.glob("transcript.*"):
+            shutil.copy(log, self.logs_dir / log.name)
+        record = json.loads((self._run / "run.json").read_text()) if (self._run / "run.json").exists() else {}
+        record["reported"] = {k: self._report.get(k) for k in
+                              ("reported_by", "harness", "harness_version", "model", "model_name", "dataset_commit", "date", "notes")}
+        (self.logs_dir / "run.json").write_text(json.dumps(record, indent=1))
