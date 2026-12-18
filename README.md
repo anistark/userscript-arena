@@ -17,6 +17,7 @@ As of Dec 17, 2026:
 | Models | 11: 4 Claude models and 7 open-weight models |
 | Runs scored | 1,183 of 1,206 (the other 23 are left out of the results) |
 | Events scored | 6,870 across those runs |
+| Runs per task | 1 to 3 for each model and condition. The leaderboard gives each rate a 95% range |
 | Reference answers | 98 oracle trials, one per task and condition, all passing |
 
 Each run is one rollout: one model, one task, one condition, scored in Harbor. Results are on the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/).

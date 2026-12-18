@@ -2,6 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { STAGES } from "../scripts/lib/stages.ts";
+import { byTask, interval } from "../scripts/lib/stats.ts";
 import type { ExplorerData, LogEntry, Meta, Run } from "../scripts/lib/types.ts";
 
 // Read from disk on every build (not imported): the dev server re-runs this file when the data changes
@@ -104,7 +105,25 @@ const hero = {
     const of = (cond: string) => hard.filter((r) => r.cond === cond);
     if (!of("snap").length || !of("prev").length) return null;
     const perfect = (cond: string) => of(cond).filter((r) => r.perfect).length;
-    return { snapshot: perfect("snap"), preview: perfect("prev"), of: of("snap").length };
+    // 95% interval of the gain in points, resampling the hard tasks (lib/stats.ts)
+    const rate = (picked: Run[][], cond: string) => {
+      const rs = picked.flat().filter((r) => r.cond === cond);
+      return rs.length ? rs.filter((r) => r.perfect).length / rs.length : null;
+    };
+    const gain = interval(byTask(hard), (picked) => {
+      const s = rate(picked, "snap");
+      const p = rate(picked, "prev");
+      return s === null || p === null ? null : (p - s) * 100;
+    });
+    return {
+      snapshot: perfect("snap"),
+      preview: perfect("prev"),
+      of: of("snap").length,
+      previewOf: of("prev").length,
+      tasks: new Set(hard.map((r) => r.task)).size,
+      gainLow: gain ? Math.round(gain[0]) : null,
+      gainHigh: gain ? Math.round(gain[1]) : null,
+    };
   })(),
   /** Oracle trials in Harbor: the reference answers, run to validate the tasks */
   validation: meta.validation ?? {
@@ -251,8 +270,12 @@ const leaderboard = (() => {
   const hardest = [...taskPages].filter((t) => t.runs).sort((a, b) => a.pct - b.pct)[0] ?? null;
   const lift = hero.lift && {
     snapshot: pct(hero.lift.snapshot, hero.lift.of),
-    preview: pct(hero.lift.preview, hero.lift.of),
+    preview: pct(hero.lift.preview, hero.lift.previewOf),
     of: hero.lift.of,
+    previewOf: hero.lift.previewOf,
+    tasks: hero.lift.tasks,
+    gainLow: hero.lift.gainLow,
+    gainHigh: hero.lift.gainHigh,
   };
   return { top: byModel[0] ?? null, runnerUp: byModel[1] ?? null, lift, hardest };
 })();

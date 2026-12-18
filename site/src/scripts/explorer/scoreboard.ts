@@ -1,5 +1,6 @@
 import { all, byId, esc } from "../lib/dom.ts";
 import { stageCounts } from "../lib/stages.ts";
+import { eventInterval, perfectInterval, rangeLabel } from "../lib/stats.ts";
 import type { Model, Run, Task } from "../lib/types.ts";
 import { condName, condShort, M, RUNS, scoreColor } from "./data.ts";
 import type { Filters } from "./filters.ts";
@@ -129,8 +130,21 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
         p1: rs.filter((r) => r.perfect).length / rs.length,
         p3: cells.filter((c) => c.some((r) => r.perfect)).length / cells.length,
         pk: cells.filter((c) => c.every((r) => r.perfect)).length / cells.length,
-        ev: rs.reduce((s, r) => s + r.pass / r.of, 0) / rs.length,
+        // A run with no applicable events (the page never loaded for any check) has no event share
+        ev: (() => {
+          const scored = rs.filter((r) => r.of);
+          return scored.reduce((s, r) => s + r.pass / r.of, 0) / (scored.length || 1);
+        })(),
         n: rs.length,
+        /** 95% intervals, resampling the hard tasks (lib/stats.ts) */
+        p1ci: rangeLabel(perfectInterval(rs)),
+        evci: rangeLabel(eventInterval(rs)),
+        /** Runs per task: the fewest and the most */
+        samples: (() => {
+          const lo = Math.min(...cells.map((c) => c.length));
+          const hi = Math.max(...cells.map((c) => c.length));
+          return lo === hi ? `${lo}` : `${lo} to ${hi}`;
+        })(),
         /** pass@k and pass^k need repeat runs: a model run once per task shows a dash */
         full: cells.some((c) => c.length > 1),
       };
@@ -162,24 +176,26 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
         )
         .join("")}</tbody>`;
 
+    const withCi = (x: number, ci: string) =>
+      `${pct(x)}${ci ? `<small class="block text-[11px] font-medium text-mute">95%: ${ci}</small>` : ""}`;
     // Runs per model, task and condition: pass@k needs more than one
     const seeds = Math.max(1, ...RUNS.filter((r) => r.exp === boardExp).map((r) => r.r));
     const rows = conds
       .map(
         (c) =>
-          `<tr><td colspan="6" class="border-b-0! pt-3.5! text-left! text-[12.5px]! font-bold tracking-[.04em] text-mute uppercase">${esc(condName(c))}</td></tr>` +
+          `<tr><td colspan="7" class="border-b-0! pt-3.5! text-left! text-[12.5px]! font-bold tracking-[.04em] text-mute uppercase">${esc(condName(c))}</td></tr>` +
           models
             .map((m) => {
               const x = metric(m.id, c);
               return x
-                ? `<tr><td>${esc(m.name)}</td><td>${x.n}</td><td>${pct(x.p1)}</td>${seeds > 1 ? (x.full ? `<td>${pct(x.p3)}</td><td>${pct(x.pk)}</td>` : "<td>–</td><td>–</td>") : ""}<td>${pct(x.ev)}</td></tr>`
+                ? `<tr><td>${esc(m.name)}</td><td>${x.n}</td><td>${x.samples}</td><td>${withCi(x.p1, x.p1ci)}</td>${seeds > 1 ? (x.full ? `<td>${pct(x.p3)}</td><td>${pct(x.pk)}</td>` : "<td>–</td><td>–</td>") : ""}<td>${withCi(x.ev, x.evci)}</td></tr>`
                 : "";
             })
             .join(""),
       )
       .join("");
     byId("metricsTable").innerHTML =
-      `<thead><tr><th>Model</th><th>Runs</th><th>pass@1</th>${seeds > 1 ? `<th>pass@${seeds}</th><th>pass^${seeds}</th>` : ""}<th>Event reward</th></tr></thead><tbody>${rows}</tbody>`;
+      `<thead><tr><th>Model</th><th>Runs</th><th>Runs per task</th><th>pass@1</th>${seeds > 1 ? `<th>pass@${seeds}</th><th>pass^${seeds}</th>` : ""}<th>Event reward</th></tr></thead><tbody>${rows}</tbody>`;
 
     // Phones: each model's metrics as a small grid, per condition
     const kv = (k: string, v: string) =>
@@ -211,7 +227,7 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
             .map((m) => {
               const x = metric(m.id, c);
               return x
-                ? `<div class="rounded-xl border bg-bg/40 p-3"><p class="mb-2 font-bold">${esc(m.name)} <span class="font-medium text-mute">· ${x.n} runs</span></p><div class="grid grid-cols-2 gap-2 xs:grid-cols-4">${kv("pass@1", pc(x.p1))}${seeds > 1 ? kv(`pass@${seeds}`, x.full ? pc(x.p3) : "–") + kv(`pass^${seeds}`, x.full ? pc(x.pk) : "–") : ""}${kv("Event reward", pc(x.ev))}</div></div>`
+                ? `<div class="rounded-xl border bg-bg/40 p-3"><p class="mb-2 font-bold">${esc(m.name)} <span class="font-medium text-mute">· ${x.n} runs</span></p><div class="grid grid-cols-2 gap-2 xs:grid-cols-4">${kv("Runs per task", x.samples)}${kv("pass@1", pc(x.p1) + (x.p1ci ? `<small class="block text-[11px] font-medium text-mute">95%: ${x.p1ci}</small>` : ""))}${seeds > 1 ? kv(`pass@${seeds}`, x.full ? pc(x.p3) : "–") + kv(`pass^${seeds}`, x.full ? pc(x.pk) : "–") : ""}${kv("Event reward", pc(x.ev) + (x.evci ? `<small class="block text-[11px] font-medium text-mute">95%: ${x.evci}</small>` : ""))}</div></div>`
                 : "";
             })
             .join(""),

@@ -21,10 +21,13 @@
     </div>
 
     {%- if lb.lift %}
-    <div class="{{ card }} justify-center sm:col-start-1 sm:row-span-2 sm:row-start-1" title="Perfect runs on the hard tasks (the control tasks left out), same model and task pairs in both conditions, {{ lb.lift.of }} runs each">
+    <div class="{{ card }} justify-center sm:col-start-1 sm:row-span-2 sm:row-start-1" title="Perfect runs on the hard tasks (the control tasks left out), same model and task pairs in both conditions: {{ lb.lift.of }} snapshot and {{ lb.lift.previewOf }} preview runs on {{ lb.lift.tasks }} tasks">
       <p class="{{ cardLabel }}">What the preview adds</p>
       <b class="mt-2 block text-[clamp(2.2rem,3.2vw,3rem)] leading-none font-extrabold tracking-[-.03em] tabular-nums"><span class="text-mute">{{ lb.lift.snapshot }}%</span> <span class="text-[.7em] text-mute">→</span> <span class="text-amber">{{ lb.lift.preview }}%</span></b>
       <p class="mt-2 text-sm text-soft">of runs perfect on the hard tasks</p>
+      {%- if lb.lift.gainHigh is number %}
+      <p class="mt-1 text-xs text-mute">95% interval for the gain: {{ ("+" if lb.lift.gainLow > 0 else "") ~ lb.lift.gainLow }} to {{ ("+" if lb.lift.gainHigh > 0 else "") ~ lb.lift.gainHigh }} points</p>
+      {%- endif %}
       <span class="mt-4 grid gap-2.5 text-xs text-mute">
         <span class="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-2.5">Snapshot<span class="h-2 overflow-hidden rounded-full bg-bg"><span class="block h-full rounded-full bg-track" style="width: {{ lb.lift.snapshot }}%"></span></span></span>
         <span class="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-2.5">Preview<span class="h-2 overflow-hidden rounded-full bg-bg"><span class="block h-full rounded-full bg-amber" style="width: {{ lb.lift.preview }}%"></span></span></span>

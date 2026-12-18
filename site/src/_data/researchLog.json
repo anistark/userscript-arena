@@ -208,5 +208,11 @@
     "kind": "dataset",
     "title": "Only the two tasks with no trap stay controls",
     "detail": "The six tasks labelled controls earlier today were picked because every Claude screening run passed them, but each has a trap written down, and the open-weight models failed them like other trap tasks: collapse-quotes was perfect in 6 of their 14 runs. copy-repo-name turned out to have a trap nobody had written down. The home page's repository name link isn't on a folder or an issue page, so a button tied to it shows only on the home page, and Haiku and Sonnet missed that in both conditions. A control is now a task with no trap by design, which leaves copylink and quote-selection. The other seven count as hard tasks, so the hard-task numbers move. Across all models the preview now lifts perfect runs from 34% to 47%. On the 41 new tasks the Claude models go from 48% to 58%, and the open-weight models from 29% to 38%."
+  },
+  {
+    "date": "2026-12-18",
+    "kind": "site",
+    "title": "The leaderboard shows how sure each number is",
+    "detail": "Every pass@1 and event reward on the leaderboard now has a 95% range, from resampling the tasks 2,000 times, and says how many runs per task it rests on. Tasks are the unit because most of the uncertainty comes from which tasks are in the set. A site with fewer than 10 tasks gets no range. The preview's gain on the hard tasks is +12 points, with a range of +6 to +19, so it holds. Opus 5.5 and Fable 5.2 are clearly ahead of Haiku 5.5 and Sonnet 5.5, but their own ranges overlap in both conditions, and so do most of the open-weight models', so those orders aren't settled yet. Building this turned up two small bugs. The preview rate on the hard tasks was divided by the snapshot condition's run count, 554 instead of 558, so the figures given as 34% to 47% are 34% to 46%. And one GLM 5.4 preview run on gh-exact-dates, where GitHub sent an empty page to every check, made GLM's preview event reward show as NaN. Runs with no applicable events are now left out of event reward."
   }
 ]

@@ -43,7 +43,7 @@
   <div class="overflow-x-auto max-md:hidden">
     <table class="mt-3 w-full min-w-[640px] border-separate border-spacing-0 [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-right [&_td]:text-sm [&_td]:tabular-nums [&_td:first-child]:text-left [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-right [&_th]:text-[12.5px] [&_th]:font-semibold [&_th]:text-mute [&_th:first-child]:text-left" id="metricsTable"></table>
   </div>
-  <p class="{{ legend }}">pass@1: share of runs that were perfect. pass@k: share of task cells where at least one of the k runs was perfect. pass^k: share of cells where all k were. Event reward: mean share of events passed. The control tasks are left out of these columns.</p>
+  <p class="{{ legend }}">pass@1: share of runs that were perfect. pass@k: share of task cells where at least one of the k runs was perfect. pass^k: share of cells where all k were. Event reward: mean share of events passed. The control tasks are left out of these columns. Runs per task: how many runs each task's number rests on, the fewest and the most. 95%: the range the rate stays in across 2,000 resamples of the tasks, so it shows how much the rate could move with a different set of tasks like these. Where two models' ranges overlap, these runs can't tell them apart yet. A site with fewer than 10 tasks gets no range.</p>
 </div>
 {%- else %}
 <div class="rounded-[20px] border border-dashed bg-panel/70 p-6">
