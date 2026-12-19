@@ -14,6 +14,8 @@ site = "github"
 snapshot_license = "GitHub page; issue titles belong to their authors"
 # Hosts the agent may reach in the preview condition
 allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://github.com/greasemonkey/greasemonkey/issues?q=is%3Aissue"]
 
 [verifier]
 # harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs

@@ -14,6 +14,8 @@ site = "discourse"
 snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
 # Hosts the agent may reach in the preview condition
 allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379"]
 
 [verifier]
 # harness/scorers/<scorer>.mjs <scorer_task>; entry adds the v0 entry check (harness/scorers/v0-entry.mjs)

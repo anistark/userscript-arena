@@ -22,7 +22,7 @@ Not sure where to start? Open an issue describing what you want to do, and someo
 
 Use the "New task" issue template to propose it first, so nobody builds the same thing twice. A task is a folder in `tasks/`:
 
-- `source.toml`: the request exactly as the model sees it, the page, the events in order, the trap, the pass rule, and which answers should pass
+- `source.toml`: the request exactly as the model sees it, the page, the events in order, the trap, the pass rule, the pages the unseen event checks (`held_out`, which the preview tool won't open), and which answers should pass
 - `snapshot.html`: a trimmed DOM snapshot of the page at 1400×900, taken with `node scripts/snapshot.mjs <url> tasks/<id>/snapshot.html`
 - `check.mjs`: the pages to visit, the events and the checks, run by the shared runner in `harness/lib/runner.mjs` (set `scorer = "module"` in `source.toml`). `tasks/curly-quotes/check.mjs` is a short example to copy
 - `answers/`: a reference answer that passes every event, and at least one naive answer that fails one

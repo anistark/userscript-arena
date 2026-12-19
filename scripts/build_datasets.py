@@ -11,10 +11,13 @@ tests/ (its own verifier image with Chromium, test.sh and a copy of the harness)
 
 Run: python3 -I scripts/build_datasets.py
 """
+import hashlib
 import json
 import pathlib
+import re
 import shutil
 import tomllib
+from urllib.parse import unquote, urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TASKS = ROOT / "tasks"
@@ -55,10 +58,10 @@ ANSWER_FORMAT = (
 )
 PREVIEW_TOOL = """You also have a preview tool for the live page:
 preview --url URL [--bundle draft.json] [--actions "scroll:2000,scrollby:700,key:n,click:SELECTOR,wait:1500"] [--eval "JS expression"] [--shot out.png] [--width 1400] [--height 900] [--timeout 120]
-It opens the page in a fresh headless Chrome at 1400x900, injects your draft bundle exactly as the extension would (if given), runs the actions in order, evaluates the expression in the page and prints the result as JSON, and saves a screenshot. Clipboard writes are recorded, not performed, and listed in the output's clipboard field. Open a screenshot as an image to see it. Use it to inspect the real page (computed styles, sizes, layout) and to test your drafts. Each call stops after 120 seconds unless you pass a --timeout (at most 300). You can make at most 20 preview calls. Keep your drafts and screenshots in /app/work/."""
+It opens the page in a fresh headless Chrome at 1400x900, injects your draft bundle exactly as the extension would (if given), runs the actions in order, evaluates the expression in the page and prints the result as JSON, and saves a screenshot. Clipboard writes are recorded, not performed, and listed in the output's clipboard field. Open a screenshot as an image to see it. Use it to inspect the real page (computed styles, sizes, layout) and to test your drafts. Each call stops after 120 seconds unless you pass a --timeout (at most 300). You can make at most 20 preview calls. A few pages of the site are held out for grading, and the preview tool won't open them: test on other pages of the same kind. Keep your drafts and screenshots in /app/work/."""
 
 PREVIEW_WRAPPER = """#!/bin/bash
-# The preview tool (harness/preview.mjs), capped at 20 calls per task.
+# The preview tool (harness/preview.mjs), capped at 20 calls per task, refusing the task's held-out pages.
 count_file=/tmp/.preview-calls
 n=$(( $(cat "$count_file" 2>/dev/null || echo 0) + 1 ))
 if [ "$n" -gt 20 ]; then
@@ -66,7 +69,7 @@ if [ "$n" -gt 20 ]; then
   exit 1
 fi
 echo "$n" > "$count_file"
-exec node /opt/userscript-arena/preview.mjs "$@"
+PREVIEW_HELD_OUT=/opt/userscript-arena/held-out.json exec node /opt/userscript-arena/preview.mjs "$@"
 """
 
 TEST_SH = """#!/bin/bash
@@ -169,6 +172,24 @@ def agent_dockerfile(condition: str) -> str:
     )
 
 
+def held_out_keys(url: str) -> str:
+    """A held-out page's key, as harness/lib/heldout.mjs computes it: the Discourse topic id, else host and path."""
+    u = urlsplit(url)
+    host = u.hostname.lower()
+    topic = re.match(r"^/t/(?:[^/]+/)?(\d+)(?:/|$)", u.path) if host == "meta.discourse.org" else None
+    if topic:
+        return f"topic:{topic.group(1)}"
+    path = unquote(u.path).rstrip("/")
+    if host == "github.com":
+        path = path.lower()
+    return f"{host}/{'/'.join(p for p in path.split('/') if p)}"
+
+
+def held_out_hashes(urls: list[str]) -> list[str]:
+    """SHA-256 of each key, so the list in the agent's container doesn't name the graded pages."""
+    return sorted(hashlib.sha256(held_out_keys(u).encode()).hexdigest() for u in urls)
+
+
 def copy_harness(dest: pathlib.Path, files: list[str]) -> None:
     for rel in files:
         target = dest / rel
@@ -190,7 +211,9 @@ def build(task_dir: pathlib.Path, condition: str) -> pathlib.Path:
     shutil.copy(task_dir / "snapshot.html", env / "snapshot.html")
     (env / "Dockerfile").write_text(agent_dockerfile(condition))
     if condition == "preview":
-        copy_harness(env / "harness", ["preview.mjs", "lib/cdp.mjs", "lib/clipstub.mjs", "lib/match.mjs"])
+        copy_harness(env / "harness", ["preview.mjs", "lib/cdp.mjs", "lib/clipstub.mjs", "lib/match.mjs", "lib/heldout.mjs"])
+        # The pages the checker grades on that the model may not preview (#6)
+        (env / "harness" / "held-out.json").write_text(json.dumps(held_out_hashes(src["page"].get("held_out", [])), indent=1) + "\n")
         (env / "preview").write_text(PREVIEW_WRAPPER)
 
     reference = (task_dir / "answers" / "reference.json").read_text().strip()

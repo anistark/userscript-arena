@@ -2,11 +2,14 @@
 // Usage: node preview.mjs --url URL [--bundle draft.json] [--actions "scroll:2000,key:n,wait:1500,click:SELECTOR"] [--eval "JS expression"] [--shot out.png] [--width 1400] [--height 900] [--timeout 120]
 // Every call stops after --timeout seconds (default 120, at most 300): it prints what it got so far with an error, and exits with code 2. Chrome and its profile go with it (lib/cdp.mjs cleans up on exit).
 // Only the tasks' sites may be opened: en.wikipedia.org, meta.discourse.org, github.com and developer.mozilla.org.
+// Nor the task's held-out pages (lib/heldout.mjs), listed in the file PREVIEW_HELD_OUT names: refused before loading,
+// and a call that navigates onto one (a click, the eval) reports nothing but the refusal.
 // Clipboard writes are stubbed the same way the scorer stubs them (lib/clipstub.mjs), in the page and in the draft's isolated world.
 // Every copy made during the run is listed in the output's "clipboard" field.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/cdp.mjs';
 import { CLIP_STUB, CLIP_READ } from './lib/clipstub.mjs';
+import { loadHeldOut, isHeldOut, REFUSED } from './lib/heldout.mjs';
 
 const args = {}; const av = process.argv.slice(2);
 for (let i = 0; i < av.length; i += 2) args[av[i].replace(/^--/, '')] = av[i + 1];
@@ -14,6 +17,9 @@ if (!args.url) { console.log('usage: node preview.mjs --url URL [--bundle f.json
 const host = new URL(args.url).hostname;
 const SITES = ['en.wikipedia.org', 'meta.discourse.org', 'github.com', 'developer.mozilla.org'];
 if (!SITES.includes(host)) { console.log(`refused: only ${SITES.join(', ')}`); process.exit(1); }
+// Pages the task grades on but the model may not open (PREVIEW_HELD_OUT names the list)
+const HELD = loadHeldOut();
+if (isHeldOut(args.url, HELD)) { console.log(JSON.stringify({ refused: REFUSED }, null, 1)); process.exit(1); }
 const W = +(args.width || 1400), H = +(args.height || 900);
 const LIMIT = Math.min(Math.max(+args.timeout || 120, 10), 300);
 const out = {}; let ctx = null;
@@ -39,6 +45,8 @@ try {
   if (args.eval) { try { out.eval = await b.evaluate(args.eval); } catch (e) { out.evalError = e.message.split('\n')[0]; } }
   try { const clip = [...(await b.evaluate(CLIP_READ)), ...(ctx ? await b.evaluate(CLIP_READ, ctx) : [])]; if (clip.length) out.clipboard = clip; } catch { out.clipboardNote = 'page changed, clipboard log lost'; }
   out.url = await b.evaluate('location.href'); out.scrollY = await b.evaluate('Math.round(scrollY)');
+  // A click or the eval may have navigated to a held-out page: report nothing from it
+  if (isHeldOut(out.url, HELD)) { for (const k of Object.keys(out)) delete out[k]; out.refused = REFUSED; args.shot = ''; }
   if (args.shot) { const s = await b.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(args.shot, Buffer.from(s.data, 'base64')); out.screenshot = args.shot; }
 } catch (e) { out.error = e.message.split('\n')[0]; }
 finally { await b.close(); }

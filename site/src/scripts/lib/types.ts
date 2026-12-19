@@ -34,6 +34,8 @@ export interface Task {
   first: string;
   /** A task with no trap: it shows what a model does on a plain edit, and is left out of the hard-task metrics */
   control: boolean;
+  /** How many pages the task holds out from the preview tool: graded, never previewed */
+  heldOut?: number;
 }
 export interface Mode {
   id: string;

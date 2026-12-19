@@ -14,6 +14,8 @@ site = "wikipedia"
 snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
 # Hosts the agent may reach in the preview condition
 allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/Apollo_11"]
 
 [verifier]
 # harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs

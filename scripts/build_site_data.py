@@ -256,6 +256,8 @@ def main():
             "page": t["page"]["url"].split("://", 1)[-1], "kind": t["page"]["kind"], "trap": t["metadata"]["trap"], "pass": t["metadata"]["pass_rule"],
             "events": [[e, t["verifier"].get("event_labels", {}).get(e, e)] for e in t["verifier"]["events"]], "selftest": t["metadata"]["checker_selftest"], "first": t["metadata"]["first_reported"],
             "control": bool(t["metadata"].get("control")),
+            # Pages the preview tool won't open (#6). Only the count is published, so the site doesn't name them either
+            "heldOut": len(t["page"].get("held_out", [])),
         } for tid, t in tasks.items()],
         # Only the modes some run is tagged with: the rest of the vocabulary stays in failure-modes.json until it applies
         "modes": [m for m in fm.get("modes", []) if any(any(row["id"] == i for row in rows) for i in fm.get("tags", {}).get(m["id"], []))],

@@ -66,7 +66,7 @@ Add a folder in `tasks/` as [Adding a task](CONTRIBUTING.md#adding-a-task) descr
 
 ## How it works
 
-Each task runs in two conditions. In **snapshot** the agent gets a trimmed DOM snapshot of the page and no network. In **preview** it also gets a tool that tests drafts on the live page. The agent hands in one script. The verifier injects it the way a browser extension would and replays the task's events on the live site. The [environment page](https://anistark.github.io/userscript-arena/explorer/environment/) covers the conditions, the injection and the reward in full, and the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) explains its Works, Reaches and Holds stages.
+Each task runs in two conditions. In **snapshot** the agent gets a trimmed DOM snapshot of the page and no network. In **preview** it also gets a tool that tests drafts on the live page, except the pages each task holds out for grading. The agent hands in one script. The verifier injects it the way a browser extension would and replays the task's events on the live site. The [environment page](https://anistark.github.io/userscript-arena/explorer/environment/) covers the conditions, the injection and the reward in full, and the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) explains its Works, Reaches and Holds stages.
 
 What the verifier reads and writes, for anyone running the datasets:
 

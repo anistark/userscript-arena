@@ -14,6 +14,8 @@ site = "mdn"
 snapshot_license = "CC BY-SA 2.5: MDN Web Docs prose by Mozilla Contributors; code samples CC0"
 # Hosts the agent may reach in the preview condition
 allowed_hosts = ["developer.mozilla.org", "*.mozilla.org", "*.mozilla.net", "*.mdnplay.dev"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"]
 
 [verifier]
 # harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs

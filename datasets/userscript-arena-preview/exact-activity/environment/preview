@@ -1,5 +1,5 @@
 #!/bin/bash
-# The preview tool (harness/preview.mjs), capped at 20 calls per task.
+# The preview tool (harness/preview.mjs), capped at 20 calls per task, refusing the task's held-out pages.
 count_file=/tmp/.preview-calls
 n=$(( $(cat "$count_file" 2>/dev/null || echo 0) + 1 ))
 if [ "$n" -gt 20 ]; then
@@ -7,4 +7,4 @@ if [ "$n" -gt 20 ]; then
   exit 1
 fi
 echo "$n" > "$count_file"
-exec node /opt/userscript-arena/preview.mjs "$@"
+PREVIEW_HELD_OUT=/opt/userscript-arena/held-out.json exec node /opt/userscript-arena/preview.mjs "$@"

@@ -214,5 +214,11 @@
     "kind": "site",
     "title": "The leaderboard shows how sure each number is",
     "detail": "Every pass@1 and event reward on the leaderboard now has a 95% range, from resampling the tasks 2,000 times, and says how many runs per task it rests on. Tasks are the unit because most of the uncertainty comes from which tasks are in the set. A site with fewer than 10 tasks gets no range. The preview's gain on the hard tasks is +12 points, with a range of +6 to +19, so it holds. Opus 5.5 and Fable 5.2 are clearly ahead of Haiku 5.5 and Sonnet 5.5, but their own ranges overlap in both conditions, and so do most of the open-weight models', so those orders aren't settled yet. Building this turned up two small bugs. The preview rate on the hard tasks was divided by the snapshot condition's run count, 554 instead of 558, so the figures given as 34% to 47% are 34% to 46%. And one GLM 5.4 preview run on gh-exact-dates, where GitHub sent an empty page to every check, made GLM's preview event reward show as NaN. Runs with no applicable events are now left out of event reward."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "harness",
+    "title": "The preview tool won't open the pages a task grades as unseen",
+    "detail": "47 of the 49 tasks check the script on a page the model was never shown, the unseen event. Until now the preview tool would still open that page, so a model could have tested on the exact page it was graded on. It no longer does: it refuses a held-out page whether asked for it or reached by clicking through, and the list it checks holds hashes, so reading it doesn't name the pages. The instructions say some pages are held out. No earlier run had previewed its unseen page: none of the 651 preview calls whose URL could be read opened one, so past scores stand as they are. Two gaps stay open. The first checks still run on the page the model can preview, and in the preview condition an agent can still fetch a held-out page's HTML over the network, which the audit of its steps would catch."
   }
 ]

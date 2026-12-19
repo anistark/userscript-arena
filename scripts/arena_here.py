@@ -33,7 +33,7 @@ PROJECTS = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home
 MODELS = ("opus", "sonnet", "haiku", "fable")
 HARBOR_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "Bash", "NotebookEdit", "TodoWrite", "ToolSearch"}
 PREVIEW_WRAPPER = """#!/bin/bash
-# The preview tool, capped at 20 calls per run, as in the Harbor task
+# The preview tool, capped at 20 calls per run and refusing the task's held-out pages, as in the Harbor task
 count_file="{work}/.preview-calls"
 n=$(( $(cat "$count_file" 2>/dev/null || echo 0) + 1 ))
 echo "$n" > "$count_file"
@@ -41,7 +41,7 @@ if [ "$n" -gt 20 ]; then
   echo '{{"error": "Preview limit reached: 20 calls per task."}}'
   exit 1
 fi
-exec node "{harness}/preview.mjs" "$@"
+PREVIEW_HELD_OUT="{held}" exec node "{harness}/preview.mjs" "$@"
 """
 
 
@@ -61,7 +61,9 @@ def stage(condition, model, task, sample):
     if condition == "preview":
         (work / "bin").mkdir()
         wrapper = work / "bin" / "preview"
-        wrapper.write_text(PREVIEW_WRAPPER.format(work=work, harness=ROOT / "harness"))
+        # The dataset's held-out list (hashes, as in the Harbor task)
+        shutil.copy(src / "environment" / "harness" / "held-out.json", work / "bin" / "held-out.json")
+        wrapper.write_text(PREVIEW_WRAPPER.format(work=work, harness=ROOT / "harness", held=work / "bin" / "held-out.json"))
         wrapper.chmod(0o755)
         text = re.sub(r"(?m)^preview --url", f"{work}/bin/preview --url", text)
     text = text.replace("/app/", f"{work}/")

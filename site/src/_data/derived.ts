@@ -85,6 +85,8 @@ const hero = {
   /** "Wikipedia, Discourse and GitHub", without a serial comma, as the site's copy writes lists */
   sites: listOf([...new Set(meta.tasks.map((t) => t.site))]),
   siteCount: new Set(meta.tasks.map((t) => t.site)).size,
+  /** Tasks whose graded unseen pages the preview tool refuses (#6) */
+  heldOutTasks: meta.tasks.filter((t) => (t.heldOut ?? 0) > 0).length,
   checks,
   passedPct: checks ? Math.round((passed / checks) * 100) : 0,
   fixes: researchLog.filter((l) => l.kind === "checker" || l.kind === "harness").length,
