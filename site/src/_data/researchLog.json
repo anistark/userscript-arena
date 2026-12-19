@@ -220,5 +220,35 @@
     "kind": "harness",
     "title": "The preview tool won't open the pages a task grades as unseen",
     "detail": "47 of the 49 tasks check the script on a page the model was never shown, the unseen event. Until now the preview tool would still open that page, so a model could have tested on the exact page it was graded on. It no longer does: it refuses a held-out page whether asked for it or reached by clicking through, and the list it checks holds hashes, so reading it doesn't name the pages. The instructions say some pages are held out. No earlier run had previewed its unseen page: none of the 651 preview calls whose URL could be read opened one, so past scores stand as they are. Two gaps stay open. The first checks still run on the page the model can preview, and in the preview condition an agent can still fetch a held-out page's HTML over the network, which the audit of its steps would catch."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "checker",
+    "title": "GitHub renamed the button that loads hidden comments",
+    "detail": "GitHub now labels the button that loads older comments in a long issue “Load previous activity” instead of “Load more”, on some page loads and not yet on others. The load-hidden-items checker and its reference answer only knew “Load more”, so on the new page the reference found nothing to click and failed. Both now accept either label. The two Fable 5.2 runs scored after the change were scored again, and neither result changed."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "dataset",
+    "title": "The published answers, scored again on today's sites",
+    "detail": "All 1,126 published model answers were scored again on the live sites, 2 to 9 days after their first score, with each checker as it was then. 34 results changed. 13 were load-hidden-items, from GitHub's renamed button. Of the other 21, 10 were flaky, the rechecks disagreeing, and 11 repeated on every recheck. Four runs lost a perfect score for good: three exact-activity runs, because Discourse words a post's date differently as the topic ages, and a github-sidebar run that failed an event which couldn't be checked the first time. One Fable 5.2 copylink run gained one: its first failure was a race. GitHub changed most, 18 of its 265 runs, then Discourse 15 of 433, Wikipedia 1 of 330 and MDN none of 98. The published scores stay as first scored."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "harness",
+    "title": "Runs made in a Claude Code session keep to their own folder",
+    "detail": "Claude runs are made as subagents of a Claude Code session, and the session tells its subagents about a scratch folder they share. Some runs saved drafts there, where a later run could read them. The agents and the task text now say to keep every file in the task folder and to ignore any other scratch folder, and the audit of each run flags a file outside it. Runs that used the shared folder are left out."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "dataset",
+    "title": "Opus 5.5 and Fable 5.2 ran the 40 hard new tasks two more times",
+    "detail": "Both models ran each of the 40 hard tasks added Dec 16 twice more, in both conditions, then were scored in Harbor. With the preview, Opus was perfect on 34 and then 33 of 40, and Fable on 35 and 34. Over the three runs, Opus solved 36 of those tasks at least once and 28 every time, and Fable 37 and 29. In the snapshot condition 70 of Fable's 80 new runs counted, 44 of them perfect. Opus 5.5 kept to the snapshot rules in only 7 of its 80: the rest rendered the snapshot themselves, with jsdom or a headless Chrome, or worked in files outside the task folder, so they are left out. table-csv is still unsolved in every run. Seven preview runs read the note that some pages are held out as meaning their own page was, and tested only on other pages. The preview tool never refused them, and most still passed every event. The note now says plainly that the page the task names is never held out."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "site",
+    "title": "Each task counts once, however often it was run",
+    "detail": "Opus 5.5 and Fable 5.2 now have three runs on each of the 40 hard new tasks and one on the rest, so pooling every run would count those tasks three times over. The perfect-run rates now average within each task first: pass@1 and event reward on the leaderboard, a task's rate across models, each model's preview gain and the preview lift, which averages each model and task pair. Pooled, the new runs would have moved the hard-task lift to 38% to 54% without any model doing better. Averaged, it stays at 34% to 46%, with a 95% range of +6 to +18 points."
   }
 ]

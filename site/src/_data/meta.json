@@ -1391,8 +1391,8 @@
    "request": "In long issue threads, load all the hidden items automatically, so I never have to click 'Load more'.",
    "page": "github.com/violentmonkey/violentmonkey/issues/1934",
    "kind": "a GitHub issue thread with about 170 comments",
-   "trap": "Each 'Load more' click loads one batch, and the next button appears only once that batch has loaded. One click at load leaves items hidden, and issues opened in-app need the same again.",
-   "pass": "Within 45 seconds of arriving, no 'Load more' button is left and more comments are rendered than GitHub shows at first, also for an issue opened in-app from the list.",
+   "trap": "Each 'Load more' click (GitHub now labels it 'Load previous activity') loads one batch, and the next button appears only once that batch has loaded. One click at load leaves items hidden, and issues opened in-app need the same again.",
+   "pass": "Within 45 seconds of arriving, no 'Load more' or 'Load previous activity' button is left and more comments are rendered than GitHub shows at first, also for an issue opened in-app from the list.",
    "events": [
     [
      "after",
@@ -1411,7 +1411,7 @@
      "Another long issue"
     ]
    ],
-   "selftest": "Reference 4/4, empty 0/4. One click at load fails 3 of 4.",
+   "selftest": "Reference 4/4, empty 0/4. One click at load fails 3 of 4 (all 4 after GitHub renamed the button, Dec 19).",
    "first": "Task set growth, Dec 16",
    "control": false,
    "heldOut": 1
