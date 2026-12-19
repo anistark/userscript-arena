@@ -41,6 +41,7 @@ def sanitize(s):
     s = re.sub(r"/(private/)?tmp/[^\s\"']*", "<tmp>", s)
     s = re.sub(r"/var/folders/[^\s\"']*", "<tmp>", s)
     s = re.sub(r"/Users/[^/\s\"']+/", "~/", s)
+    s = re.sub(r"/Users/[^/\s\"']*(?=[\s\"'`)]|$)", "~", s)  # a home path cut short where a tool's output was clipped
     s = re.sub(r"~/\.claude[\w-]*/[^\s\"']*", "<saved tool output>", s)  # Claude Code's saved outputs and transcripts
     s = re.sub(r"~/Library/(Application Support|[^\s/\"']+)/[^\s\"']*", "<app data>", s)  # other apps' folders, as in a ps listing
     s = re.sub(r"-Users-[^-/\s]+-", "-Users-user-", s)
