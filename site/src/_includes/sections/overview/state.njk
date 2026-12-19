@@ -93,19 +93,18 @@
 
 <h3 class="mt-[clamp(36px,5vw,56px)] mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-amber" aria-hidden="true"></span>Limitations and future work</h3>
 {#- Each tile: a figure or a glyph, the limitation, what would address it, and its GitHub issue (the whole tile links to it).
-    lg spans make a 12-column bento -#}
+    lg spans set the columns on a 12-column grid. Closed issues come off this list -#}
 {%- set limits = [
-  [h.tasks, "tasks on " + h.siteCount + " sites", "Small task set", "Broader coverage needs more tasks for each kind of edit.", "lg:col-span-3 lg:row-span-2", 1],
-  ["◐", "", "Limited reproducibility", "Live pages change between runs and rate-limit heavy use. Pinned, self-hosted environments would let every run see the same page.", "lg:col-span-5", 2],
-  [3, "samples at most per task and condition", "Small sample size", "Too few to separate models a few points apart. The Claude models have three on most tasks and still overlap in pairs, Opus with Fable and Haiku with Sonnet. The open-weight models have one each.", "lg:col-span-4", 3],
-  ["⌕", "", "Claude runs audited, not enforced", "The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the network rules. Claude Code in the same containers would close the gap. Runs reported from other harnesses are audited from their trajectories too.", "lg:col-span-5", 5],
+  [h.tasks, "tasks on " + h.siteCount + " sites", "Small task set", "Broader coverage needs more tasks for each kind of edit.", "lg:col-span-4", 1],
+  ["◐", "", "Limited reproducibility", "Live pages change between runs and rate-limit heavy use. Pinned, self-hosted environments would let every run see the same page.", "lg:col-span-4", 2],
+  ["⌕", "", "Claude runs audited, not enforced", "The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the network rules. Claude Code in the same containers would close the gap. Runs reported from other harnesses are audited from their trajectories too.", "lg:col-span-4", 5],
   [f.families, "model vendor" + ("" if f.families == 1 else "s"), "Thin coverage outside Claude", "The open-weight models all ran through one agent, terminus-2, and Claude only through Claude Code, so model and agent are mixed. Other agents are needed before the results generalize. Runs from any harness can now be reported, and they are scored here with the same checkers.", "lg:col-span-4", 8],
-  [h.heldOutTasks, "of " + h.tasks + " tasks hold out their unseen pages", "Held-out pages, in part", "The preview tool refuses the pages each task's unseen event grades on, and no earlier run had previewed them. The first checks still run on the page the model can preview, and in the preview condition an agent could still fetch a held-out page's HTML. Grading every event on held-out pages would close both.", "lg:col-span-6", 6],
-  ["⇪", "", "Durability across releases untested", "Every check runs on the site as it is today. Whether an edit survives the site's next release is still open.", "lg:col-span-6", 7]
+  [h.heldOutTasks, "of " + h.tasks + " tasks hold out their unseen pages", "Held-out pages, in part", "The preview tool refuses the pages each task's unseen event grades on, and no earlier run had previewed them. The first checks still run on the page the model can preview, and in the preview condition an agent could still fetch a held-out page's HTML. Grading every event on held-out pages would close both.", "lg:col-span-4", 6],
+  ["⇪", "", "Durability across releases untested", "Every check runs on the site as it is today. Whether an edit survives the site's next release is still open.", "lg:col-span-4", 7]
 ] -%}
 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
   {%- for l in limits %}
-  <a class="{{ gap }} group text-ink no-underline transition-colors hover:border-amber hover:bg-raised/40 {{ l[4] }} {{ 'sm:col-span-2' if loop.last }}" href="{{ site.repo }}/issues/{{ l[5] }}" rel="noopener" aria-label="{{ l[2] }}: take it up on GitHub, issue {{ l[5] }}">
+  <a class="{{ gap }} group text-ink no-underline transition-colors hover:border-amber hover:bg-raised/40 {{ l[4] }} {{ 'sm:col-span-2' if loop.last and loop.length % 2 }}" href="{{ site.repo }}/issues/{{ l[5] }}" rel="noopener" aria-label="{{ l[2] }}: take it up on GitHub, issue {{ l[5] }}">
     {%- if l[1] %}
     <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ l[0] }}</p><p class="max-w-[16ch] pb-1 text-[13.5px] leading-tight font-semibold text-soft">{{ l[1] }}</p></div>
     {%- else %}
