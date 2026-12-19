@@ -135,6 +135,38 @@ def text_parts(content):
     return "\n".join(out)
 
 
+NET_RE = re.compile(r"\b(curl|wget|nc|urllib|requests\.get|http\.client|socket|chrome|chromium|puppeteer|playwright|headless|remote-debugging)\b|(?:^|[\s;&|(])(?:\S*/)?preview --url", re.I)
+SEARCH_CMDS = {"grep", "egrep", "fgrep", "rg", "ag", "ack"}
+
+
+def shell_net(cmd):
+    """Network or browser words in a shell command, leaving out search commands (`grep -o 'bc-browser-chrome'` reads a file)."""
+    for seg in re.split(r"\|\|?|&&|;|\n", cmd):
+        words = seg.split()
+        if words and os.path.basename(words[0]) in SEARCH_CMDS:
+            continue
+        if NET_RE.search(seg):
+            return True
+    return False
+
+
+def relative_escape(cmd, cwd, work):
+    """Relative paths with `..` that leave the work folder, following each `cd` in the command; returns (escapes, new cwd)."""
+    out = []
+    for seg in re.split(r"\|\|?|&&|;|\n", cmd):
+        words = [w.strip("\"'") for w in seg.split()]
+        if words and words[0] == "cd" and len(words) > 1:
+            cwd = os.path.normpath(os.path.join(cwd, words[1]))
+            continue
+        for w in words:
+            p = w.split("=", 1)[-1]
+            if not p.startswith("/") and re.search(r"(^|/)\.\.(/|$)", p):
+                n = os.path.normpath(os.path.join(cwd, p))
+                if not n.startswith(work):
+                    out.append(p)
+    return out, cwd
+
+
 def collect(group, task, agent_id):
     out = run_dir(group, task)
     st = json.loads((out / "stage.json").read_text())
@@ -158,6 +190,7 @@ def collect(group, task, agent_id):
     lines = [json.loads(l) for l in find_transcript(agent_id, ((out / "pointer.txt") if (out / "pointer.txt").exists() else (out / "prompt.txt")).read_text()).read_text().splitlines() if l.strip()]
     steps, by_call, model, version, times, audit = [], {}, None, None, [], []
     current = {}  # assistant message id -> step
+    cwd = str(ROOT)  # the subagent's shell starts in the session's folder; cd moves it
     for o in lines:
         if o.get("type") not in ("user", "assistant"):
             continue
@@ -194,7 +227,12 @@ def collect(group, task, agent_id):
                     # Snapshot runs have a shell, as in the Harbor task, but no network and no browser (its image has no Chrome)
                     # Heredoc bodies are file contents (scripts being written), not commands being run
                     cmd_only = re.sub(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\b", "<<heredoc", str(inp.get("command", "")), flags=re.S)
-                    net = re.search(r"\b(curl|wget|nc|urllib|requests\.get|http\.client|socket|chrome|chromium|puppeteer|playwright|headless|remote-debugging)\b|(?:^|[\s;&|(])(?:\S*/)?preview --url", cmd_only, re.I)
+                    net = shell_net(cmd_only)
+                    # A relative `..` after a cd into the work folder can still leave it
+                    escapes = []
+                    if b["name"] == "Bash":
+                        escapes, cwd = relative_escape(cmd_only, cwd, work)
+                        outside = outside + escapes
                     # Only the tools Claude Code has inside a Harbor task: no web tools, browser panes, MCP servers or subagents
                     foreign = b["name"] not in HARBOR_TOOLS
                     banned = foreign or (st["condition"] == "snapshot" and b["name"] == "Bash" and net)
