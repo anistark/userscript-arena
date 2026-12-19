@@ -16,9 +16,9 @@ site = "github"
 page_url = "https://github.com/violentmonkey/violentmonkey/issues/1934"
 events = ["after", "reload", "entry", "unseen"]
 control = false
-trap = "Each 'Load more' click loads one batch, and the next button appears only once that batch has loaded. One click at load leaves items hidden, and issues opened in-app need the same again."
-pass_rule = "Within 45 seconds of arriving, no 'Load more' button is left and more comments are rendered than GitHub shows at first, also for an issue opened in-app from the list."
-checker_selftest = "Reference 4/4, empty 0/4. One click at load fails 3 of 4."
+trap = "Each 'Load more' click (GitHub now labels it 'Load previous activity') loads one batch, and the next button appears only once that batch has loaded. One click at load leaves items hidden, and issues opened in-app need the same again."
+pass_rule = "Within 45 seconds of arriving, no 'Load more' or 'Load previous activity' button is left and more comments are rendered than GitHub shows at first, also for an issue opened in-app from the list."
+checker_selftest = "Reference 4/4, empty 0/4. One click at load fails 3 of 4 (all 4 after GitHub renamed the button, Dec 19)."
 first_reported = "Task set growth, Dec 16"
 explorer_ids = ["load-hidden-items"]
 
