@@ -1,6 +1,6 @@
 import { all, byId, esc } from "../lib/dom.ts";
 import { stageCounts } from "../lib/stages.ts";
-import { eventInterval, perfectInterval, rangeLabel } from "../lib/stats.ts";
+import { eventInterval, meanOfMeans, perfectInterval, rangeLabel } from "../lib/stats.ts";
 import type { Model, Run, Task } from "../lib/types.ts";
 import { condName, condShort, M, RUNS, scoreColor } from "./data.ts";
 import type { Filters } from "./filters.ts";
@@ -127,14 +127,16 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
       if (!rs.length) return null;
       const cells = hard.map((t) => rs.filter((r) => r.task === t)).filter((c) => c.length);
       return {
-        p1: rs.filter((r) => r.perfect).length / rs.length,
+        // Averaged per task first, so a task run three times counts no more than a task run once
+        p1: meanOfMeans(cells, (r) => (r.perfect ? 1 : 0)) ?? 0,
         p3: cells.filter((c) => c.some((r) => r.perfect)).length / cells.length,
         pk: cells.filter((c) => c.every((r) => r.perfect)).length / cells.length,
         // A run with no applicable events (the page never loaded for any check) has no event share
-        ev: (() => {
-          const scored = rs.filter((r) => r.of);
-          return scored.reduce((s, r) => s + r.pass / r.of, 0) / (scored.length || 1);
-        })(),
+        ev:
+          meanOfMeans(
+            cells.map((c) => c.filter((r) => r.of)),
+            (r) => r.pass / r.of,
+          ) ?? 0,
         n: rs.length,
         /** 95% intervals, resampling the hard tasks (lib/stats.ts) */
         p1ci: rangeLabel(perfectInterval(rs)),

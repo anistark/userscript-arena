@@ -12,7 +12,7 @@
 
   {%- if lb.top %}
   <div class="mt-6 grid gap-3 sm:grid-cols-2 nav:mt-0" aria-label="The leaderboard so far">
-    <div class="{{ card }} sm:col-start-2 sm:row-start-1" title="{{ lb.top.perfect }} of {{ lb.top.runs }} runs passed every event">
+    <div class="{{ card }} sm:col-start-2 sm:row-start-1" title="{{ lb.top.perfect }} of {{ lb.top.runs }} runs passed every event. The rate averages each task and condition first, so a task run three times counts once">
       <p class="{{ cardLabel }}">Top model</p>
       <b class="{{ big }} text-accent">{{ lb.top.name }}</b>
       <p class="mt-1 text-sm text-soft"><b class="text-ink tabular-nums">{{ lb.top.pct }}%</b> of runs perfect <span class="text-mute tabular-nums">· {{ lb.top.perfect }} of {{ lb.top.runs }}</span></p>

@@ -2,7 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { STAGES } from "../scripts/lib/stages.ts";
-import { byTask, interval } from "../scripts/lib/stats.ts";
+import { byTask, groupBy, interval, meanOfMeans } from "../scripts/lib/stats.ts";
 import type { ExplorerData, LogEntry, Meta, Run } from "../scripts/lib/types.ts";
 
 // Read from disk on every build (not imported): the dev server re-runs this file when the data changes
@@ -107,12 +107,21 @@ const hero = {
     const of = (cond: string) => hard.filter((r) => r.cond === cond);
     if (!of("snap").length || !of("prev").length) return null;
     const perfect = (cond: string) => of(cond).filter((r) => r.perfect).length;
+    // The share of perfect runs in each model and task pair, averaged over the pairs: a pair sampled three
+    // times counts once, as a pair run once does. Pooling the runs would lean toward the most sampled models.
+    const rate = (picked: Run[][], cond: string) =>
+      meanOfMeans(
+        picked.flatMap((g) =>
+          groupBy(
+            g.filter((r) => r.cond === cond),
+            (r) => `${r.model} ${r.exp}`,
+          ),
+        ),
+        (r) => (r.perfect ? 1 : 0),
+      );
+    const all = byTask(hard);
     // 95% interval of the gain in points, resampling the hard tasks (lib/stats.ts)
-    const rate = (picked: Run[][], cond: string) => {
-      const rs = picked.flat().filter((r) => r.cond === cond);
-      return rs.length ? rs.filter((r) => r.perfect).length / rs.length : null;
-    };
-    const gain = interval(byTask(hard), (picked) => {
+    const gain = interval(all, (picked) => {
       const s = rate(picked, "snap");
       const p = rate(picked, "prev");
       return s === null || p === null ? null : (p - s) * 100;
@@ -120,6 +129,9 @@ const hero = {
     return {
       snapshot: perfect("snap"),
       preview: perfect("prev"),
+      /** The rates, averaged per model and task pair */
+      snapshotRate: rate(all, "snap") ?? 0,
+      previewRate: rate(all, "prev") ?? 0,
       of: of("snap").length,
       previewOf: of("prev").length,
       tasks: new Set(hard.map((r) => r.task)).size,
@@ -135,11 +147,16 @@ const hero = {
   models: meta.models.map((m) => {
     const own = runs.filter((r) => r.model === m.id);
     const perfect = own.filter((r) => r.perfect).length;
+    // Averaged per task and condition, so tasks sampled more often don't count for more
+    const rate = meanOfMeans(
+      groupBy(own, (r) => `${r.task} ${r.cond} ${r.exp}`),
+      (r) => (r.perfect ? 1 : 0),
+    );
     return {
       name: m.name,
       perfect,
       runs: own.length,
-      pct: own.length ? Math.round((perfect / own.length) * 100) : 0,
+      pct: rate === null ? 0 : Math.round(rate * 100),
       /** Ran every task, in either condition: only these compete for the leaderboard's top model */
       allTasks: new Set(own.map((r) => r.task)).size === meta.tasks.length,
     };
@@ -242,13 +259,18 @@ const taskPages = meta.tasks
     const own = runs.filter((r) => r.task === t.id);
     const perfect = own.filter((r) => r.perfect).length;
     const added = addedOn(t.first);
+    // Averaged per model and condition, so the models sampled more often don't count for more
+    const rate = meanOfMeans(
+      groupBy(own, (r) => `${r.model} ${r.cond} ${r.exp}`),
+      (r) => (r.perfect ? 1 : 0),
+    );
     return {
       ...t,
       added,
       addedLabel: added ? dayLabel.format(new Date(`${added}T00:00:00Z`)) : "",
       runs: own.length,
       perfect,
-      pct: pct(perfect, own.length),
+      pct: rate === null ? 0 : Math.round(rate * 100),
       models: models.map((m) => ({
         name: m.name,
         snap: cell(own.filter((r) => r.model === m.id && r.cond === "snap")),
@@ -271,8 +293,8 @@ const leaderboard = (() => {
     .sort((a, b) => b.pct - a.pct || b.perfect - a.perfect);
   const hardest = [...taskPages].filter((t) => t.runs).sort((a, b) => a.pct - b.pct)[0] ?? null;
   const lift = hero.lift && {
-    snapshot: pct(hero.lift.snapshot, hero.lift.of),
-    preview: pct(hero.lift.preview, hero.lift.previewOf),
+    snapshot: Math.round(hero.lift.snapshotRate * 100),
+    preview: Math.round(hero.lift.previewRate * 100),
     of: hero.lift.of,
     previewOf: hero.lift.previewOf,
     tasks: hero.lift.tasks,
@@ -289,16 +311,25 @@ const findings = (() => {
     const scored = runs.flatMap((r) => names.map((n) => r.ev[n]).filter((v) => v && v[0] !== null));
     return { failed: scored.filter((v) => !v?.[0]).length, scored: scored.length };
   };
-  /** Each model's share of perfect runs per condition, and the preview's gain in points.
-      Only models that ran in both conditions. */
+  /** Each model's share of perfect runs per condition, and the preview's gain in points. Only models that ran
+      in both conditions, on the tasks they ran in both, each task averaged first so repeat samples count once. */
   const gains = models
     .filter((m) =>
       ["snap", "prev"].every((c) => runs.some((r) => r.model === m.id && r.cond === c)),
     )
     .map((m) => {
+      const mine = runs.filter((r) => r.model === m.id);
+      const both = (r: Run) =>
+        ["snap", "prev"].every((c) =>
+          mine.some((o) => o.cond === c && o.task === r.task && o.exp === r.exp),
+        );
       const rate = (cond: string) => {
-        const own = runs.filter((r) => r.model === m.id && r.cond === cond);
-        return pct(own.filter((r) => r.perfect).length, own.length);
+        const own = mine.filter((r) => r.cond === cond && both(r));
+        const v = meanOfMeans(
+          groupBy(own, (r) => `${r.task} ${r.exp}`),
+          (r) => (r.perfect ? 1 : 0),
+        );
+        return v === null ? 0 : Math.round(v * 100);
       };
       return { name: m.name, snapshot: rate("snap"), preview: rate("prev") };
     })

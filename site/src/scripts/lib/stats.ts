@@ -25,11 +25,7 @@ const seeded = (seed: number) => {
 };
 
 /** The runs grouped by task, in task order */
-export const byTask = (runs: Run[]): Run[][] => {
-  const groups = new Map<string, Run[]>();
-  for (const r of runs) groups.set(r.task, [...(groups.get(r.task) ?? []), r]);
-  return [...groups.values()];
-};
+export const byTask = (runs: Run[]): Run[][] => groupBy(runs, (r) => r.task);
 
 /** The 2.5th and 97.5th percentiles of `stat` over resamples of `groups`. Null with fewer than MIN_TASKS groups. */
 export function interval<T>(
@@ -54,19 +50,32 @@ export function interval<T>(
   return [at(0.025), at(0.975)];
 }
 
-/** Share of the picked runs that pass `ok`, or null when there are none */
+/** The mean of each group's mean of `ok`, so every group counts once however many runs it has, or null when
+    no group has runs. Groups are tasks (one model's rate) or model and task pairs (a rate across models):
+    some get three samples and some one, and pooling the runs would weight the sampled ones three times over. */
+export const meanOfMeans = (groups: Run[][], ok: (r: Run) => number): number | null => {
+  let n = 0;
+  let s = 0;
+  for (const g of groups) {
+    if (!g.length) continue;
+    n++;
+    s += g.reduce((sum, r) => sum + ok(r), 0) / g.length;
+  }
+  return n ? s / n : null;
+};
+
+/** Runs grouped by `key`, in first-seen order */
+export const groupBy = (runs: Run[], key: (r: Run) => string): Run[][] => {
+  const groups = new Map<string, Run[]>();
+  for (const r of runs) groups.set(key(r), [...(groups.get(key(r)) ?? []), r]);
+  return [...groups.values()];
+};
+
+/** The per-task mean of `ok` over the picked tasks */
 export const shareOf =
   (ok: (r: Run) => number) =>
-  (picked: Run[][]): number | null => {
-    let n = 0;
-    let s = 0;
-    for (const g of picked)
-      for (const r of g) {
-        n++;
-        s += ok(r);
-      }
-    return n ? s / n : null;
-  };
+  (picked: Run[][]): number | null =>
+    meanOfMeans(picked, ok);
 
 /** The perfect-run rate's interval, as a share */
 export const perfectInterval = (runs: Run[]) =>
