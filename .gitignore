@@ -22,5 +22,7 @@ __pycache__/
 runs/
 # Rollout bundles packed or unpacked by scripts/rollouts.py
 reports/
+# Drift checks: published answers scored again on today's sites (scripts/drift.py)
+drift/
 # The site's per-run details (steps, script, report) are published with it
 !site/src/assets/runs/
