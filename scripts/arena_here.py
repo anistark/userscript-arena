@@ -67,7 +67,9 @@ def stage(condition, model, task, sample):
         wrapper.chmod(0o755)
         text = re.sub(r"(?m)^preview --url", f"{work}/bin/preview --url", text)
     text = text.replace("/app/", f"{work}/")
-    text += f"\n\nYour task folder is {work} (it stands in for /app). Work only inside it."
+    # Session subagents are told about the session's scratchpad: keep them out of it, so runs can't see each other's files
+    text += (f"\n\nYour task folder is {work} (it stands in for /app). Work only inside it, and keep every file you make there, "
+             "temporary ones included. Ignore any scratchpad directory you are told about elsewhere: other runs use it too.")
     out = run_dir(group, task)
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
