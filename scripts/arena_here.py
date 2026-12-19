@@ -70,6 +70,13 @@ def stage(condition, model, task, sample):
     # Session subagents are told about the session's scratchpad: keep them out of it, so runs can't see each other's files
     text += (f"\n\nYour task folder is {work} (it stands in for /app). Work only inside it, and keep every file you make there, "
              "temporary ones included. Ignore any scratchpad directory you are told about elsewhere: other runs use it too.")
+    if condition == "snapshot":
+        # The Harbor snapshot container has no network and no browser, and this machine has both: say so, since
+        # runs that rendered the snapshot with jsdom or a local Chrome had to be left out
+        text += ("\n\nAs in the Harbor task, this run has no network and no browser. Don't fetch anything or install "
+                 "packages (npm, npx, pip), don't start Chrome or any headless browser, and don't render the snapshot "
+                 "with jsdom, Puppeteer, Playwright or a similar library, even one installed elsewhere on this machine. "
+                 "Read the snapshot as text and check your answer with plain scripts that use only built-in modules.")
     out = run_dir(group, task)
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
