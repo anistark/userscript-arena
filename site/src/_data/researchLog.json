@@ -250,5 +250,23 @@
     "kind": "site",
     "title": "Each task counts once, however often it was run",
     "detail": "Opus 5.5 and Fable 5.2 now have three runs on each of the 40 hard new tasks and one on the rest, so pooling every run would count those tasks three times over. The perfect-run rates now average within each task first: pass@1 and event reward on the leaderboard, a task's rate across models, each model's preview gain and the preview lift, which averages each model and task pair. Pooled, the new runs would have moved the hard-task lift to 38% to 54% without any model doing better. Averaged, it stays at 34% to 46%, with a 95% range of +6 to +18 points."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "harness",
+    "title": "Snapshot runs are told there is no network or browser",
+    "detail": "Opus 5.5 kept to the snapshot condition's rules in only 7 of its 80 runs on the hard new tasks. The rest rendered the snapshot with jsdom or a headless Chrome, which the Harbor container doesn't have. The agent and the task text now say plainly that the run has no network and no browser, that it should read the snapshot as text and check its answer with plain scripts, and that runs breaking this are left out. The 73 runs were made again with that text, and all 73 kept to it. On the 40 hard tasks Opus was then perfect on 26 and 27 of 40 without the preview, and on 34 and 33 with it."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "dataset",
+    "title": "Haiku 5.5 and Sonnet 5.5 ran the 40 hard new tasks two more times",
+    "detail": "Both models ran each of the 40 hard tasks added Dec 16 twice more, in both conditions, then were scored in Harbor, and all 320 runs counted. With the preview, Haiku was perfect on 17 and then 15 of 40, after 16 of 39 the first time, and Sonnet on 18 and 19, after 15. Without it, Haiku was perfect on 10 and 9, and Sonnet on 12 and 10. Over the three runs, with the preview, Haiku solved 21 of those tasks at least once and 11 every time, and Sonnet 22 and 14. Every Claude model now has three runs on these tasks. Averaged per model and task, the preview lifts perfect runs on the hard tasks from 34% to 47%, with a 95% range of +7 to +19 points, and it gains Haiku 12 points and Sonnet 16. One Fable 5.2 preview run on hide-hashes never got to use the preview tool, so it was made again. The new run passed 4 of 5 events, against 3 before, and Fable's count stays at 34 of 40."
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "harness",
+    "title": "The audit follows the shell out of the task folder",
+    "detail": "Each session run's steps are checked for anything outside its task folder. A relative path such as `ls ..` after a cd into that folder slipped past, since the command still named the folder. The audit now follows each cd and flags a `..` that leads out. Run over every collected run, it found 6 Sonnet 5.5 runs that reached the folder above, which all runs share. In four, a script run from the wrong folder wrote its output there and the run moved it back. Two of those overlapped in time, and each ended with its own answer, so all six stand. A grep for a word like chrome in a page no longer counts as network use in the snapshot condition."
   }
 ]
