@@ -44,6 +44,9 @@ def sanitize(s):
     s = re.sub(r"~/\.claude[\w-]*/[^\s\"']*", "<saved tool output>", s)  # Claude Code's saved outputs and transcripts
     s = re.sub(r"~/Library/(Application Support|[^\s/\"']+)/[^\s\"']*", "<app data>", s)  # other apps' folders, as in a ps listing
     s = re.sub(r"-Users-[^-/\s]+-", "-Users-user-", s)
+    # Long hex version hashes from page text, such as Discourse's plugin list ("live_<hash>"), look like API keys
+    # to secret scanners, which then block the push. The first 8 characters are plenty to tell versions apart.
+    s = re.sub(r"\b([A-Za-z][\w-]*_)([0-9a-f]{8})[0-9a-f]{24,}\b", r"\1\2", s)
     return re.sub(r"\b" + re.escape(getpass.getuser()) + r"\b", "user", s)
 
 
