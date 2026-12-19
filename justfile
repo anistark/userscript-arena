@@ -48,6 +48,13 @@ datasets:
 selftest *args:
     python3 -I scripts/selftest.py {{ args }}
 
+#   just drift run --jobs 6        score everything into drift/<today>/ (gitignored), resumable
+#   just drift report              sort the changes, write drift/<today>/summary.json
+#   just drift recheck             score each change twice more, then report again
+# Tasks: score the published answers again on today's live sites and compare with their first scores (scripts/drift.py)
+drift *args:
+    python3 -I scripts/drift.py {{ args }}
+
 # Tasks: run Harbor's oracle on a dataset (needs Harbor and Docker), e.g. just oracle preview
 oracle condition="snapshot":
     harbor run -p datasets/userscript-arena-{{ condition }} -a oracle
