@@ -107,7 +107,8 @@
 <h3 class="mt-[clamp(36px,5vw,56px)] mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-amber" aria-hidden="true"></span>Limitations and future work</h3>
 {#- Each tile links to its GitHub issue and opens with a small looping illustration of the limitation (the ill-* animations in
     main.css). The illustrations are decoration: each still reads when nothing moves. Closed issues come off this list.
-    lg spans make a 12-column bento of two rows: 4 and 8, then three tiles of 4. With two columns the last tile takes the full row.
+    lg spans make a 12-column bento of three rows: 4 and 8, then two rows of three tiles of 4. The rows read coverage,
+    then agents and samples, then what is checked.
     A short tile's illustration grows to fill its row -#}
 {%- set card = gap + " group text-ink no-underline transition-[border-color,background-color,translate,scale] duration-200 ease-strong hover:-translate-y-0.5 hover:border-amber hover:bg-raised/40 active:scale-[0.99]" -%}
 {#- overflow-hidden: a sweep layer travels its own width, so it ends outside the stage -#}
@@ -171,6 +172,45 @@
     {{ foot(8) }}
   </a>
 
+  {#- Agent effect: one model's two agents, each rate with its 95% range, so it shows whether the ranges overlap -#}
+  {%- set ap = f.agentPair %}
+  {%- if ap %}
+  {%- set overlap = ap.sides[0].low <= ap.sides[1].high and ap.sides[1].low <= ap.sides[0].high %}
+  <a class="{{ card }} lg:col-span-4" data-draw href="{{ site.repo }}/issues/11" rel="noopener" aria-label="{{ label('Agent effect unmeasured', 11) }}">
+    <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ ap.models }}</p><p class="{{ figLabel }}">of {{ h.modelCount }} models ran in two agents</p></div>
+    <div class="{{ stage }} grid gap-2.5" aria-hidden="true">
+      {%- for s in ap.sides %}
+      <div>
+        <div class="mb-1.5 flex items-baseline justify-between gap-2"><span class="text-soft">{{ s.agent }}</span><span class="tabular-nums text-soft">{{ s.pct }}% <span class="text-mute">{{ s.low }} to {{ s.high }}</span></span></div>
+        <div class="relative h-2 rounded-full bg-track/50">
+          <div class="draw-x absolute inset-y-0 origin-left rounded-full bg-amber/45" style="left: {{ s.low }}%; width: {{ s.high - s.low }}%; --i: {{ loop.index0 * 2 }}"></div>
+          <span class="absolute top-1/2 size-2.5 -translate-1/2 rounded-full bg-amber" style="left: {{ s.pct }}%"></span>
+        </div>
+      </div>
+      {%- endfor %}
+      <p class="flex flex-wrap justify-between gap-x-2"><span>perfect runs, 95% range</span><span class="text-amber">{{ "ranges overlap" if overlap else "ranges apart" }}</span></p>
+    </div>
+    <h4 class="{{ title }}">Agent effect unmeasured</h4>
+    <p class="{{ note }}">{{ ap.model }} ran in two agents, {{ ap.sides[0].agent }} and {{ ap.sides[1].agent }}, at one sample per task. The bars are its perfect runs on the hard tasks with the preview. With one sample the ranges are too wide to put the gap down to the agent. More models in two agents, with repeated samples, would separate agent from model.</p>
+    {{ foot(11) }}
+  </a>
+  {%- endif %}
+
+  {#- One sample: three slots per kind of entry, filled where runs exist. The dashed ones are the samples still to run -#}
+  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/10" rel="noopener" aria-label="{{ label('One sample for most entries', 10) }}">
+    <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ f.oneSample }}</p><p class="{{ figLabel }}">of {{ f.entries }} entries rest on one sample</p></div>
+    {%- set filled = "size-3 rounded-[4px]" -%}
+    <div class="{{ stage }} grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5" aria-hidden="true">
+      <span class="text-soft">Claude models</span><span class="flex gap-1">{% for i in range(3) %}<span class="{{ filled }} bg-ok/70"></span>{% endfor %}</span>
+      <span class="text-soft">Open-weight</span><span class="flex gap-1"><span class="{{ filled }} bg-amber/70"></span>{% for k in range(2) %}<span class="{{ ghost }}" style="animation-delay: {{ k * 300 }}ms"></span>{% endfor %}</span>
+      <span class="text-soft">Second agent</span><span class="flex gap-1"><span class="{{ filled }} bg-amber/70"></span>{% for k in range(2) %}<span class="{{ ghost }}" style="animation-delay: {{ 600 + k * 300 }}ms"></span>{% endfor %}</span>
+      <span class="col-span-2">samples per task and condition</span>
+    </div>
+    <h4 class="{{ title }}">One sample for most entries</h4>
+    <p class="{{ note }}">The Claude models have three samples per task and condition on the hard tasks. The open-weight models and the second-agent entry have one, so their ranges are wide and a single run can decide a task. Two more samples each would put every entry on the same footing.</p>
+    {{ foot(10) }}
+  </a>
+
   {#- Audited, not enforced: the check sweeps a run's steps afterwards and flags the one that broke a rule -#}
   <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/5" rel="noopener" aria-label="{{ label('Claude runs audited, not enforced', 5) }}">
     <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
@@ -184,12 +224,12 @@
       <p class="flex justify-between gap-2"><span>steps of a run</span><span class="text-amber">audit, after the run</span></p>
     </div>
     <h4 class="{{ title }}">Claude runs audited, not enforced</h4>
-    <p class="{{ note }}">The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the snapshot's rules. For the preview, the tool now runs in a container of its own: in Harbor the agent reaches only the tool, and the tool only the site. The runs so far were made before that and read afterwards{% if h.leftOut %}: {{ h.leftOut }} that reached the site or a browser around the tool were left out and made again{% endif %}. Claude runs made from a session are still only audited, and Claude Code in the same containers would close that gap. Runs reported from other harnesses are audited from their trajectories too.</p>
+    <p class="{{ note }}">In Harbor the containers enforce the rules: no network from the snapshot, and with the preview only the preview tool, which runs in a container of its own. Earlier preview runs were read afterwards{% if h.leftOut %}, and {{ h.leftOut }} that went around the tool were left out and made again{% endif %}. Claude runs made from a session are still only audited. Claude Code in the same containers would close that gap.</p>
     {{ foot(5) }}
   </a>
 
   {#- Durability across releases: the edit holds on today's site, the next release is unknown -#}
-  <a class="{{ card }} sm:col-span-2 lg:col-span-4" href="{{ site.repo }}/issues/7" rel="noopener" aria-label="{{ label('Durability across releases untested', 7) }}">
+  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/7" rel="noopener" aria-label="{{ label('Durability across releases untested', 7) }}">
     <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
       <div class="relative mx-8 mt-2.5 mb-2 h-6">
         <div class="absolute inset-x-0 top-1/2 h-px bg-line"></div>
@@ -201,8 +241,26 @@
       <p class="grid grid-cols-3 gap-2"><span>last release</span><span class="text-center text-ok">today: edit holds</span><span class="text-right text-amber">next release</span></p>
     </div>
     <h4 class="{{ title }}">Durability across releases untested</h4>
-    <p class="{{ note }}">Every check runs on the site as it is today. Whether an edit survives the site's next release is still open.</p>
+    <p class="{{ note }}">Every check runs on the site as it is today. A drift check now scores the published answers again as the sites change, and its first run, days after scoring, moved 34 of 1,126 results. It has to run weekly before survival across releases can be reported.</p>
     {{ foot(7) }}
+  </a>
+
+  {#- Side effects: the edit is checked, the rest of the page is not compared -#}
+  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/9" rel="noopener" aria-label="{{ label('Side effects not checked', 9) }}">
+    <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">2</p><p class="{{ figLabel }}">of 3 gates measured on every run</p></div>
+    <div class="{{ stage }} grid flex-1 content-center gap-2" aria-hidden="true">
+      <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-1.5">
+        <div class="grid gap-1.5">
+          <div class="rounded-md border border-ok/50 bg-ok/15 px-2 py-1.5 text-ok">✓ the edit</div>
+          <div class="grid gap-1.5 rounded-md border border-dashed border-amber/50 p-2"><i class="{{ row }} w-[80%] bg-track"></i><i class="{{ row }} w-[55%] bg-track"></i></div>
+        </div>
+        <div class="grid place-items-center rounded-md border border-dashed border-amber/50 text-[15px] text-amber"><span class="animate-ill-blink">?</span></div>
+      </div>
+      <p class="flex flex-wrap justify-between gap-x-2"><span class="text-ok">checked</span><span class="text-amber">the rest: not compared</span></p>
+    </div>
+    <h4 class="{{ title }}">Side effects not checked</h4>
+    <p class="{{ note }}">The goal has three gates: the edit works, it survives change, and it leaves the rest of the page alone. The first two are scored on every run. The third isn't: a few tasks guard against one known side effect, and nothing compares the rest of the page before and after. A preservation check on every task would close it.</p>
+    {{ foot(9) }}
   </a>
 
 </div>

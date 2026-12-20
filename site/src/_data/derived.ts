@@ -2,7 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { STAGES } from "../scripts/lib/stages.ts";
-import { byTask, groupBy, interval, meanOfMeans } from "../scripts/lib/stats.ts";
+import { byTask, groupBy, interval, meanOfMeans, perfectInterval } from "../scripts/lib/stats.ts";
 import type { ExplorerData, LogEntry, Meta, Run } from "../scripts/lib/types.ts";
 
 // Read from disk on every build (not imported): the dev server re-runs this file when the data changes
@@ -366,6 +366,44 @@ const findings = (() => {
     sites: [...new Set(meta.tasks.map((t) => t.site))]
       .map((site) => ({ site, tasks: meta.tasks.filter((t) => t.site === site).length }))
       .sort((a, b) => b.tasks - a.tasks),
+    /** Entries that rest on one sample: no task and condition has a second run (#10) */
+    oneSample: models.filter((m) => {
+      const own = runs.filter((r) => r.model === m.id);
+      return (
+        own.length > 0 &&
+        groupBy(own, (r) => `${r.task} ${r.cond} ${r.exp}`).every((g) => g.length === 1)
+      );
+    }).length,
+    entries: models.length,
+    /** The first model run here through two agents (#11): each agent's share of perfect runs on the hard tasks with
+        the preview, and its 95% range. Null until a model has two entries */
+    agentPair: (() => {
+      const second = models.find((m) => m.base);
+      const first = second && models.find((m) => m.id === second.base);
+      if (!first || !second) return null;
+      const controls = new Set(meta.tasks.filter((t) => t.control).map((t) => t.id));
+      const side = (m: Meta["models"][number], agent: string) => {
+        const own = runs.filter(
+          (r) => r.model === m.id && r.cond === "prev" && !controls.has(r.task),
+        );
+        const rate = meanOfMeans(byTask(own), (r) => (r.perfect ? 1 : 0));
+        const ci = perfectInterval(own);
+        return {
+          agent,
+          pct: rate === null ? 0 : Math.round(rate * 100),
+          low: ci ? Math.round(ci[0] * 100) : null,
+          high: ci ? Math.round(ci[1] * 100) : null,
+        };
+      };
+      return {
+        model: first.name,
+        models: new Set(models.filter((m) => m.base).map((m) => m.base)).size,
+        sides: [
+          side(first, first.agent ?? "first agent"),
+          side(second, second.agentName ?? "second agent"),
+        ],
+      };
+    })(),
     /** Model vendors: the OpenRouter prefix (z-ai/glm-5.4 -> z-ai), else the id's first word (claude-opus-5-5 -> claude) */
     families: new Set(
       meta.models.map((m) => (m.full.includes("/") ? m.full.split("/")[0] : m.full.split("-")[0])),

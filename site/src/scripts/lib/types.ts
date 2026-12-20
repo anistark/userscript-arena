@@ -4,6 +4,8 @@ export interface Model {
   id: string;
   name: string;
   full: string;
+  /** The agent the runs were made in, as Harbor names it (terminus-2, opencode, ...) */
+  agent?: string;
   /** A run reported from someone else's harness: their GitHub username, and the harness */
   by?: string;
   harness?: string;

@@ -292,5 +292,11 @@
     "kind": "harness",
     "title": "The preview tool runs in a container of its own",
     "detail": "Until now the preview tool, its 20-call cap and its list of held-out pages sat in the agent's own container, and that container could reach the page's site, since the tool's Chrome needed it. So a run could fetch the site itself, start a browser of its own, or hash guesses against the held-out list, and 33 runs did (see the entries above). In the Harbor preview tasks the tool is now a service in a second container. The agent's container reaches only that service, and the service reaches only the page's site, each through a network gate of its own. The agent's container no longer holds Chrome, the tool's code or the list: it has one command, preview, with the same options and output as before. A self-test (just preview-selftest) runs in the containers on a task from each of the four sites and checks that the tool works, that a held-out page and another site are refused, that the container can't fetch anything itself, and that the 21st call is refused. Harbor's oracle still passes on all 49 preview tasks, and a trial run through each agent, terminus-2 and OpenCode, used the service and passed every event. The scoring is unchanged, so earlier runs stand: they were made with the tool in the agent's container and were audited. Runs made from a Claude Code session don't use the containers and stay audited (#5, #6)."
+  },
+  {
+    "date": "2026-12-20",
+    "kind": "site",
+    "title": "The overview no longer says side effects are flagged on every run",
+    "detail": "The research goal names three gates: the edit works, it survives change, and it leaves the rest of the page alone. The overview said changes to the rest of the page were flagged on every run. They aren't: a few tasks guard against one known side effect, such as a sideways scroll or a shortcut firing while typing, and nothing compares the rest of the page before and after an edit. The overview now says so, and a check for every task is tracked in #9. The limitations list also gains three entries that had no issue before: the side-effects check (#9), one sample per task for the eight entries outside Claude (#10), and the agent's share of a score, which one model in two agents at one sample can't settle (#11). No result changed."
   }
 ]

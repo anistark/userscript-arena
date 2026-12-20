@@ -10,7 +10,7 @@
 {%- set gates = [
   ["Does the edit work?", "The outcome the user asked for, measured on the live page, not the mechanism."],
   ["Does it survive change?", "Reloads, scrolling, going back, in-app navigation, arriving from another page, re-renders, live refreshes and pages it never saw."],
-  ["Does it leave the rest alone?", "Changes to the rest of the page are flagged on every run, so a passing edit with side effects shows up."]
+  ["Does it leave the rest alone?", "Not measured on every run yet. A few tasks guard against one known side effect, and a check of the rest of the page is planned."]
 ] -%}
 {%- set delays = ["0.5s", "2.5s", "4.5s"] -%}
 {% call band("goal", "Research goal", "Three gates for every edit", "An edit that clears the first two is a durable edit, and the headline is the durable edit rate. Ablations then show what drives it.") %}
