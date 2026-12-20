@@ -65,7 +65,7 @@ def stage(condition, model, task, sample):
         (work / "bin").mkdir()
         wrapper = work / "bin" / "preview"
         # The dataset's held-out list (hashes, as in the Harbor task)
-        shutil.copy(src / "environment" / "harness" / "held-out.json", work / "bin" / "held-out.json")
+        shutil.copy(src / "environment" / "preview-service" / "harness" / "held-out.json", work / "bin" / "held-out.json")
         wrapper.write_text(PREVIEW_WRAPPER.format(work=work, harness=ROOT / "harness", held=work / "bin" / "held-out.json"))
         wrapper.chmod(0o755)
         text = re.sub(r"(?m)^preview --url", f"{work}/bin/preview --url", text)

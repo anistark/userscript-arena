@@ -48,6 +48,12 @@ datasets:
 selftest *args:
     python3 -I scripts/selftest.py {{ args }}
 
+#   just preview-selftest              one task per site
+#   just preview-selftest jump width   these tasks
+# Tasks: check the preview tool inside Harbor's containers: the agent reaches only the preview service, the service only the site (scripts/preview_selftest.py)
+preview-selftest *args:
+    python3 -I scripts/preview_selftest.py {{ args }}
+
 #   just drift run --jobs 6        score everything into drift/<today>/ (gitignored), resumable
 #   just drift report              sort the changes, write drift/<today>/summary.json
 #   just drift recheck             score each change twice more, then report again
@@ -146,7 +152,10 @@ score-run bundle:
 
 # Tasks: lint the generated tasks with Harbor
 lint-tasks:
-    harbor lint datasets/userscript-arena-snapshot/* datasets/userscript-arena-preview/*
+    harbor lint datasets/userscript-arena-snapshot/*
+    # One rule is off for the preview tasks: the preview service's network gate asks for NET_ADMIN and NET_RAW to set its
+    # firewall, as Harbor's own egress sidecar does. Only the gate's container gets them, not the agent's
+    harbor lint --ignore compose-additional-capabilities datasets/userscript-arena-preview/*
 
 # Data: rebuild the site's run data from Harbor jobs in jobs/ (model trials; oracle trials only validate)
 site-data:

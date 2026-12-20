@@ -32,7 +32,7 @@ network_mode = "public"
 timeout_sec = 1800.0
 user = "node"
 network_mode = "allowlist"
-allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+allowed_hosts = ["preview-net"]
 
 [environment]
 build_timeout_sec = 900.0

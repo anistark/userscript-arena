@@ -43,6 +43,12 @@ just datasets
 just selftest
 ```
 
+If you changed the preview tool (`harness/preview*.mjs`) or how the preview tasks are generated, also check it inside Harbor's containers. This needs Harbor and Docker, and no model:
+
+```sh
+just preview-selftest
+```
+
 The reference answer must pass every event and every other answer must fail at least one. A good task:
 
 - **Reads like a real request.** Plain words, no selectors, no hints about reloads or re-renders.

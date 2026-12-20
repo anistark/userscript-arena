@@ -43,7 +43,7 @@ Each generated task is a standard Harbor task:
 <task>/
 ├── instruction.md      the request, the page, and the answer format
 ├── task.toml           metadata, timeouts, network policy, artifacts
-├── environment/        the agent's container: the DOM snapshot, plus the preview tool in the preview condition
+├── environment/        the agent's container: the DOM snapshot. In the preview condition, also the preview command and a second container that runs the preview tool
 ├── solution/solve.sh   the oracle: writes the reference answer
 └── tests/              the verifier's own image: Chromium, test.sh and the scorer
 ```
@@ -66,7 +66,7 @@ Add a folder in `tasks/` as [Adding a task](CONTRIBUTING.md#adding-a-task) descr
 
 ## How it works
 
-Each task runs in two conditions. In **snapshot** the agent gets a trimmed DOM snapshot of the page and no network. In **preview** it also gets a tool that tests drafts on the live page, except the pages each task holds out for grading. The agent hands in one script. The verifier injects it the way a browser extension would and replays the task's events on the live site. The [environment page](https://anistark.github.io/userscript-arena/explorer/environment/) covers the conditions, the injection and the reward in full, and the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) explains its Works, Reaches and Holds stages.
+Each task runs in two conditions. In **snapshot** the agent gets a trimmed DOM snapshot of the page and no network. In **preview** it also gets a tool that tests drafts on the live page, except the pages each task holds out for grading. The tool runs in a container of its own: the agent's container can reach only the tool, and the tool only the page's site. The agent hands in one script. The verifier injects it the way a browser extension would and replays the task's events on the live site. The [environment page](https://anistark.github.io/userscript-arena/explorer/environment/) covers the conditions, the injection and the reward in full, and the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) explains its Works, Reaches and Holds stages.
 
 What the verifier reads and writes, for anyone running the datasets:
 

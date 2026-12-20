@@ -150,7 +150,7 @@
       </div>
     </div>
     <h4 class="{{ title }}">Held-out pages, in part</h4>
-    <p class="{{ note }}">The preview tool refuses the pages each task's unseen event grades on, and no earlier run had previewed them. The first checks still run on the page the model can preview, and in the preview condition an agent could still fetch a held-out page's HTML. Grading every event on held-out pages would close both.</p>
+    <p class="{{ note }}">The preview tool refuses the pages each task's unseen event grades on. In Harbor the tool and its list of held-out pages now sit in a container the agent can't reach, so a run can no longer fetch a held-out page itself or read the list. The first checks still run on the page the model can preview. Grading every event on held-out pages would close that.</p>
     {{ foot(6) }}
   </a>
 
@@ -184,7 +184,7 @@
       <p class="flex justify-between gap-2"><span>steps of a run</span><span class="text-amber">audit, after the run</span></p>
     </div>
     <h4 class="{{ title }}">Claude runs audited, not enforced</h4>
-    <p class="{{ note }}">The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the snapshot's rules. No container can enforce the preview's, since the preview tool needs the same site, so every preview run is read afterwards{% if h.leftOut %}: {{ h.leftOut }} that reached the site or a browser around the tool are left out{% endif %}. Claude Code in the same containers would close the snapshot gap. Runs reported from other harnesses are audited from their trajectories too.</p>
+    <p class="{{ note }}">The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the snapshot's rules. For the preview, the tool now runs in a container of its own: in Harbor the agent reaches only the tool, and the tool only the site. The runs so far were made before that and read afterwards{% if h.leftOut %}: {{ h.leftOut }} that reached the site or a browser around the tool were left out and made again{% endif %}. Claude runs made from a session are still only audited, and Claude Code in the same containers would close that gap. Runs reported from other harnesses are audited from their trajectories too.</p>
     {{ foot(5) }}
   </a>
 
