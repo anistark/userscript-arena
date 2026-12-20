@@ -8,6 +8,7 @@
   jobs/<job>/<trial>/agent/run.json         wall time for replayed runs, and who reported a reported run
   site/explorer/failure-modes.json          failure-mode vocabulary, and hand tags and notes per trial
   ->
+  experiments/left-out/runs.json            preview runs left out for going around the preview tool (scripts/audit_runs.py)
   site/src/_data/runs.json                  one row per model trial
   site/src/_data/meta.json                  models, conditions, experiments, tasks, modes, tags, notes, validation
   site/src/assets/runs/<job>.json           per trial: script, steps, report, prompt
@@ -20,10 +21,15 @@ import json
 import pathlib
 import re
 import shutil
+import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import audit_runs  # noqa: E402
+
 JOBS = ROOT / "jobs"
+LEFT_OUT = ROOT / "experiments" / "left-out" / "runs.json"
 DATA = ROOT / "site" / "src" / "_data"
 RUN_FILES = ROOT / "site" / "src" / "assets" / "runs"
 FAILURE_MODES = ROOT / "site" / "explorer" / "failure-modes.json"
@@ -198,13 +204,23 @@ def main():
 
     # Runs are numbered per model, task and condition in the order they started
     trials.sort(key=lambda x: x[1].get("started_at") or "")
-    counter, rows, bodies, models = {}, [], {}, {}
+    counter, rows, bodies, models, left_out = {}, [], {}, {}, []
     version = "0.1"
     for tdir, r, task_id, condition in trials:
         t = tasks[task_id]
         cfg = r.get("config") or {}
         agent = r.get("agent_info") or {}
         model_id = ((agent.get("model_info") or {}).get("name")) or (cfg.get("agent") or {}).get("model_name") or agent.get("name")
+        # A preview run may reach the site and a browser only through the preview tool. The container can't enforce that
+        # (the tool's own Chrome needs the same hosts), so each run's steps are read, and one that went around the tool is left out
+        broke = audit_runs.trial_breaks(tdir) if condition == "preview" else {}
+        if broke:
+            left_out.append({
+                "id": f"{tdir.parent.name}--{tdir.name}", "task": task_id, "model": model_name(model_id), "agent": agent.get("name"),
+                "perfect": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward") == 1,
+                "broke": sorted(broke), "evidence": {k: sanitize(v)[:200] for k, v in sorted(broke.items())},
+            })
+            continue
         record = read_json(tdir / "agent" / "run.json", {}) or {}  # runs made in a Claude Code session or reported (harbor_replay)
         reported = record.get("reported")
         if reported:
@@ -281,6 +297,8 @@ def main():
         "modes": [m for m in fm.get("modes", []) if any(any(row["id"] == i for row in rows) for i in fm.get("tags", {}).get(m["id"], []))],
         "tags": {k: [i for i in v if any(row["id"] == i for row in rows)] for k, v in fm.get("tags", {}).items()},
         "notes": {k: v for k, v in fm.get("notes", {}).items() if any(row["id"] == k for row in rows)},
+        # Preview runs left out for going around the preview tool (experiments/left-out/runs.json)
+        "leftOut": {"previewTool": len(left_out)},
         "validation": {
             "oracle_trials": len(oracle),
             "oracle_passed": sum(1 for _, r, _, _ in oracle if ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward") == 1),
@@ -294,6 +312,9 @@ def main():
     RUN_FILES.mkdir(parents=True)
     for job, b in bodies.items():
         (RUN_FILES / f"{job}.json").write_text(json.dumps(b, ensure_ascii=False))
+    LEFT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    LEFT_OUT.write_text(json.dumps(sorted(left_out, key=lambda x: x["id"]), ensure_ascii=False, indent=1) + "\n")
+    print(f"{len(left_out)} preview trials left out for going around the preview tool ({LEFT_OUT.relative_to(ROOT)})")
     print(f"{len(rows)} model trials, {len(models)} models, {len(tasks)} tasks; oracle {meta['validation']['oracle_passed']}/{meta['validation']['oracle_trials']} passed")
 
 

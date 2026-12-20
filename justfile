@@ -102,6 +102,10 @@ run-agent agent condition model tasks="*" samples="1" concurrent="4" out="jobs" 
         --ak disable_web_search=true -k {{ samples }} -n {{ concurrent }} \
         --env-file .env -o {{ out }} --job-name "{{ condition }}-{{ agent }}-$(basename {{ model }})-$(date +%m%d-%H%M)" -y {{ flags }}
 
+# Runs: list the preview runs in jobs/ that went around the preview tool (scripts/audit_runs.py). `just site-data` leaves them out
+audit *args:
+    python3 -I scripts/audit_runs.py {{ args }}
+
 # Runs: what is running, queued and finished in jobs/, with an expected end time. Add --json or --html for other formats
 status *args:
     @python3 -I scripts/run_status.py {{ args }}

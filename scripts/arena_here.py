@@ -26,6 +26,9 @@ import tempfile
 from datetime import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import audit_runs  # noqa: E402
+
 RUNS = ROOT / "runs"
 WORK = pathlib.Path(os.environ.get("ARENA_WORK") or pathlib.Path(tempfile.gettempdir()) / "userscript-arena-work")
 # Claude Code keeps session transcripts under its config dir: CLAUDE_CONFIG_DIR if set, else ~/.claude
@@ -235,7 +238,9 @@ def collect(group, task, agent_id):
                         outside = outside + escapes
                     # Only the tools Claude Code has inside a Harbor task: no web tools, browser panes, MCP servers or subagents
                     foreign = b["name"] not in HARBOR_TOOLS
-                    banned = foreign or (st["condition"] == "snapshot" and b["name"] == "Bash" and net)
+                    # Preview runs reach the site and a browser only through the preview tool (scripts/audit_runs.py)
+                    around = st["condition"] == "preview" and b["name"] == "Bash" and audit_runs.command_breaks(str(inp.get("command", "")))
+                    banned = foreign or (st["condition"] == "snapshot" and b["name"] == "Bash" and net) or bool(around)
                     if outside or no_path or shell_outside or banned:
                         audit.append({"tool": b["name"], "input": raw[:300]})
                     call = {"tool_call_id": b["id"], "function_name": b["name"], "arguments": remap(inp)}

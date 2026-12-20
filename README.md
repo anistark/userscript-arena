@@ -214,7 +214,7 @@ A rollout bundle is one folder, for one model and one harness:
 ```
 
 1. **Build the bundle.** From Harbor jobs, `just pack-run <name> <github-username> <job folder>...` writes `reports/<name>/` with local paths taken out. From another harness, write the same layout, and `just check-run` adds a blank `run.toml` the first time.
-2. **Read the trajectories** and leave out any run that broke its task's rules: a browser or the network in snapshot, the live page outside the preview tool, web search, or files outside the task folder. Then fill in `run.toml` and set `followed_rules = true`.
+2. **Read the trajectories** and leave out any run that broke its task's rules: a browser or the network in snapshot, the live page or a browser outside the preview tool, web search, or files outside the task folder. `just audit` lists the preview runs in `jobs/` that went around the preview tool. Then fill in `run.toml` and set `followed_rules = true`.
 3. **Check it** with `just check-run reports/<name>`. It checks the layout, the answers and `run.toml` without Docker, and zips the bundle when it passes. `just score-run` scores it in Harbor on your machine if you want to see the results first.
 4. **Open a "Report a run" issue** and attach the zip, or link it if it's over 25 MB.
 

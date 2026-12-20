@@ -87,6 +87,8 @@ const hero = {
   runs: runs.length,
   tasks: meta.tasks.length,
   modelCount,
+  /** Preview runs left out for reaching the site or a browser around the preview tool */
+  leftOut: meta.leftOut?.previewTool ?? 0,
   /** "Wikipedia, Discourse and GitHub", without a serial comma, as the site's copy writes lists */
   sites: listOf([...new Set(meta.tasks.map((t) => t.site))]),
   siteCount: new Set(meta.tasks.map((t) => t.site)).size,

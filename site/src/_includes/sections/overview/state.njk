@@ -184,7 +184,7 @@
       <p class="flex justify-between gap-2"><span>steps of a run</span><span class="text-amber">audit, after the run</span></p>
     </div>
     <h4 class="{{ title }}">Claude runs audited, not enforced</h4>
-    <p class="{{ note }}">The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the network rules. Claude Code in the same containers would close the gap. Runs reported from other harnesses are audited from their trajectories too.</p>
+    <p class="{{ note }}">The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the snapshot's rules. No container can enforce the preview's, since the preview tool needs the same site, so every preview run is read afterwards{% if h.leftOut %}: {{ h.leftOut }} that reached the site or a browser around the tool are left out{% endif %}. Claude Code in the same containers would close the snapshot gap. Runs reported from other harnesses are audited from their trajectories too.</p>
     {{ foot(5) }}
   </a>
 

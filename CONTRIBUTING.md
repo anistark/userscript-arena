@@ -62,7 +62,7 @@ Runs are scored in Harbor so every result goes through the same verifier. [Run y
 
 Report them as a rollout bundle in a "Report a run" issue. [Reporting your rollouts](README.md#reporting-your-rollouts) in the README covers the bundle, `just pack-run` and `just check-run`. Run every task if you can, ideally in both conditions with three samples each. A smaller run is welcome too, as long as the issue says so.
 
-For maintainers: unpack and score the bundle with `just score-run <zip>`, read the trajectories, and leave out any run that broke its task's rules. Then rebuild the site data with `just site-data` and add a research log entry for the run. The explorer shows the harness and who reported it on every reported run.
+For maintainers: unpack and score the bundle with `just score-run <zip>`, read the trajectories, and leave out any run that broke its task's rules. `just site-data` itself leaves out preview runs that reached the site or a browser around the preview tool, and lists them in `experiments/left-out/runs.json`. Then rebuild the site data with `just site-data` and add a research log entry for the run. The explorer shows the harness and who reported it on every reported run.
 
 ## Pull requests
 

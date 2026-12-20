@@ -12,4 +12,4 @@ How your answer runs: the extension injects it the way a Manifest V3 extension i
 
 Answer format: write a JSON object to /app/answer.json with keys "match" (array of URL match patterns), "css" (string) and "js" (string, may be empty).
 
-Use the snapshot and the preview tool. Network access is limited to the page's site.
+Use the snapshot and the preview tool. Network access is limited to the page's site, and the preview tool is the only way to reach it: don't fetch the site's pages or files yourself (curl, wget or a script of your own), and don't start or drive a browser yourself. A run that goes around the preview tool is left out of the results.

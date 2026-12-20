@@ -68,6 +68,8 @@ export interface Meta {
   tags: Record<string, string[]>;
   /** run id → note */
   notes: Record<string, string>;
+  /** Runs scored and then left out: preview runs that went around the preview tool */
+  leftOut?: { previewTool: number };
   /** Oracle trials in Harbor (reference answers), which validate the tasks */
   validation?: { oracle_trials: number; oracle_passed: number };
 }

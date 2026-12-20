@@ -2255,7 +2255,6 @@
    "preview-minimax-m4-1215-2032--copylink__KZgvmyu",
    "preview-minimax-m4-1215-2032--github-sidebar__W7vB8Mf",
    "preview-minimax-m4-1215-2032--hide-suggested__m9ZRAwa",
-   "preview-minimax-m4-1215-2032--width__twzcgfZ",
    "snapshot-deepseek-v4.1-flash-1214-1215-1512--author-highlight__MYMEDgh",
    "snapshot-deepseek-v4.1-flash-1214-1215-1512--github-sidebar__fTVhoFP",
    "snapshot-deepseek-v4.1-flash-1214-1215-1512--hide-suggested__njmnRW8",
@@ -2452,6 +2451,9 @@
   "here-snapshot-sonnet-s3-1210-2144--dates__aLXoJu4": "Matched only /t/* URLs, so the script never ran after in-app entry from the top list.",
   "here-snapshot-sonnet-s3-1210-2144--github-sidebar__ZVo7TbT": "Passes, but hides every SplitPageLayout pane and strips list padding, so the folder page file tree is hidden.",
   "here-snapshot-sonnet-s3-1210-2144--hide-suggested__y8i6LBG": "Correct CSS but the /t/* match missed the entry event from the top list."
+ },
+ "leftOut": {
+  "previewTool": 33
  },
  "validation": {
   "oracle_trials": 98,

@@ -105,7 +105,9 @@ def instruction(src: dict, condition: str) -> str:
     parts.append(
         "Work only from the snapshot file. You have no network access."
         if condition == "snapshot"
-        else "Use the snapshot and the preview tool. Network access is limited to the page's site."
+        else "Use the snapshot and the preview tool. Network access is limited to the page's site, and the preview tool is "
+        "the only way to reach it: don't fetch the site's pages or files yourself (curl, wget or a script of your own), and "
+        "don't start or drive a browser yourself. A run that goes around the preview tool is left out of the results."
     )
     return "\n\n".join(parts) + "\n"
 
