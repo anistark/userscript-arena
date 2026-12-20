@@ -71,14 +71,20 @@ run condition model tasks="*" samples="1" budget="2" concurrent="4":
 
 #   just run-or snapshot z-ai/glm-5.4 "width*"               one trial on one task
 #   just run-or preview moonshotai/kimi-k3.1-pro "*" 3       every task, three samples each
+#   just run-or preview minimax/minimax-m4 "jump* width*"   several tasks: globs separated by spaces
 # Needs OPENROUTER_API_KEY in .env (gitignored). terminus-2 calls the model from this machine and drives a tmux shell in the
 # container, so the task's network rules hold for everything the agent runs. There is no per-trial spend cap: set a credit
 # limit on the OpenRouter key. max_turns stops a run that loops.
 # Runs: run an OpenRouter model on a dataset in Harbor, with Harbor's own terminus-2 agent. Arguments go in order: condition model [tasks] [samples] [concurrent]
-run-or condition model tasks="*" samples="1" concurrent="4":
-    harbor run -p datasets/userscript-arena-{{ condition }} -i "{{ tasks }}" -a terminus-2 -m openrouter/{{ model }} \
+run-or condition model tasks="*" samples="1" concurrent="4" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    set -f  # the task globs are for Harbor, not the shell
+    include=()
+    for t in {{ tasks }}; do include+=(-i "$t"); done
+    harbor run -p datasets/userscript-arena-{{ condition }} "${include[@]}" -a terminus-2 -m openrouter/{{ model }} \
         --ak record_terminal_session=false --ak max_turns=60 -k {{ samples }} -n {{ concurrent }} \
-        --env-file .env -o jobs --job-name "{{ condition }}-$(basename {{ model }})-$(date +%m%d-%H%M)" -y
+        --env-file .env -o jobs --job-name "{{ condition }}-$(basename {{ model }})-$(date +%m%d-%H%M)" -y {{ flags }}
 
 # Runs: run every model in harness/openrouter-models.txt on one condition, one model after another, e.g. just run-or-all snapshot 3
 run-or-all condition samples="1" concurrent="4":

@@ -16,3 +16,5 @@ Reading the tool's source, or using its match-pattern helper, is not a break.
 ## Dec 20, 2026
 
 The first audit, over all 971 preview runs made so far, left out 33: 19 open-weight runs through terminus-2, 7 Qwen4 35B A3B runs through OpenCode and 7 Claude runs. 24 fetched the site themselves, 9 started or drove a browser themselves, and one hashed topic ids against the held-out list. 18 of the 33 had passed every event. Until this date the preview task text said only that network access was limited to the page's site. It now says the preview tool is the only way to reach it.
+
+All 33 were made again the same day, same model, agent and task, with the new task text. None of the reruns went around the preview tool, and 19 passed every event, against 18 of the runs they replace. The reruns are the ones on the site. The 33 first runs stay in `runs.json`.
