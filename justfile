@@ -84,6 +84,24 @@ run-or condition model tasks="*" samples="1" concurrent="4":
 run-or-all condition samples="1" concurrent="4":
     grep -v '^\s*#' harness/openrouter-models.txt | awk 'NF {print $1}' | while read -r m; do just run-or {{ condition }} "$m" "*" {{ samples }} {{ concurrent }}; done
 
+#   just run-agent opencode snapshot qwen/qwen4-35b-a3b "width*"                    one trial on one task
+#   just run-agent opencode preview qwen/qwen4-35b-a3b "copylink* width*" 1 4 experiments/agent-pilot/jobs
+# Needs OPENROUTER_API_KEY in .env (gitignored). The agent is installed in the task's container and calls the model from
+# there, so Harbor adds the model's host, and nothing else, to the task's network rules. Its own web search and fetch are
+# off. There is no per-trial spend cap or turn limit: set a credit limit on the OpenRouter key. The task's 30-minute
+# agent timeout stops a run that loops. tasks takes one or more globs, separated by spaces. Keep runs that shouldn't be
+# published out of jobs/ with out: `just site-data` reads every job there.
+# Runs: run an OpenRouter model through another of Harbor's agents (opencode, goose, ...). Arguments go in order: agent condition model [tasks] [samples] [concurrent] [out]
+run-agent agent condition model tasks="*" samples="1" concurrent="4" out="jobs" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    set -f  # the task globs are for Harbor, not the shell
+    include=()
+    for t in {{ tasks }}; do include+=(-i "$t"); done
+    harbor run -p datasets/userscript-arena-{{ condition }} "${include[@]}" -a {{ agent }} -m openrouter/{{ model }} \
+        --ak disable_web_search=true -k {{ samples }} -n {{ concurrent }} \
+        --env-file .env -o {{ out }} --job-name "{{ condition }}-{{ agent }}-$(basename {{ model }})-$(date +%m%d-%H%M)" -y {{ flags }}
+
 # Runs: what is running, queued and finished in jobs/, with an expected end time. Add --json or --html for other formats
 status *args:
     @python3 -I scripts/run_status.py {{ args }}
