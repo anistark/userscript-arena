@@ -9,5 +9,7 @@
     "otherPage",
     "back",
     "unseen"
-  ]
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/blob/master/README.md?plain=1",
+  "mayChange": []
 }

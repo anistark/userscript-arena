@@ -24,6 +24,10 @@ scorer_task = "hide-plot"
 entry = false
 events = ["after", "reload", "otherPage", "back", "unseen", "unseen2"]
 
+[side_effects]
+# The request is to hide the plot section. The reference keeps its heading, and hiding that too is a fair reading
+may_change = [".mw-heading:has(#Plot)"]
+
 [metadata]
 trap = "The section isn't always called Plot: Nineteen Eighty-Four has 'Plot summary' and operas have 'Synopsis', with a subsection per act. A script keyed to the Plot heading's id misses them."
 pass_rule = "The top-level Plot, Plot summary or Synopsis section shows its heading but none of its content (subsections included), the next section still shows, and a real click on a new control at the heading shows it all."

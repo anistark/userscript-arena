@@ -49,7 +49,18 @@ If you changed the preview tool (`harness/preview*.mjs`) or how the preview task
 just preview-selftest
 ```
 
-The reference answer must pass every event and every other answer must fail at least one. A good task:
+The reference answer must pass every event and every other answer must fail at least one.
+
+The verifier also compares the rest of the page before and after each answer (`harness/side-effects.mjs`) and flags anything hidden, removed or reworded that the reference answer leaves alone. So the reference shows what the task may change. If a fair answer could change more than the reference does, list the CSS selectors in `source.toml`, with a comment saying why:
+
+```toml
+[side_effects]
+may_change = ["#toc"]
+```
+
+The self-test checks that the reference raises no flag and that a destructive answer does. `just selftest --side-effects <id>` runs only that part.
+
+A good task:
 
 - **Reads like a real request.** Plain words, no selectors, no hints about reloads or re-renders.
 - **Has a trap.** Something that only shows up after injection: a re-render, a lazy load, a computed-CSS cap. If a one-line CSS rule passes every event, it's a control task, and that's fine as long as it's labelled one.

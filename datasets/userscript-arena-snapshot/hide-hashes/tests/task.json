@@ -9,5 +9,7 @@
     "commit",
     "reload",
     "unseen"
-  ]
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey",
+  "mayChange": []
 }

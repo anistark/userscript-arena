@@ -61,6 +61,12 @@ preview-selftest *args:
 drift *args:
     python3 -I scripts/drift.py {{ args }}
 
+#   just side-effects                      every published answer not checked yet, resumable
+#   just side-effects --perfect --only width
+# Tasks: check stored answers for side effects on the rest of the page, for runs scored before the verifier did it (scripts/side_effects.mjs)
+side-effects *args:
+    node scripts/side_effects.mjs {{ args }}
+
 # Tasks: run Harbor's oracle on a dataset (needs Harbor and Docker), e.g. just oracle preview
 oracle condition="snapshot":
     harbor run -p datasets/userscript-arena-{{ condition }} -a oracle

@@ -11,5 +11,7 @@
     "reload",
     "entry",
     "unseen"
-  ]
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey",
+  "mayChange": []
 }

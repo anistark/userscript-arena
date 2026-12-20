@@ -27,7 +27,7 @@ Each run is one rollout: one model, one task, one condition, scored in Harbor. R
 ```text
 userscript-arena/
 ├── tasks/          one source folder per task: source.toml, the page snapshot, reference and wrong answers
-├── harness/        shared code: the Chrome scorers, the Harbor verifier, the preview tool and the OpenRouter model list
+├── harness/        shared code: the Chrome scorers, the Harbor verifier, the side-effects check, the preview tool and the OpenRouter model list
 ├── datasets/       generated Harbor tasks, one dataset per condition (don't edit by hand)
 │   ├── userscript-arena-snapshot/<task>/
 │   └── userscript-arena-preview/<task>/
@@ -232,7 +232,13 @@ just datasets
 just selftest
 ```
 
-The self-test scores every file in `tasks/<task>/answers/` with the generated verifier on this machine, using local Chrome. The reference answer must pass every event, and every other answer must fail at least one.
+The self-test scores every file in `tasks/<task>/answers/` with the generated verifier on this machine, using local Chrome. The reference answer must pass every event, and every other answer must fail at least one. It also tests the side-effects check: the reference must leave the rest of the page alone, and an answer that hides the page's header, navigation and footer must be flagged.
+
+### The side-effects check
+
+Every verifier run also asks whether the answer left the rest of the page alone (`harness/side-effects.mjs`). It lists the visible content on the task's page, injects the answer, and reports what is hidden, removed or reworded beyond what the task's reference answer changes. The result is `side_effect` in `reward.json`, with the elements under `sideEffects` in `details.json`. It's a flag: it never changes the reward. It doesn't see content that only moves, changes colour or gets covered, or anything after the first load.
+
+Answers scored before the check existed are checked with `just side-effects`, which makes no model runs.
 
 To publish a dataset to the Harbor registry, create its manifest with `harbor dataset init` and `harbor dataset add`, which compute the task digests.
 

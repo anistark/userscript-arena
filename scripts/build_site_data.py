@@ -6,6 +6,7 @@
   jobs/<job>/<trial>/artifacts/app/answer.json   the submitted script
   jobs/<job>/<trial>/agent/trajectory.json  the agent's steps (ATIF), when the agent writes one
   jobs/<job>/<trial>/agent/run.json         wall time for replayed runs, and who reported a reported run
+  experiments/side-effects/runs.json        the side-effects check for runs scored before the verifier had it
   site/explorer/failure-modes.json          failure-mode vocabulary, and hand tags and notes per trial
   ->
   experiments/left-out/runs.json            preview runs left out for going around the preview tool (scripts/audit_runs.py)
@@ -29,6 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import audit_runs  # noqa: E402
 
 JOBS = ROOT / "jobs"
+SIDE_EFFECTS = ROOT / "experiments" / "side-effects" / "runs.json"
 LEFT_OUT = ROOT / "experiments" / "left-out" / "runs.json"
 DATA = ROOT / "site" / "src" / "_data"
 RUN_FILES = ROOT / "site" / "src" / "assets" / "runs"
@@ -206,6 +208,7 @@ def main():
     trials.sort(key=lambda x: x[1].get("started_at") or "")
     counter, rows, bodies, models, left_out = {}, [], {}, {}, []
     version = "0.1"
+    checked_later = read_json(SIDE_EFFECTS, {}) or {}
     for tdir, r, task_id, condition in trials:
         t = tasks[task_id]
         cfg = r.get("config") or {}
@@ -258,6 +261,8 @@ def main():
             applicable += 1
             passed += ok
             ev[name] = [ok, sanitize(describe(v, task_id)) if isinstance(v, dict) else "no result"]
+        # What else on the page the answer changed (harness/side-effects.mjs): from the run's own verifier, else checked later
+        side = details.get("sideEffects") or checked_later.get(rid) or {}
         answer = read_json(tdir / "artifacts" / "app" / "answer.json")
         traj = read_json(tdir / "agent" / "trajectory.json")
         steps = steps_from_trajectory(traj)
@@ -272,11 +277,13 @@ def main():
             "tools": sum(1 for s in steps if s["k"] not in ("say",)) or None, "secs": secs,
             "previews": sum(1 for s in steps if s["k"] == "preview"), "looks": sum(1 for s in steps if s["k"] == "look"),
             "nosandbox": False, "submitted": answer is not None, "match": (answer or {}).get("match"), "steps": len(steps),
+            "side": side["count"] if side.get("checked") else None,
         })
         says = [s["t"] for s in steps if s["k"] == "say"]
         bodies.setdefault(job, {})[rid] = {
             "script": answer, "steps": steps, "report": says[-1] if says else None,
             "prompt": run_prompt(traj, condition, task_id),
+            **({"side": [{k: sanitize(v)[:80] for k, v in x.items()} for x in side["items"][:5]]} if side.get("count") else {}),
         }
 
     fm = read_json(FAILURE_MODES, {"modes": [], "tags": {}, "notes": {}})

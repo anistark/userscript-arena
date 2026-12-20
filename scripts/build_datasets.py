@@ -295,12 +295,15 @@ def build(task_dir: pathlib.Path, condition: str) -> pathlib.Path:
     )
     (tests / "test.sh").write_text(TEST_SH)
     ver = src["verifier"]
-    config = {"id": src["id"], "scorer": ver["scorer"], "scorerTask": ver["scorer_task"], "entry": ver["entry"], "events": ver["events"]}
+    config = {"id": src["id"], "scorer": ver["scorer"], "scorerTask": ver["scorer_task"], "entry": ver["entry"], "events": ver["events"],
+              # For the side-effects check: the page to compare, and anything it may change beyond what the reference answer does
+              "page": src["page"]["url"], "mayChange": src.get("side_effects", {}).get("may_change", [])}
     (tests / "task.json").write_text(json.dumps(config, indent=2) + "\n")
+    (tests / "reference.json").write_text(reference + "\n")
     scorers = [f"scorers/{ver['scorer']}.mjs"] + (["scorers/v0-entry.mjs", "scorers/v0.mjs"] if ver["entry"] else [])
     if ver["scorer"] == "module":
         scorers.append("lib/runner.mjs")
-    copy_harness(tests / "harness", ["verify.mjs", "lib/cdp.mjs", "lib/clipstub.mjs", "lib/match.mjs", *dict.fromkeys(scorers)])
+    copy_harness(tests / "harness", ["verify.mjs", "side-effects.mjs", "lib/cdp.mjs", "lib/clipstub.mjs", "lib/match.mjs", *dict.fromkeys(scorers)])
     if ver["scorer"] == "module":
         # The task's own checks (tasks/<id>/check.mjs), which scorers/module.mjs loads by task id
         (tests / "harness" / "checks").mkdir()

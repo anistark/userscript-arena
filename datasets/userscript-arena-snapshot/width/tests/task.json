@@ -9,5 +9,7 @@
     "scroll",
     "otherPage",
     "back"
-  ]
+  ],
+  "page": "https://en.wikipedia.org/wiki/Web_browser",
+  "mayChange": []
 }

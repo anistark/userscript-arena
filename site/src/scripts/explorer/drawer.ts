@@ -122,6 +122,10 @@ export function initDrawer(order: () => Run[]) {
       ["Screenshots viewed", r.looks],
       ["Steps", r.steps],
       ["Submitted", r.submitted ? "yes" : "no"],
+      [
+        "Rest of the page",
+        r.side === null ? "not checked" : r.side ? `${r.side} changed` : "left alone",
+      ],
       ...((): [string, string][] => {
         const m = MODEL[r.model];
         return m?.by
@@ -144,6 +148,7 @@ export function initDrawer(order: () => Run[]) {
   <div class="${NOTE}">${esc(M.notes[r.id] ?? "")}${tags.length ? `<div class="mt-2 flex flex-wrap gap-1">${badgesOf(r)}</div>` : ""}</div>
   <div><h3 class="${H3}">Request</h3><div class="${NOTE} font-semibold text-ink">“${esc(t?.request)}”</div></div>
   <div><h3 class="${H3}">Events</h3><table class="w-full border-separate border-spacing-0 text-sm [&_td]:border-b [&_td]:p-2 [&_td]:align-top"><tbody>${evRows}</tbody></table>${r.match ? `<p class="mt-2 text-[13px] text-mute">Match patterns: ${r.match.map((m) => `<code>${esc(m)}</code>`).join(", ")}</p>` : ""}</div>
+  ${r.side ? `<div id="sideBody"></div>` : ""}
   <div><div class="flex flex-wrap gap-1.5 border-b pb-2" role="tablist">${[
     ["steps", "Steps"],
     ["script", "Submitted script"],
@@ -159,6 +164,18 @@ export function initDrawer(order: () => Run[]) {
 
     const body = await loadRun(id);
     if (current !== id) return;
+    if (body?.side?.length) {
+      const more = (r.side ?? 0) - body.side.length;
+      byId("sideBody").innerHTML =
+        `<h3 class="${H3}">Side effects</h3><div class="${NOTE}"><p>Changed outside the edit the task asked for. A flag, not part of the score.</p><ul class="mt-2 grid gap-1 text-[13.5px]">${body.side
+          .map(
+            (x) =>
+              `<li><b class="text-amber">${esc(x.kind)}</b> <code>${esc(x.what)}</code> in <code>${esc(x.where)}</code>${x.text ? `: “${esc(x.text)}”` : ""}</li>`,
+          )
+          .join(
+            "",
+          )}</ul>${more > 0 ? `<p class="mt-1.5 text-[13px] text-mute">and ${more} more</p>` : ""}</div>`;
+    }
     const muted = (text: string) => `<p class="text-mute">${text}</p>`;
     const tabs: Record<string, () => string> = {
       steps: () =>

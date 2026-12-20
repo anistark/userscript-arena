@@ -8,5 +8,7 @@
     "scroll",
     "deepLink",
     "unseen"
-  ]
+  ],
+  "page": "https://meta.discourse.org/t/a-tour-of-how-the-widget-virtual-dom-code-in-discourse-works/40347",
+  "mayChange": []
 }

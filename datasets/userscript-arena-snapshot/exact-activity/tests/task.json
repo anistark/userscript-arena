@@ -11,5 +11,9 @@
     "inAppNav",
     "entry",
     "unseen"
+  ],
+  "page": "https://meta.discourse.org/latest",
+  "mayChange": [
+    ".block-topics__date"
   ]
 }

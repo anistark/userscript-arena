@@ -411,8 +411,31 @@ const findings = (() => {
   };
 })();
 
+/** The third gate: what the runs changed outside their edit (harness/side-effects.mjs). A flag, never part of the score.
+    Shares are over perfect runs, so they read as "of the edits that worked, how many left the rest alone" */
+const sideEffects = (() => {
+  const of = (own: Run[]) => {
+    const perfect = own.filter((r) => r.perfect && r.side !== null);
+    const clean = perfect.filter((r) => r.side === 0).length;
+    return { checked: perfect.length, clean, flagged: perfect.length - clean };
+  };
+  const all = of(runs);
+  return {
+    ...all,
+    /** Every checked run, perfect or not */
+    runs: runs.filter((r) => r.side !== null).length,
+    runsFlagged: runs.filter((r) => r.side).length,
+    models: models
+      .map((m) => ({ name: m.name, ...of(runs.filter((r) => r.model === m.id)) }))
+      .filter((m) => m.checked)
+      // Rounded down, so a model with a flag never reads 100%
+      .map((m) => ({ ...m, pct: Math.floor((m.clean / m.checked) * 100) })),
+  };
+})();
+
 export default {
   stages,
+  sideEffects,
   findings,
   durability,
   failureModes,

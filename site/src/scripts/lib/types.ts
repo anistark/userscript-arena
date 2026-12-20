@@ -98,6 +98,8 @@ export interface Run {
   submitted: boolean;
   match: string[] | null;
   steps: number;
+  /** How many elements outside the edit the script changed (harness/side-effects.mjs). Null: not checked */
+  side: number | null;
 }
 
 export interface Step {
@@ -116,12 +118,22 @@ export interface Step {
   shot?: string;
 }
 
+/** One element a script changed that the task didn't ask for */
+export interface SideEffect {
+  kind: "hidden" | "removed" | "reworded";
+  where: string;
+  what: string;
+  text: string;
+}
+
 export interface RunDetail {
   script: { match?: string[]; css?: string; js?: string } | null;
   steps: Step[];
   report: string | null;
   prompt: string | null;
   draftEvents?: Record<string, EventResult>;
+  /** The first few side effects, for a run that had any */
+  side?: SideEffect[];
 }
 
 /** What the leaderboard and the explorer's run list inline for their scripts */

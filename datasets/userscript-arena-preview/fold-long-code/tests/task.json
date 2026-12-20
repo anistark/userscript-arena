@@ -9,5 +9,9 @@
     "otherPage",
     "back",
     "unseen"
+  ],
+  "page": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise",
+  "mayChange": [
+    "pre"
   ]
 }

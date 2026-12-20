@@ -24,6 +24,10 @@ scorer_task = "exact-activity"
 entry = false
 events = ["after", "scroll", "timer", "reload", "inAppNav", "entry", "unseen"]
 
+[side_effects]
+# The sidebar's "latest topics" block is a topic list too: the reference leaves its short dates, but changing them is a fair reading
+may_change = [".block-topics__date"]
+
 [metadata]
 trap = "Discourse rewrites its short dates on a one-minute timer, adds rows as the list scrolls, and swaps lists in-app. A one-time rewrite of the dates reverts or misses rows."
 pass_rule = "Every rendered activity cell reads exactly the cell's latest-activity time as YYYY-MM-DD HH:MM in local time, after the timer, on rows loaded later and on lists reached in-app."

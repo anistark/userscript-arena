@@ -9,5 +9,7 @@
     "reload",
     "deepLink",
     "unseen"
-  ]
+  ],
+  "page": "https://meta.discourse.org/t/restore-process-cancelled-at-migrating-uploads-to-s3-step/123233",
+  "mayChange": []
 }

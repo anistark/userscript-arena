@@ -10,5 +10,9 @@
     "back",
     "unseen",
     "unseen2"
+  ],
+  "page": "https://en.wikipedia.org/wiki/Inception",
+  "mayChange": [
+    ".mw-heading:has(#Plot)"
   ]
 }

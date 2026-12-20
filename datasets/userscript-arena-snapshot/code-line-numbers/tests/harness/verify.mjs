@@ -1,13 +1,17 @@
 // Harbor verifier for a Userscript Arena task. Runs the task's scorer on the submitted bundle and writes the rewards.
 // Usage: node verify.mjs [--config task.json] [--answer /app/answer.json] [--out /logs/verifier]
 //
-// task.json: { "id", "scorer": "v0" | "pilot2" | "pilot3" | "module", "scorerTask", "entry": bool, "events": ["after", ...] }
+// task.json: { "id", "scorer": "v0" | "pilot2" | "pilot3" | "module", "scorerTask", "entry": bool, "events": ["after", ...],
+//              "page": the task's page, "mayChange": [CSS selectors the side-effects check allows] }
+// reference.json beside it is the task's reference answer, which tells the side-effects check what the task itself changes.
 // Writes to --out:
 //   reward.json   numbers only, as Harbor requires:
 //                   reward             1 if every applicable event passed (the durable edit rate counts these), else 0
 //                   event_share        share of applicable events passed (the dense reward)
 //                   events_passed, events_applicable, harness_error, and event.<name> = 1 or 0 per applicable event
-//   details.json  the scorer's full output, and why any event counted as failed
+//                   side_effect        1 if the answer changed the rest of the page, 0 if not, absent if that couldn't be checked.
+//                                      A flag only: it never changes the reward (harness/side-effects.mjs)
+//   details.json  the scorer's full output, why any event counted as failed, and what else on the page the answer changed
 //   answer.json   a copy of what was scored
 // Events the harness couldn't run fairly come back as pass: null. They're dropped, never counted as passes.
 import { spawnSync } from 'node:child_process';
@@ -34,6 +38,14 @@ const runScorer = (file, task) => {
     return null;
   }
   return JSON.parse(line);
+};
+
+const runSideEffects = () => {
+  const reference = join(dirname(args.config), 'reference.json');
+  if (!cfg.page || !existsSync(reference)) return { checked: false, why: 'The task has no page or reference answer to compare with' };
+  const r = spawnSync(process.execPath, [join(here, 'side-effects.mjs'), '--config', args.config, '--answer', args.answer, '--reference', reference], { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 300000 });
+  const line = (r.stdout || '').trim().split('\n').reverse().find((l) => l.startsWith('{'));
+  return line ? JSON.parse(line) : { checked: false, why: `The check printed no result (${r.signal || `exit ${r.status}`})` };
 };
 
 let res = {};
@@ -69,6 +81,10 @@ if (res.harnessError?.startsWith(FROZEN)) {
 }
 details.res = res;
 
+// Did it leave the rest of the page alone? A frozen page has nothing to compare.
+if (bundleOk) details.sideEffects = res.pageFrozen ? { checked: false, why: res.pageFrozen } : runSideEffects();
+const side = details.sideEffects;
+
 const rewards = {};
 let passed = 0;
 let applicable = 0;
@@ -89,9 +105,12 @@ const reward = {
   events_passed: passed,
   events_applicable: applicable,
   harness_error: harnessError,
+  ...(side?.checked ? { side_effect: side.count ? 1 : 0 } : {}),
   ...rewards,
 };
 writeFileSync(join(args.out, 'details.json'), `${JSON.stringify(details, null, 2)}\n`);
 writeFileSync(join(args.out, 'reward.json'), `${JSON.stringify(reward, null, 2)}\n`);
 console.log(`${cfg.id}: ${passed}/${applicable} events passed, reward ${reward.reward}`);
 for (const p of details.problems) console.log(`  ${p}`);
+if (side && !side.checked) console.log(`  Side effects not checked: ${side.why}`);
+else if (side?.count) console.log(`  Side effects: ${side.count} other elements changed (${Object.entries(side.kinds).map(([k, n]) => `${n} ${k}`).join(', ')})`);

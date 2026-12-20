@@ -24,6 +24,10 @@ scorer_task = "fold-long-code"
 entry = false
 events = ["after", "reload", "otherPage", "back", "unseen"]
 
+[side_effects]
+# The reference clips long code with a maximum height. Hiding the lines past the tenth does the same job
+may_change = ["pre"]
+
 [metadata]
 trap = "Each example's code is drawn inside the shadow root of an <mdn-code-example>, so page CSS can only clip the whole element, short examples included, and can't add a way to unfold. Long lines wrap, so line counts come from the text."
 pass_rule = "Every example over 15 lines shows at most 11 lines' worth of code and every shorter one shows whole. A real click on a show-more button in a folded example shows all of it."

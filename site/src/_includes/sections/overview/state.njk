@@ -107,7 +107,7 @@
 <h3 class="mt-[clamp(36px,5vw,56px)] mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-amber" aria-hidden="true"></span>Limitations and future work</h3>
 {#- Each tile links to its GitHub issue and opens with a small looping illustration of the limitation (the ill-* animations in
     main.css). The illustrations are decoration: each still reads when nothing moves. Closed issues come off this list.
-    lg spans make a 12-column bento of three rows: 4 and 8, then two rows of three tiles of 4. The rows read coverage,
+    lg spans make a 12-column bento of three rows: 4 and 8, three tiles of 4, then two of 6. The rows read coverage,
     then agents and samples, then what is checked.
     A short tile's illustration grows to fill its row -#}
 {%- set card = gap + " group text-ink no-underline transition-[border-color,background-color,translate,scale] duration-200 ease-strong hover:-translate-y-0.5 hover:border-amber hover:bg-raised/40 active:scale-[0.99]" -%}
@@ -212,7 +212,7 @@
   </a>
 
   {#- Audited, not enforced: the check sweeps a run's steps afterwards and flags the one that broke a rule -#}
-  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/5" rel="noopener" aria-label="{{ label('Claude runs audited, not enforced', 5) }}">
+  <a class="{{ card }} lg:col-span-6" href="{{ site.repo }}/issues/5" rel="noopener" aria-label="{{ label('Claude runs audited, not enforced', 5) }}">
     <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
       <div class="relative mx-3 my-2.5 h-6">
         <div class="absolute inset-x-0 top-1/2 h-px bg-line"></div>
@@ -229,7 +229,7 @@
   </a>
 
   {#- Durability across releases: the edit holds on today's site, the next release is unknown -#}
-  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/7" rel="noopener" aria-label="{{ label('Durability across releases untested', 7) }}">
+  <a class="{{ card }} lg:col-span-6" href="{{ site.repo }}/issues/7" rel="noopener" aria-label="{{ label('Durability across releases untested', 7) }}">
     <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
       <div class="relative mx-8 mt-2.5 mb-2 h-6">
         <div class="absolute inset-x-0 top-1/2 h-px bg-line"></div>
@@ -243,24 +243,6 @@
     <h4 class="{{ title }}">Durability across releases untested</h4>
     <p class="{{ note }}">Every check runs on the site as it is today. A drift check now scores the published answers again as the sites change, and its first run, days after scoring, moved 34 of 1,126 results. It has to run weekly before survival across releases can be reported.</p>
     {{ foot(7) }}
-  </a>
-
-  {#- Side effects: the edit is checked, the rest of the page is not compared -#}
-  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/9" rel="noopener" aria-label="{{ label('Side effects not checked', 9) }}">
-    <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">2</p><p class="{{ figLabel }}">of 3 gates measured on every run</p></div>
-    <div class="{{ stage }} grid flex-1 content-center gap-2" aria-hidden="true">
-      <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-1.5">
-        <div class="grid gap-1.5">
-          <div class="rounded-md border border-ok/50 bg-ok/15 px-2 py-1.5 text-ok">✓ the edit</div>
-          <div class="grid gap-1.5 rounded-md border border-dashed border-amber/50 p-2"><i class="{{ row }} w-[80%] bg-track"></i><i class="{{ row }} w-[55%] bg-track"></i></div>
-        </div>
-        <div class="grid place-items-center rounded-md border border-dashed border-amber/50 text-[15px] text-amber"><span class="animate-ill-blink">?</span></div>
-      </div>
-      <p class="flex flex-wrap justify-between gap-x-2"><span class="text-ok">checked</span><span class="text-amber">the rest: not compared</span></p>
-    </div>
-    <h4 class="{{ title }}">Side effects not checked</h4>
-    <p class="{{ note }}">The goal has three gates: the edit works, it survives change, and it leaves the rest of the page alone. The first two are scored on every run. The third isn't: a few tasks guard against one known side effect, and nothing compares the rest of the page before and after. A preservation check on every task would close it.</p>
-    {{ foot(9) }}
   </a>
 
 </div>

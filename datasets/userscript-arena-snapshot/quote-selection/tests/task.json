@@ -10,5 +10,7 @@
     "otherPage",
     "back",
     "unseen"
-  ]
+  ],
+  "page": "https://en.wikipedia.org/wiki/JavaScript",
+  "mayChange": []
 }

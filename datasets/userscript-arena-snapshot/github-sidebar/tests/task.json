@@ -11,5 +11,7 @@
     "rerender",
     "unseen",
     "entry"
-  ]
+  ],
+  "page": "https://github.com/greasemonkey/greasemonkey",
+  "mayChange": []
 }

@@ -9,5 +9,7 @@
     "reload",
     "entry",
     "unseen"
-  ]
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/issues/1934",
+  "mayChange": []
 }

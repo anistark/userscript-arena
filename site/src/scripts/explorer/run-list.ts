@@ -112,7 +112,9 @@ export function initRunList(onOpen: (id: string) => void) {
             ? r.perfect
             : F.out === "failed"
               ? !r.perfect
-              : firstFailed(r) === F.out)),
+              : F.out === "side"
+                ? r.perfect && !!r.side
+                : firstFailed(r) === F.out)),
     );
     const perfect = visible.filter((r) => r.perfect).length;
     const filtered = Object.values(F).some((v) => v.length);

@@ -10,5 +10,7 @@
     "reload",
     "otherPage",
     "unseen"
-  ]
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/blob/master/src/background/utils/requests.js",
+  "mayChange": []
 }

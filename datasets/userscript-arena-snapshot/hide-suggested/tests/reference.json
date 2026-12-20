@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": ".more-topics__container { display: none !important; }",
+  "js": ""
+}

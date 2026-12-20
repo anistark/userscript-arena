@@ -9,5 +9,7 @@
     "loadMore",
     "entry",
     "unseen"
-  ]
+  ],
+  "page": "https://github.com/microsoft/vscode/issues/348307",
+  "mayChange": []
 }
