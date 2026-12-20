@@ -1,4 +1,4 @@
-{%- from "components/ui.njk" import band, stat -%}
+{%- from "components/ui.njk" import band, count, stat -%}
 {%- set meta = derived.explorer.meta -%}
 {%- set h = derived.hero -%}
 {%- set f = derived.findings -%}
@@ -26,16 +26,16 @@
   {%- if h.runs %}
   <div class="hidden grid-cols-4 gap-3 nav:grid" aria-label="The runs in numbers">
     {%- for s in small %}
-    <div class="{{ card }} px-4 py-3.5">
+    <div class="{{ card }} stat-hover px-4 py-3.5">
       <p class="{{ cardLabel }}">{{ s[0] }}</p>
-      <b class="{{ smallNumber }} {{ s[3] }}">{{ s[1] }}</b>
+      {{ count(s[1], smallNumber + " " + s[3]) }}
       <p class="mt-2 text-xs text-mute">{{ s[2] }}</p>
     </div>
     {%- endfor %}
 
-    <div class="{{ card }} {{ 'col-span-2' if h.lift else 'col-span-4' }} p-5">
+    <div class="{{ card }} stat-hover {{ 'col-span-2' if h.lift else 'col-span-4' }} p-5">
       <p class="{{ cardLabel }}">Event checks</p>
-      <b class="{{ bigNumber }} text-amber">{{ h.checks }}</b>
+      {{ count(h.checks, bigNumber + " text-amber") }}
       <p class="mt-2.5 text-sm text-soft">{{ h.passedPct }}% passed, on {{ h.sites }}</p>
       <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true"><div class="h-full rounded-full bg-ok" style="width: {{ h.passedPct }}%"></div></div>
     </div>

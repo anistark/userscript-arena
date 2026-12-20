@@ -280,6 +280,82 @@
   }
 }
 
+/* Stat cards: a count of 10,000 or more is shown short (10.6K+). While its card (.stat-hover) or the number itself is
+   hovered or focused, the short form rolls up and out and the exact number rolls in, counting from the number the short
+   form stands for (--from) to the real one (--to). The count is a registered integer, so the browser animates it and a
+   hover that ends early runs back from where it was. Both forms share one grid cell: nothing around them moves. */
+@property --stat-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@layer components {
+  .stat-morph {
+    display: inline-grid;
+    border-radius: 6px;
+  }
+  .stat-morph > :is(.stat-short, .stat-exact) {
+    grid-area: 1 / 1;
+    transition: opacity 200ms ease;
+  }
+  /* The counter is set here, on the element that owns --stat-n: the property doesn't inherit, so ::after can't read it */
+  .stat-exact {
+    --stat-n: var(--to);
+    counter-reset: stat var(--stat-n);
+    opacity: 0;
+  }
+  .stat-exact::after {
+    content: counter(stat);
+  }
+  /* Keyboard focus, and a tap on a touch screen, which focuses the number */
+  .stat-morph:focus-visible .stat-short {
+    opacity: 0;
+  }
+  .stat-morph:focus-visible .stat-exact {
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.stat-hover:hover .stat-morph, .stat-morph:hover) .stat-short {
+      opacity: 0;
+    }
+    :is(.stat-hover:hover .stat-morph, .stat-morph:hover) .stat-exact {
+      opacity: 1;
+    }
+  }
+  /* The roll and the count are motion: with reduced motion the two forms only cross-fade, and the exact number is simply there */
+  @media (prefers-reduced-motion: no-preference) {
+    .stat-morph > .stat-short {
+      transition:
+        opacity 200ms var(--ease-strong),
+        transform 200ms var(--ease-strong);
+    }
+    .stat-morph > .stat-exact {
+      --stat-n: var(--from);
+      transform: translateY(0.25em);
+      transition:
+        opacity 200ms var(--ease-strong),
+        transform 200ms var(--ease-strong),
+        --stat-n 280ms var(--ease-strong);
+    }
+    .stat-morph:focus-visible > .stat-short {
+      transform: translateY(-0.25em);
+    }
+    .stat-morph:focus-visible > .stat-exact {
+      --stat-n: var(--to);
+      transform: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :is(.stat-hover:hover .stat-morph, .stat-morph:hover) > .stat-short {
+        transform: translateY(-0.25em);
+      }
+      :is(.stat-hover:hover .stat-morph, .stat-morph:hover) > .stat-exact {
+        --stat-n: var(--to);
+        transform: none;
+      }
+    }
+  }
+}
+
 /* A subtle shine for small stat cards: a faint diagonal sheen, a soft top highlight, and a slow light sweep on hover */
 @utility shine {
   position: relative;

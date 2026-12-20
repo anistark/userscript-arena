@@ -43,6 +43,19 @@ export default async function (eleventyConfig: EleventyConfig) {
   eleventyConfig.addFilter("json", (value: unknown) =>
     JSON.stringify(value).replaceAll("<", "\\u003c"),
   );
+  // A big count in short form for the stat cards: 10667 -> 10.6K+, 12000 -> 12K, 1250000 -> 1.2M+. Cut, not rounded,
+  // so a card never claims more than there is, and the plus says something was cut. Under 10,000 the number stays whole.
+  // compactBase is the number the short form stands for (10600): where the card's count to the exact number starts
+  const short = (value: unknown) => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || Math.abs(n) < 10_000) return { text: String(value), base: n };
+    const [div, unit] = Math.abs(n) >= 1_000_000 ? [1_000_000, "M"] : [1_000, "K"];
+    const shown = Math.trunc((n / div) * 10) / 10;
+    const base = Math.round(shown * div);
+    return { text: `${shown}${unit}${base === n ? "" : "+"}`, base };
+  };
+  eleventyConfig.addFilter("compact", (value: unknown) => short(value).text);
+  eleventyConfig.addFilter("compactBase", (value: unknown) => short(value).base);
   // Cache-busting query from the built file's contents
   eleventyConfig.addFilter("asset", (url: string) => {
     const hash = createHash("sha256")

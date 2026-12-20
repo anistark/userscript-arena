@@ -29,5 +29,15 @@
 </div>
 {% endmacro %}
 
+{#- A stat card's number. From 10,000 it is shown short (10.6K+), and counts up to the exact number while the number, or
+    an ancestor marked stat-hover, is hovered or focused (.stat-morph in main.css). Screen readers get the exact number -#}
+{% macro count(n, cls="") -%}
+{%- if n >= 10000 -%}
+<b class="{{ cls }}"><span class="stat-morph" tabindex="0" style="--from: {{ n | compactBase }}; --to: {{ n }}"><span class="stat-short" aria-hidden="true">{{ n | compact }}</span><span class="stat-exact" aria-hidden="true"></span><span class="sr-only">{{ n }}</span></span></b>
+{%- else -%}
+<b class="{{ cls }}">{{ n }}</b>
+{%- endif -%}
+{%- endmacro %}
+
 {#- A pill with a bold number -#}
-{% macro stat(n, label, size="lg") %}<span class="rounded-full border bg-panel text-soft {{ 'px-4 py-2 text-[15px]' if size == 'lg' else 'px-[15px] py-[7px] text-sm' }}"><b class="text-white tabular-nums">{{ n }}</b> {{ label }}</span>{% endmacro %}
+{% macro stat(n, label, size="lg") %}<span class="rounded-full border bg-panel text-soft {{ 'px-4 py-2 text-[15px]' if size == 'lg' else 'px-[15px] py-[7px] text-sm' }}"><b class="text-white tabular-nums">{{ n | compact }}</b> {{ label }}</span>{% endmacro %}
