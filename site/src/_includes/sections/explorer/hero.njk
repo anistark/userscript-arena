@@ -9,7 +9,7 @@
 {%- set small = [
   ["Runs", h.runs, "scored by event", "text-accent"],
   ["Tasks", h.tasks, "on " + h.siteCount + " sites", "text-ink"],
-  ["Models", h.models | length, "from " + f.families + " vendors", "text-ink"],
+  ["Models", h.modelCount, "from " + f.families + " vendors", "text-ink"],
   ["Fixes", h.fixes, h.checkerFixes + " checker, " + h.harnessFixes + " harness", "text-ink"]
 ] -%}
 {#- Wide screens: the intro on the left, a panel of numbers on the right. Narrower: the numbers as pills under the intro. -#}

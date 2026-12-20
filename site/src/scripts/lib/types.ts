@@ -7,6 +7,9 @@ export interface Model {
   /** A run reported from someone else's harness: their GitHub username, and the harness */
   by?: string;
   harness?: string;
+  /** The same model run here through a second agent: the id of the model's own entry, and the agent's name */
+  base?: string;
+  agentName?: string;
 }
 export interface Cond {
   name: string;

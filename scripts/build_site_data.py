@@ -115,6 +115,13 @@ OPEN_MODEL_NAMES = {
 }
 
 
+# The agent every model first ran in keeps the model's plain name: Harbor's terminus-2 for the OpenRouter models, Claude
+# Code for Claude. A model run through any other agent is its own entry, "Model · Agent", so the two never mix (#8)
+HOME_AGENTS = {"terminus-2", "claude-code", "claude-code-subagent"}
+AGENT_NAMES = {"opencode": "OpenCode", "goose": "Goose", "codex": "Codex", "gemini-cli": "Gemini CLI", "qwen-coder": "Qwen Code",
+               "mini-swe-agent": "mini-SWE-agent", "openhands": "OpenHands", "aider": "Aider"}
+
+
 def model_name(model_id):
     """anthropic/claude-opus-5-5 -> Opus 5.5, openrouter/z-ai/glm-5.4 -> GLM 5.4"""
     m = re.search(r"(opus|sonnet|haiku|fable)-(\d+)-(\d+)", model_id or "")
@@ -206,6 +213,13 @@ def main():
             mkey = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
             models.setdefault(mkey, {"id": mkey, "name": name, "full": model_id, "agent": reported.get("harness"),
                                      "by": reported.get("reported_by"), "harness": reported.get("harness")})
+        elif agent.get("name") and agent["name"] not in HOME_AGENTS:
+            # The same model in another agent: its own entry beside the model's, which `base` names
+            base = re.sub(r"[^a-z0-9]+", "-", model_name(model_id).lower()).strip("-")
+            agent_name = AGENT_NAMES.get(agent["name"], agent["name"])
+            name = f"{model_name(model_id)} · {agent_name}"
+            mkey = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            models.setdefault(mkey, {"id": mkey, "name": name, "full": model_id, "agent": agent["name"], "agentName": agent_name, "base": base})
         else:
             mkey = re.sub(r"[^a-z0-9]+", "-", model_name(model_id).lower()).strip("-")
             models.setdefault(mkey, {"id": mkey, "name": model_name(model_id), "full": model_id, "agent": agent.get("name")})

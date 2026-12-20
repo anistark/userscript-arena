@@ -268,5 +268,11 @@
     "kind": "harness",
     "title": "The audit follows the shell out of the task folder",
     "detail": "Each session run's steps are checked for anything outside its task folder. A relative path such as `ls ..` after a cd into that folder slipped past, since the command still named the folder. The audit now follows each cd and flags a `..` that leads out. Run over every collected run, it found 6 Sonnet 5.5 runs that reached the folder above, which all runs share. In four, a script run from the wrong folder wrote its output there and the run moved it back. Two of those overlapped in time, and each ended with its own answer, so all six stand. A grep for a word like chrome in a page no longer counts as network use in the snapshot condition."
+  },
+  {
+    "date": "2026-12-20",
+    "kind": "dataset",
+    "title": "Qwen4 35B A3B ran every task through a second agent, OpenCode",
+    "detail": "Until now each model ran in one agent: Claude in Claude Code, the open-weight models in Harbor's terminus-2. Qwen4 35B A3B has now also run all 49 tasks in both conditions through OpenCode, in the same Harbor containers and scored by the same checkers, one sample each. It is listed as its own entry, Qwen4 35B A3B · OpenCode, so the two agents never mix. Through OpenCode it was perfect on 12 of 49 tasks from the snapshot and 20 of 49 with the preview, against 15 and 26 through terminus-2. Ten tasks are perfect under both agents from the snapshot, and 18 with the preview. Nine OpenCode runs handed in no answer, against five: in eight of them one model reply came back empty and OpenCode ended the session there, where terminus-2 asks again. Three snapshot runs whose agent install timed out were run again. The model count stays at 11, since this is one model in two agents. With one sample per task this is a first look at what the agent adds, not a measurement (#8)."
   }
 ]

@@ -156,6 +156,8 @@ harbor run -p datasets/userscript-arena-preview -a codex -m <model> --ak disable
 
 `harbor agent schema <agent>` lists an agent's options. Turn off its own web search where it has one, so every agent works under the same rules.
 
+For an OpenRouter model in another agent, `just run-agent` wraps the same call, for example `just run-agent opencode preview qwen/qwen4-35b-a3b`. A model run through an agent other than `terminus-2` or Claude Code shows on the site as its own entry, such as "Qwen4 35B A3B · OpenCode".
+
 **Without an API key, from a Claude Code session.** `.claude/agents/` defines two subagent types, `arena-snapshot` and `arena-preview`, limited to the tools a Harbor task offers. In a Claude Code session in this repository:
 
 ```sh

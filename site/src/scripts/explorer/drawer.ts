@@ -129,7 +129,9 @@ export function initDrawer(order: () => Run[]) {
               ["Harness", m.harness ?? "n/a"],
               ["Reported by", `@${m.by}`],
             ]
-          : [];
+          : m?.agentName
+            ? [["Agent", m.agentName]]
+            : [];
       })(),
     ];
     const tags = TAGS[r.id] ?? [];

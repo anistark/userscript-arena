@@ -154,7 +154,7 @@
     {{ foot(6) }}
   </a>
 
-  {#- Thin coverage: agents down, models across. Only two of the six pairings have run -#}
+  {#- Thin coverage: agents down, models across. Two pairings have run in full, and one open-weight model in a second agent -#}
   <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/8" rel="noopener" aria-label="{{ label('Thin coverage outside Claude', 8) }}">
     <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ f.families }}</p><p class="{{ figLabel }}">model vendor{{ "" if f.families == 1 else "s" }}</p></div>
     {%- set ran = "grid h-5 place-items-center rounded-md border border-ok/50 bg-ok/15 text-ok" -%}
@@ -163,10 +163,11 @@
       <span></span><span class="text-center">Claude</span><span class="text-center">Open-weight</span>
       <span class="text-soft">Claude Code</span><span class="{{ ran }}">✓</span><span class="{{ open }}">?</span>
       <span class="text-soft">terminus-2</span><span class="{{ open }}" style="animation-delay: 400ms">?</span><span class="{{ ran }}">✓</span>
-      <span class="text-soft">Other agents</span><span class="{{ open }}" style="animation-delay: 800ms">?</span><span class="{{ open }}" style="animation-delay: 1200ms">?</span>
+      <span class="text-soft">OpenCode</span><span class="{{ open }}" style="animation-delay: 800ms">?</span><span class="{{ ran }}">1 of 7</span>
+      <span class="text-soft">Other agents</span><span class="{{ open }}" style="animation-delay: 1200ms">?</span><span class="{{ open }}" style="animation-delay: 1600ms">?</span>
     </div>
     <h4 class="{{ title }}">Thin coverage outside Claude</h4>
-    <p class="{{ note }}">The open-weight models all ran through one agent, terminus-2, and Claude only through Claude Code, so model and agent are mixed. Other agents are needed before the results generalize. Runs from any harness can now be reported, and they are scored here with the same checkers.</p>
+    <p class="{{ note }}">The open-weight models ran through terminus-2 and Claude only through Claude Code, so model and agent are mixed. One model, Qwen4 35B A3B, has now also run through a second agent, OpenCode. More models in more agents are needed before the results generalize. Runs from any harness can be reported, and they are scored here with the same checkers.</p>
     {{ foot(8) }}
   </a>
 

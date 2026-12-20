@@ -30,8 +30,12 @@ const MODEL_ORDER: Record<string, number> = {
   minimax: 10,
 };
 const modelRank = (id: string) => MODEL_ORDER[id] ?? MODEL_ORDER[id.split("-")[0] ?? id] ?? 99;
-/** Reported runs (someone else's harness) come after the models run here, even when the model is the same */
-const rankOf = (m: Meta["models"][number]) => (m.by ? 100 : modelRank(m.id));
+/** Reported runs (someone else's harness) come after the models run here, even when the model is the same.
+    A model run here through a second agent sits right under the model's own entry */
+const rankOf = (m: Meta["models"][number]) =>
+  m.by ? 100 : m.base ? modelRank(m.base) + 0.5 : modelRank(m.id);
+/** Distinct models: one model in two agents or harnesses is two entries and still one model */
+const modelCount = new Set(meta.models.map((m) => m.full.split("/").at(-1))).size;
 // The explorer's tables list models in meta order, so sort it here once
 meta.models.sort((a, b) => rankOf(a) - rankOf(b));
 const modelIndex: Record<string, number> = Object.fromEntries(meta.models.map((m, i) => [m.id, i]));
@@ -82,6 +86,7 @@ const passed = runs.reduce((s, r) => s + r.pass, 0);
 const hero = {
   runs: runs.length,
   tasks: meta.tasks.length,
+  modelCount,
   /** "Wikipedia, Discourse and GitHub", without a serial comma, as the site's copy writes lists */
   sites: listOf([...new Set(meta.tasks.map((t) => t.site))]),
   siteCount: new Set(meta.tasks.map((t) => t.site)).size,
@@ -375,7 +380,7 @@ export default {
   stats: [
     [runs.length, "runs"],
     [meta.tasks.length, "tasks"],
-    [new Set(runs.map((r) => r.model)).size, "models"],
+    [modelCount, "models"],
     [runs.reduce((s, r) => s + r.of, 0), "event checks"],
     [
       researchLog.filter((l) => l.kind === "checker" || l.kind === "harness").length,

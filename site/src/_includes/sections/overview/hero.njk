@@ -6,7 +6,7 @@
       <p class="mb-[30px] text-[clamp(1.25rem,2.3vw,1.8rem)] leading-[1.35] font-medium text-soft">A benchmark for AI page edits that have to keep working while the site reloads, scrolls, re-renders and navigates in-app.</p>
       <div class="grid grid-cols-4 gap-2.5 max-sm:grid-cols-2">
         {#- Counted from the run data at build time (_data/derived.ts) -#}
-        {%- for s in [[derived.hero.tasks, "tasks"], [derived.durability | length, "durability events"], [derived.failureModes, "failure modes"], [derived.hero.models | length, "models"]] %}
+        {%- for s in [[derived.hero.tasks, "tasks"], [derived.durability | length, "durability events"], [derived.failureModes, "failure modes"], [derived.hero.modelCount, "models"]] %}
         <div class="shine flex min-h-[124px] flex-col justify-between gap-3 rounded-[16px] border bg-panel px-4 pt-3.5 pb-3"><b class="block text-[clamp(2.4rem,3.6vw,3.25rem)] leading-none font-extrabold tracking-[-.035em] tabular-nums">{{ s[0] }}</b><span class="block w-full text-right text-[13.5px] leading-tight font-semibold text-soft">{{ s[1] }}</span></div>
         {%- endfor %}
       </div>

@@ -55,6 +55,14 @@
    "agent": "terminus-2"
   },
   {
+   "id": "qwen4-35b-a3b-opencode",
+   "name": "Qwen4 35B A3B · OpenCode",
+   "full": "qwen/qwen4-35b-a3b",
+   "agent": "opencode",
+   "agentName": "OpenCode",
+   "base": "qwen4-35b-a3b"
+  },
+  {
    "id": "qwen4-max",
    "name": "Qwen4 Max",
    "full": "qwen/qwen4-max",

@@ -8,7 +8,7 @@
         <p class="mb-2.5 text-sm font-semibold text-accent">See it for yourself</p>
         <h2 class="mb-3.5 text-[clamp(1.9rem,4vw,3.2rem)] leading-[1.08] font-extrabold tracking-[-.025em]">Every run is open to explore</h2>
         {%- if h.runs %}
-        <p class="text-[clamp(1.05rem,1.5vw,1.25rem)] text-soft">{{ h.runs }} runs across {{ h.tasks }} tasks and {{ h.models | length }} models, each scored on {{ h.checks }} event checks. Open any run for the exact request, the events it passed and failed, the script it handed in and every step it took.</p>
+        <p class="text-[clamp(1.05rem,1.5vw,1.25rem)] text-soft">{{ h.runs }} runs across {{ h.tasks }} tasks and {{ h.modelCount }} models, each scored on {{ h.checks }} event checks. Open any run for the exact request, the events it passed and failed, the script it handed in and every step it took.</p>
         {%- else %}
         <p class="text-[clamp(1.05rem,1.5vw,1.25rem)] text-soft">The {{ h.tasks }} tasks are ready in Harbor, and model runs are next. Each run will show the exact request, the events it passed and failed, the script it handed in and every step it took.</p>
         {%- endif %}
