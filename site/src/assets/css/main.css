@@ -44,10 +44,116 @@
   --breakpoint-wide: 1180px;
   --breakpoint-2xl: 1600px;
 
+  /* A strong ease-out for motion the reader watches: fast off the mark, long settle */
+  --ease-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
   --animate-rise: rise 0.35s ease both;
   /* Research goal: a pulse travels the gate track (16.667% to 83.333%, the three column centres) and each gate glows as it passes */
   --animate-gate-pulse: gate-pulse 5s linear infinite;
   --animate-gate-glow: gate-glow 5s ease-out infinite;
+  /* Limitation cards: small looping illustrations (sections/overview/state.njk). One 6s cycle, so a sweep and the marks it
+     passes stay in step: a mark at x% of the track reacts at x% of the cycle, set by its keyframes or an animation-delay */
+  --animate-ill-blink: ill-blink 2.4s ease-in-out infinite;
+  --animate-ill-sweep: ill-sweep 6s linear infinite;
+  --animate-ill-flip: ill-flip 6s ease-in-out infinite;
+  --animate-ill-flag: ill-flag 6s ease-out infinite;
+  --animate-ill-refuse: ill-refuse 6s ease-out infinite;
+  --animate-ill-allow: ill-allow 6s ease-out infinite;
+  /* An open slot or a question mark */
+  @keyframes ill-blink {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* A layer as wide as its track carries a dot from the left end to the right */
+  @keyframes ill-sweep {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    6%,
+    94% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+  /* Two stacked states trade places: the second one runs half a cycle behind */
+  @keyframes ill-flip {
+    0%,
+    42% {
+      opacity: 1;
+    }
+    50%,
+    92% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  /* A mark two thirds along the track shows up once the sweep has passed it */
+  @keyframes ill-flag {
+    0%,
+    64% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    69% {
+      opacity: 1;
+      transform: scale(1.6);
+    }
+    74%,
+    95% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+  /* Refused: a short shake and a red edge */
+  @keyframes ill-refuse {
+    0% {
+      transform: translateX(0);
+      border-color: var(--color-no);
+    }
+    3% {
+      transform: translateX(-3px);
+    }
+    6% {
+      transform: translateX(3px);
+    }
+    9% {
+      transform: translateX(-2px);
+    }
+    12% {
+      transform: translateX(0);
+      border-color: var(--color-no);
+    }
+    30%,
+    100% {
+      transform: translateX(0);
+      border-color: var(--color-line);
+    }
+  }
+  /* Let through: a green ring that fades out */
+  @keyframes ill-allow {
+    0% {
+      box-shadow: 0 0 0 0 rgb(70 201 139 / 0.55);
+    }
+    25%,
+    100% {
+      box-shadow: 0 0 0 8px rgb(70 201 139 / 0);
+    }
+  }
   @keyframes gate-pulse {
     0%,
     10% {
@@ -155,6 +261,37 @@
       color-mix(in oklab, var(--color-panel) 55%, transparent) 78%,
       transparent
     );
+  }
+}
+
+/* Current state cards: a card marked data-draw draws its data once when it scrolls into view. components/state-cards.ts sets
+   data-draw to "pending" (marks hidden) and then "in". Without it, or with reduced motion, the marks are simply there.
+   --i staggers the marks inside one card. */
+@layer components {
+  [data-draw="in"] :is(.draw-fill, .draw-x, .draw-slide) {
+    transition: transform 800ms var(--ease-strong) calc(var(--i, 0) * 70ms + 100ms);
+  }
+  [data-draw="in"] .draw-pop {
+    transition:
+      opacity 200ms ease calc(var(--i, 0) * 16ms),
+      transform 260ms var(--ease-strong) calc(var(--i, 0) * 16ms);
+  }
+  /* A bar's fill slides in from the left of its clipped track */
+  [data-draw="pending"] .draw-fill {
+    transform: translateX(-101%);
+  }
+  /* A range grows from the end its origin names */
+  [data-draw="pending"] .draw-x {
+    transform: scaleX(0);
+  }
+  /* A layer starts --from away and slides home */
+  [data-draw="pending"] .draw-slide {
+    transform: translateX(var(--from, 0));
+  }
+  /* A dot pops in */
+  [data-draw="pending"] .draw-pop {
+    opacity: 0;
+    transform: scale(0.6);
   }
 }
 
