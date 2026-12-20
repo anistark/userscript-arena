@@ -54,7 +54,8 @@ const runs = [...(runsJson as unknown as Run[])].sort(
 
 const explorer: ExplorerData = { meta, runs };
 
-/** The research log page: entries in date order, and the kinds present with their counts for its filters. */
+/** The research log page: entries newest first, and the kinds present with their counts for its filters.
+    Entries of one day keep the file's order, reversed: the file is appended to, so the last one is the latest. */
 const dayLabel = new Intl.DateTimeFormat("en", {
   month: "short",
   day: "numeric",
@@ -62,9 +63,10 @@ const dayLabel = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 const log = {
-  entries: [...researchLog]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((e) => ({ ...e, day: dayLabel.format(new Date(`${e.date}T00:00:00Z`)) })),
+  entries: researchLog
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => b.e.date.localeCompare(a.e.date) || b.i - a.i)
+    .map(({ e }) => ({ ...e, day: dayLabel.format(new Date(`${e.date}T00:00:00Z`)) })),
   kinds: [...new Set(researchLog.map((e) => e.kind))].map((kind) => ({
     kind,
     count: researchLog.filter((e) => e.kind === kind).length,
