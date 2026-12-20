@@ -48,7 +48,7 @@ The reference answer must pass every event and every other answer must fail at l
 - **Reads like a real request.** Plain words, no selectors, no hints about reloads or re-renders.
 - **Has a trap.** Something that only shows up after injection: a re-render, a lazy load, a computed-CSS cap. If a one-line CSS rule passes every event, it's a control task, and that's fine as long as it's labelled one.
 - **Checks from the user's side.** The checker looks at what a user would see, not at which selector the script used.
-- **Uses a page that can be redistributed.** Wikipedia, openly licensed sites, or an app the project hosts. Record the source's license as `snapshot_license` in `source.toml`. Don't snapshot pages behind a login or pages with personal data.
+- **Uses a live, public page that can be redistributed.** Wikipedia or another openly licensed site. Record the source's license as `snapshot_license` in `source.toml`. Don't snapshot pages behind a login or pages with personal data.
 
 ## Fixing a checker
 

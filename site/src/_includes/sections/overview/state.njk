@@ -107,7 +107,8 @@
 <h3 class="mt-[clamp(36px,5vw,56px)] mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-amber" aria-hidden="true"></span>Limitations and future work</h3>
 {#- Each tile links to its GitHub issue and opens with a small looping illustration of the limitation (the ill-* animations in
     main.css). The illustrations are decoration: each still reads when nothing moves. Closed issues come off this list.
-    lg spans make a 12-column bento of three uneven rows: 5 and 7, 7 and 5, 4 and 8. A short tile's illustration grows to fill its row -#}
+    lg spans make a 12-column bento of two rows: 4 and 8, then three tiles of 4. With two columns the last tile takes the full row.
+    A short tile's illustration grows to fill its row -#}
 {%- set card = gap + " group text-ink no-underline transition-[border-color,background-color,translate,scale] duration-200 ease-strong hover:-translate-y-0.5 hover:border-amber hover:bg-raised/40 active:scale-[0.99]" -%}
 {#- overflow-hidden: a sweep layer travels its own width, so it ends outside the stage -#}
 {%- set stage = "overflow-hidden rounded-xl border border-line/70 bg-bg/60 p-3 font-mono text-[11.5px] leading-tight text-mute" -%}
@@ -119,7 +120,7 @@
 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
 
   {#- Small task set: one square per task, then the empty slots more tasks and more sites would fill -#}
-  <a class="{{ card }} lg:col-span-5" data-draw href="{{ site.repo }}/issues/1" rel="noopener" aria-label="{{ label('Small task set', 1) }}">
+  <a class="{{ card }} lg:col-span-4" data-draw href="{{ site.repo }}/issues/1" rel="noopener" aria-label="{{ label('Small task set', 1) }}">
     <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ h.tasks }}</p><p class="{{ figLabel }}">tasks on {{ h.siteCount }} sites</p></div>
     <div class="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 text-[14px]" aria-hidden="true">
       {%- for s in f.sites %}
@@ -133,81 +134,6 @@
     {{ foot(1) }}
   </a>
 
-  {#- Limited reproducibility: the live page differs from run to run, a pinned copy would not -#}
-  <a class="{{ card }} lg:col-span-7" href="{{ site.repo }}/issues/2" rel="noopener" aria-label="{{ label('Limited reproducibility', 2) }}">
-    <div class="{{ stage }} grid min-h-36 flex-1 grid-cols-2 gap-3" aria-hidden="true">
-      <div class="flex flex-col gap-2">
-        <div class="flex flex-1 flex-col rounded-lg border border-line bg-panel p-2.5">
-          <div class="mb-2 flex gap-1"><i class="size-1.5 rounded-full bg-track"></i><i class="size-1.5 rounded-full bg-track"></i><i class="size-1.5 rounded-full bg-track"></i></div>
-          <div class="relative min-h-12 flex-1">
-            <div class="absolute inset-0 grid animate-ill-flip content-start gap-2"><i class="{{ row }} w-[80%] bg-track"></i><i class="{{ row }} w-[55%] bg-track"></i><i class="{{ row }} w-[70%] bg-track"></i></div>
-            <div class="absolute inset-0 grid animate-ill-flip content-start gap-2 opacity-0" style="animation-delay: -3s"><i class="{{ row }} w-[60%] bg-track"></i><i class="{{ row }} w-[90%] bg-amber/70"></i><i class="{{ row }} w-[40%] bg-track"></i><i class="{{ row }} w-[65%] bg-amber/70"></i></div>
-          </div>
-        </div>
-        <p class="flex flex-wrap justify-between gap-x-2 whitespace-nowrap"><span class="text-soft">Live page</span><span class="relative"><span class="animate-ill-flip">run 1</span><span class="absolute right-0 animate-ill-flip whitespace-nowrap text-amber opacity-0" style="animation-delay: -3s">run 2</span></span></p>
-      </div>
-      <div class="flex flex-col gap-2">
-        <div class="flex flex-1 flex-col rounded-lg border border-dashed border-ok/50 bg-panel p-2.5">
-          <div class="mb-2 flex gap-1"><i class="size-1.5 rounded-full bg-track"></i><i class="size-1.5 rounded-full bg-track"></i><i class="size-1.5 rounded-full bg-track"></i></div>
-          <div class="grid min-h-12 flex-1 content-start gap-2"><i class="{{ row }} w-[80%] bg-track"></i><i class="{{ row }} w-[55%] bg-track"></i><i class="{{ row }} w-[70%] bg-track"></i></div>
-        </div>
-        <p class="flex flex-wrap justify-between gap-x-2 whitespace-nowrap"><span class="text-soft">Pinned copy</span><span class="text-ok">every run</span></p>
-      </div>
-    </div>
-    <h4 class="{{ title }}">Limited reproducibility</h4>
-    <p class="{{ note }}">Live pages change between runs and rate-limit heavy use. Pinned, self-hosted environments would let every run see the same page.</p>
-    {{ foot(2) }}
-  </a>
-
-  {#- Thin coverage: agents down, models across. Only two of the six pairings have run -#}
-  <a class="{{ card }} lg:col-span-7" href="{{ site.repo }}/issues/8" rel="noopener" aria-label="{{ label('Thin coverage outside Claude', 8) }}">
-    <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ f.families }}</p><p class="{{ figLabel }}">model vendor{{ "" if f.families == 1 else "s" }}</p></div>
-    {%- set ran = "grid h-5 place-items-center rounded-md border border-ok/50 bg-ok/15 text-ok" -%}
-    {%- set open = "grid h-5 animate-ill-blink place-items-center rounded-md border border-dashed border-amber/50 text-amber opacity-70" -%}
-    <div class="{{ stage }} grid grid-cols-[auto_1fr_1fr] items-center gap-x-2 gap-y-1.5" aria-hidden="true">
-      <span></span><span class="text-center">Claude</span><span class="text-center">Open-weight</span>
-      <span class="text-soft">Claude Code</span><span class="{{ ran }}">✓</span><span class="{{ open }}">?</span>
-      <span class="text-soft">terminus-2</span><span class="{{ open }}" style="animation-delay: 400ms">?</span><span class="{{ ran }}">✓</span>
-      <span class="text-soft">Other agents</span><span class="{{ open }}" style="animation-delay: 800ms">?</span><span class="{{ open }}" style="animation-delay: 1200ms">?</span>
-    </div>
-    <h4 class="{{ title }}">Thin coverage outside Claude</h4>
-    <p class="{{ note }}">The open-weight models all ran through one agent, terminus-2, and Claude only through Claude Code, so model and agent are mixed. Other agents are needed before the results generalize. Runs from any harness can now be reported, and they are scored here with the same checkers.</p>
-    {{ foot(8) }}
-  </a>
-
-  {#- Audited, not enforced: the check sweeps a run's steps afterwards and flags the one that broke a rule -#}
-  <a class="{{ card }} lg:col-span-5" href="{{ site.repo }}/issues/5" rel="noopener" aria-label="{{ label('Claude runs audited, not enforced', 5) }}">
-    <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
-      <div class="relative mx-3 my-2.5 h-6">
-        <div class="absolute inset-x-0 top-1/2 h-px bg-line"></div>
-        <div class="absolute inset-0 flex items-center justify-between">
-          {%- for i in range(7) %}<span class="relative size-2.5 rounded-full bg-track">{% if i == 4 %}<span class="absolute inset-0 animate-ill-flag rounded-full bg-no shadow-[0_0_0_3px_rgb(255_107_94/0.3)]"></span>{% endif %}</span>{% endfor %}
-        </div>
-        <div class="absolute inset-0 animate-ill-sweep"><span class="absolute top-1/2 left-0 size-6 -translate-1/2 rounded-full border-2 border-amber bg-amber/10"></span></div>
-      </div>
-      <p class="flex justify-between gap-2"><span>steps of a run</span><span class="text-amber">audit, after the run</span></p>
-    </div>
-    <h4 class="{{ title }}">Claude runs audited, not enforced</h4>
-    <p class="{{ note }}">The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the network rules. Claude Code in the same containers would close the gap. Runs reported from other harnesses are audited from their trajectories too.</p>
-    {{ foot(5) }}
-  </a>
-
-  {#- Durability across releases: the edit holds on today's site, the next release is unknown -#}
-  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/7" rel="noopener" aria-label="{{ label('Durability across releases untested', 7) }}">
-    <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
-      <div class="relative mx-8 mt-2.5 mb-2 h-6">
-        <div class="absolute inset-x-0 top-1/2 h-px bg-line"></div>
-        <div class="absolute inset-y-0 right-0 left-1/2 animate-ill-sweep [animation-duration:3s]"><span class="absolute top-1/2 left-0 size-2 -translate-1/2 rounded-full bg-ok shadow-[0_0_8px_rgb(70_201_139/0.7)]"></span></div>
-        <span class="absolute top-1/2 left-0 size-2.5 -translate-1/2 rounded-full bg-track"></span>
-        <span class="absolute top-1/2 left-1/2 grid size-5 -translate-1/2 place-items-center rounded-full bg-ok text-[11px] font-bold text-bg">✓</span>
-        <span class="absolute top-1/2 left-full grid size-5 -translate-1/2 place-items-center rounded-full border border-dashed border-amber bg-bg text-[11px] text-amber"><span class="animate-ill-blink">?</span></span>
-      </div>
-      <p class="grid grid-cols-3 gap-2"><span>last release</span><span class="text-center text-ok">today: edit holds</span><span class="text-right text-amber">next release</span></p>
-    </div>
-    <h4 class="{{ title }}">Durability across releases untested</h4>
-    <p class="{{ note }}">Every check runs on the site as it is today. Whether an edit survives the site's next release is still open.</p>
-    {{ foot(7) }}
-  </a>
   {#- Held-out pages: a preview request reaches the task page and is refused at the unseen ones. All three are graded -#}
   <a class="{{ card }} lg:col-span-8" href="{{ site.repo }}/issues/6" rel="noopener" aria-label="{{ label('Held-out pages, in part', 6) }}">
     <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ h.heldOutTasks }}</p><p class="{{ figLabel }}">of {{ h.tasks }} tasks hold out their unseen pages</p></div>
@@ -226,6 +152,56 @@
     <h4 class="{{ title }}">Held-out pages, in part</h4>
     <p class="{{ note }}">The preview tool refuses the pages each task's unseen event grades on, and no earlier run had previewed them. The first checks still run on the page the model can preview, and in the preview condition an agent could still fetch a held-out page's HTML. Grading every event on held-out pages would close both.</p>
     {{ foot(6) }}
+  </a>
+
+  {#- Thin coverage: agents down, models across. Only two of the six pairings have run -#}
+  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/8" rel="noopener" aria-label="{{ label('Thin coverage outside Claude', 8) }}">
+    <div class="flex items-end gap-2.5"><p class="{{ big }} text-amber">{{ f.families }}</p><p class="{{ figLabel }}">model vendor{{ "" if f.families == 1 else "s" }}</p></div>
+    {%- set ran = "grid h-5 place-items-center rounded-md border border-ok/50 bg-ok/15 text-ok" -%}
+    {%- set open = "grid h-5 animate-ill-blink place-items-center rounded-md border border-dashed border-amber/50 text-amber opacity-70" -%}
+    <div class="{{ stage }} grid grid-cols-[auto_1fr_1fr] items-center gap-x-2 gap-y-1.5" aria-hidden="true">
+      <span></span><span class="text-center">Claude</span><span class="text-center">Open-weight</span>
+      <span class="text-soft">Claude Code</span><span class="{{ ran }}">✓</span><span class="{{ open }}">?</span>
+      <span class="text-soft">terminus-2</span><span class="{{ open }}" style="animation-delay: 400ms">?</span><span class="{{ ran }}">✓</span>
+      <span class="text-soft">Other agents</span><span class="{{ open }}" style="animation-delay: 800ms">?</span><span class="{{ open }}" style="animation-delay: 1200ms">?</span>
+    </div>
+    <h4 class="{{ title }}">Thin coverage outside Claude</h4>
+    <p class="{{ note }}">The open-weight models all ran through one agent, terminus-2, and Claude only through Claude Code, so model and agent are mixed. Other agents are needed before the results generalize. Runs from any harness can now be reported, and they are scored here with the same checkers.</p>
+    {{ foot(8) }}
+  </a>
+
+  {#- Audited, not enforced: the check sweeps a run's steps afterwards and flags the one that broke a rule -#}
+  <a class="{{ card }} lg:col-span-4" href="{{ site.repo }}/issues/5" rel="noopener" aria-label="{{ label('Claude runs audited, not enforced', 5) }}">
+    <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
+      <div class="relative mx-3 my-2.5 h-6">
+        <div class="absolute inset-x-0 top-1/2 h-px bg-line"></div>
+        <div class="absolute inset-0 flex items-center justify-between">
+          {%- for i in range(7) %}<span class="relative size-2.5 rounded-full bg-track">{% if i == 4 %}<span class="absolute inset-0 animate-ill-flag rounded-full bg-no shadow-[0_0_0_3px_rgb(255_107_94/0.3)]"></span>{% endif %}</span>{% endfor %}
+        </div>
+        <div class="absolute inset-0 animate-ill-sweep"><span class="absolute top-1/2 left-0 size-6 -translate-1/2 rounded-full border-2 border-amber bg-amber/10"></span></div>
+      </div>
+      <p class="flex justify-between gap-2"><span>steps of a run</span><span class="text-amber">audit, after the run</span></p>
+    </div>
+    <h4 class="{{ title }}">Claude runs audited, not enforced</h4>
+    <p class="{{ note }}">The Claude runs were checked for browser and network use after the fact, and rule breakers were excluded. The open-weight runs ran in Harbor's containers, which enforce the network rules. Claude Code in the same containers would close the gap. Runs reported from other harnesses are audited from their trajectories too.</p>
+    {{ foot(5) }}
+  </a>
+
+  {#- Durability across releases: the edit holds on today's site, the next release is unknown -#}
+  <a class="{{ card }} sm:col-span-2 lg:col-span-4" href="{{ site.repo }}/issues/7" rel="noopener" aria-label="{{ label('Durability across releases untested', 7) }}">
+    <div class="{{ stage }} grid flex-1 content-center" aria-hidden="true">
+      <div class="relative mx-8 mt-2.5 mb-2 h-6">
+        <div class="absolute inset-x-0 top-1/2 h-px bg-line"></div>
+        <div class="absolute inset-y-0 right-0 left-1/2 animate-ill-sweep [animation-duration:3s]"><span class="absolute top-1/2 left-0 size-2 -translate-1/2 rounded-full bg-ok shadow-[0_0_8px_rgb(70_201_139/0.7)]"></span></div>
+        <span class="absolute top-1/2 left-0 size-2.5 -translate-1/2 rounded-full bg-track"></span>
+        <span class="absolute top-1/2 left-1/2 grid size-5 -translate-1/2 place-items-center rounded-full bg-ok text-[11px] font-bold text-bg">✓</span>
+        <span class="absolute top-1/2 left-full grid size-5 -translate-1/2 place-items-center rounded-full border border-dashed border-amber bg-bg text-[11px] text-amber"><span class="animate-ill-blink">?</span></span>
+      </div>
+      <p class="grid grid-cols-3 gap-2"><span>last release</span><span class="text-center text-ok">today: edit holds</span><span class="text-right text-amber">next release</span></p>
+    </div>
+    <h4 class="{{ title }}">Durability across releases untested</h4>
+    <p class="{{ note }}">Every check runs on the site as it is today. Whether an edit survives the site's next release is still open.</p>
+    {{ foot(7) }}
   </a>
 
 </div>

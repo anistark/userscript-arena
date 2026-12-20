@@ -55,7 +55,6 @@
      passes stay in step: a mark at x% of the track reacts at x% of the cycle, set by its keyframes or an animation-delay */
   --animate-ill-blink: ill-blink 2.4s ease-in-out infinite;
   --animate-ill-sweep: ill-sweep 6s linear infinite;
-  --animate-ill-flip: ill-flip 6s ease-in-out infinite;
   --animate-ill-flag: ill-flag 6s ease-out infinite;
   --animate-ill-refuse: ill-refuse 6s ease-out infinite;
   --animate-ill-allow: ill-allow 6s ease-out infinite;
@@ -82,20 +81,6 @@
     100% {
       transform: translateX(100%);
       opacity: 0;
-    }
-  }
-  /* Two stacked states trade places: the second one runs half a cycle behind */
-  @keyframes ill-flip {
-    0%,
-    42% {
-      opacity: 1;
-    }
-    50%,
-    92% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
     }
   }
   /* A mark two thirds along the track shows up once the sweep has passed it */

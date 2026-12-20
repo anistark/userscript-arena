@@ -22,6 +22,6 @@ You may share and adapt it for any purpose, commercial included, as long as you 
 | meta.discourse.org | author-highlight, dates, hide-suggested, jump | The site's terms of service. The posts belong to their authors. Check those terms before redistributing the snapshots outside this project. |
 | GitHub | github-sidebar | A GitHub page. The repository shown, greasemonkey/greasemonkey, is MIT licensed. GitHub's own page markup is GitHub's. |
 
-New tasks should use pages whose content can be redistributed: Wikipedia, openly licensed sites, or apps the project hosts itself. See [CONTRIBUTING.md](CONTRIBUTING.md).
+New tasks should use live, public pages whose content can be redistributed: Wikipedia or other openly licensed sites. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 This is a summary to make reuse easy, not legal advice. The license texts linked above are what apply.

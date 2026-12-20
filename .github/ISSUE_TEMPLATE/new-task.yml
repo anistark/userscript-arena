@@ -30,7 +30,6 @@ body:
       description: The snapshot keeps the page's own license. See DATA_LICENSE.md.
       options:
         - Yes, openly licensed (for example Wikipedia, CC BY-SA)
-        - Yes, an app the project hosts
         - Not sure
     validations:
       required: true

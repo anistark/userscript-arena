@@ -12,7 +12,7 @@
   ["Reward bugs found so far", "Six checker bugs in two days, four of them penalizing legitimate answers that worked differently from the reference: CSS-drawn text, pinned copies of headings, zero-size text. A policy trained on the first checkers would have learned to avoid correct techniques."],
   ["Exploits to guard against", "Previewing the exact held-out page the checker uses, hiding neighbouring UI to win a width check, and self-reports that claim tests the tools don’t reproduce. One run turned its own sandbox off when a tool failed. The preview tool now refuses each task's held-out pages, and a preservation check is on the plan."],
   ["What a good policy does", "Measures before it edits, finds the hidden constraint, tests the hard case rather than the visible one, scopes its match to the whole app, and hands in what it tested. The preview runs separate models mostly on that habit."],
-  ["Not yet modelled", "The app’s next version, prompt injection planted in the page, point-at-it requests and multi-turn chains. These are v1 tracks on self-hosted apps, where the environment can be reset and versioned."]
+  ["Not yet modelled", "The app’s next version, prompt injection planted in the page, point-at-it requests and multi-turn chains."]
 ] -%}
 {% call band("env", "", "Reading the benchmark as an environment", "Each task is a short episode with a verifiable reward and no judge model. These are the parts that matter if you want to train or evaluate a policy on it.", "md", false) %}
 <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3">
