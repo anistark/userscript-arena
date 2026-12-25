@@ -14,20 +14,22 @@ const runsJson = readJson("./runs.json");
 
 const meta = metaJson as unknown as Meta;
 const researchLog = researchLogJson as LogEntry[];
-/** Claude first, then the open-weight models. Keyed by family (opus-5-5 -> opus), or by the
-    whole id where one family has two models */
+/** Claude first, then the open-weight models. Keyed by family (haiku-5-5 -> haiku), or by the
+    whole id where one family has two models. A family's newer model comes first */
 const MODEL_ORDER: Record<string, number> = {
-  opus: 0,
-  fable: 1,
-  haiku: 2,
-  sonnet: 3,
-  "glm-5-4": 4,
-  "qwen4-max": 5,
-  "qwen4-35b-a3b": 6,
-  "deepseek-v4-pro": 7,
-  "deepseek-v4-1-flash": 8,
-  kimi: 9,
-  minimax: 10,
+  "opus-5-6": 0,
+  "opus-5-5": 1,
+  fable: 2,
+  haiku: 3,
+  "sonnet-5-6": 4,
+  "sonnet-5-5": 5,
+  "glm-5-4": 6,
+  "qwen4-max": 7,
+  "qwen4-35b-a3b": 8,
+  "deepseek-v4-pro": 9,
+  "deepseek-v4-1-flash": 10,
+  kimi: 11,
+  minimax: 12,
 };
 const modelRank = (id: string) => MODEL_ORDER[id] ?? MODEL_ORDER[id.split("-")[0] ?? id] ?? 99;
 /** Reported runs (someone else's harness) come after the models run here, even when the model is the same.

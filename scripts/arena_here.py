@@ -15,6 +15,7 @@ folder that stands in for the task's /app. Harbor then scores it through scripts
 The work folder is outside the repo. collect maps it back to /app in the trajectory, and lists any tool call that
 reached outside it, so a run that looked at the repo (answers, checkers) can be thrown out.
 """
+import functools
 import json
 import os
 import pathlib
@@ -33,7 +34,9 @@ RUNS = ROOT / "runs"
 WORK = pathlib.Path(os.environ.get("ARENA_WORK") or pathlib.Path(tempfile.gettempdir()) / "userscript-arena-work")
 # Claude Code keeps session transcripts under its config dir: CLAUDE_CONFIG_DIR if set, else ~/.claude
 PROJECTS = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude").expanduser() / "projects"
-MODELS = ("opus", "sonnet", "haiku", "fable")
+# Name in the group folder -> the model a run must have used. Claude Code's opus and sonnet aliases move to each new
+# release, so those names carry the version. Groups named plain opus or sonnet are Opus 5.5 and Sonnet 5.5, made before 5.6
+MODELS = {"opus-5-6": "claude-opus-5-6", "sonnet-5-6": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5", "fable": "claude-fable-5-2"}
 HARBOR_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "Bash", "NotebookEdit", "TodoWrite", "ToolSearch"}
 PREVIEW_WRAPPER = """#!/bin/bash
 # The preview tool, capped at 20 calls per run and refusing the task's held-out pages, as in the Harbor task
@@ -97,8 +100,9 @@ def stage(condition, model, task, sample):
         print(text)
 
 
+@functools.cache
 def first_prompt(path):
-    """The first user message of a subagent transcript."""
+    """The first user message of a subagent transcript, read once per process: collect-all looks through all of them for each run."""
     with open(path) as f:
         for line in f:
             try:
@@ -259,6 +263,11 @@ def collect(group, task, agent_id):
                 if step is not None:
                     step.setdefault("observation", {"results": []})["results"].append(
                         {"source_call_id": b["tool_use_id"], "content": to_app(text_parts(b.get("content")))})
+    # An alias can point at another release, and a run can fall back to another model partway: neither is a run of this model
+    want = MODELS.get(st["model"])
+    used = {s["model_name"] for s in steps if s.get("model_name") and s["model_name"] != "<synthetic>"}
+    if want and any(not m.startswith(want) for m in used):
+        sys.exit(f"Not collected: {group}/{task} was staged for {want} but used {', '.join(sorted(used))}")
     for i, s in enumerate(steps, 1):
         s["step_id"] = i
     calls = [c for s in steps for c in s.get("tool_calls", [])]

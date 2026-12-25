@@ -49,6 +49,12 @@
    "agent": "claude-code-subagent"
   },
   {
+   "id": "opus-5-6",
+   "name": "Opus 5.6",
+   "full": "claude-opus-5-6",
+   "agent": "claude-code-subagent"
+  },
+  {
    "id": "qwen4-35b-a3b",
    "name": "Qwen4 35B A3B",
    "full": "qwen/qwen4-35b-a3b",
@@ -72,6 +78,12 @@
    "id": "sonnet-5-5",
    "name": "Sonnet 5.5",
    "full": "claude-sonnet-5-5",
+   "agent": "claude-code-subagent"
+  },
+  {
+   "id": "sonnet-5-6",
+   "name": "Sonnet 5.6",
+   "full": "claude-sonnet-5-6",
    "agent": "claude-code-subagent"
   }
  ],

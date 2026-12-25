@@ -6,7 +6,7 @@ The tasks are packaged in [Harbor](https://harborframework.com) format. The resu
 
 ## At a glance
 
-As of Dec 17, 2026:
+As of Dec 26, 2026:
 
 | | |
 |---|---|
@@ -14,9 +14,9 @@ As of Dec 17, 2026:
 | Controls | 2 of the 49, with no trap by design |
 | Events | 280 across the tasks, 4 to 9 per task |
 | Conditions | 2: snapshot (a saved copy of the page) and preview (the copy plus a tool that tests on the live page) |
-| Models | 11: 4 Claude models and 7 open-weight models |
-| Runs scored | 1,183 of 1,206 (the other 23 are left out of the results) |
-| Events scored | 6,870 across those runs |
+| Models | 13: 6 Claude models and 7 open-weight models |
+| Runs scored | 2,497 (runs that broke their condition's rules are left out) |
+| Events scored | 14,187 across those runs |
 | Runs per task | 1 to 3 for each model and condition. The leaderboard gives each rate a 95% range |
 | Reference answers | 98 oracle trials, one per task and condition, all passing |
 
@@ -127,7 +127,7 @@ One trial of one task. The arguments go in order: condition (`snapshot` or `prev
 ### 3. A full run
 
 ```sh
-just run preview anthropic/claude-opus-5-5 "*" 3
+just run preview anthropic/claude-opus-5-6 "*" 3
 ```
 
 Every task, three samples each: 147 trials. Keep trials at once to 8 or fewer. GitHub and Discourse throttle more browsers than that, and a check whose page never loads is left out, so a throttled run tells you less.
@@ -164,7 +164,7 @@ For an OpenRouter model in another agent, `just run-agent` wraps the same call, 
 just here-stage snapshot haiku width 1
 ```
 
-That sets up a run folder and prints the prompt. Ask Claude to run the prompt with an `arena-snapshot` subagent on that model (`opus`, `sonnet`, `haiku` or `fable`). When it's done:
+That sets up a run folder and prints the prompt. Ask Claude to run the prompt with an `arena-snapshot` subagent on that model. The model names are `opus-5-6`, `sonnet-5-6`, `haiku` and `fable`, and the subagent's model is the family: `opus` for `opus-5-6`. When it's done:
 
 ```sh
 just here-collect snapshot-haiku-s1 width
@@ -174,7 +174,7 @@ just here-collect snapshot-haiku-s1 width
 just here-score snapshot-haiku-s1
 ```
 
-`here-collect` finds the subagent's transcript under Claude Code's config folder (`CLAUDE_CONFIG_DIR` if set, else `~/.claude`). It turns the transcript into an ATIF trajectory and lists every tool call that reached outside the run folder. `here-score` scores the group in Harbor, so the results are the same kind of trial as `just run`'s. A session run isn't in a container, so the snapshot condition's no-network rule is checked after the run rather than enforced. Leave out runs the audit flags, as the published results do.
+`here-collect` finds the subagent's transcript under Claude Code's config folder (`CLAUDE_CONFIG_DIR` if set, else `~/.claude`). It stops if the run used another model than the one it was staged for. It turns the transcript into an ATIF trajectory and lists every tool call that reached outside the run folder. `here-score` scores the group in Harbor, so the results are the same kind of trial as `just run`'s. A session run isn't in a container, so the snapshot condition's no-network rule is checked after the run rather than enforced. Leave out runs the audit flags, as the published results do.
 
 ### 4. Look at the results
 

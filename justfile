@@ -73,7 +73,7 @@ oracle condition="snapshot":
 
 # Tasks: run Claude Code on a dataset in Harbor. Arguments go in order: condition model [tasks] [samples] [budget] [concurrent]
 #   just run snapshot anthropic/claude-haiku-5-5 "width*"      one trial on one task
-#   just run preview anthropic/claude-opus-5-5 "*" 3           every task, three samples each
+#   just run preview anthropic/claude-opus-5-6 "*" 3           every task, three samples each
 # Needs ANTHROPIC_API_KEY in .env (gitignored). Web search and fetch are off: they run on Anthropic's servers,
 # outside the task's network rules, and could reach the live page. budget caps each trial's spend in USD.
 run condition model tasks="*" samples="1" budget="2" concurrent="4":
