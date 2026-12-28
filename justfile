@@ -130,6 +130,10 @@ audit *args:
 status *args:
     @python3 -I scripts/run_status.py {{ args }}
 
+# Runs: the facts for a status update, today's figures and what changed since a date (default: 7 days), e.g. just status-update --since 2026-12-26
+status-update *args:
+    @node scripts/status_update.mjs {{ args }}
+
 # Runs from a Claude Code session, scored in Harbor (scripts/arena_here.py): stage, a subagent does it, collect, score.
 
 # Runs: set up a run folder and print the subagent's prompt, e.g. just here-stage snapshot haiku width 1

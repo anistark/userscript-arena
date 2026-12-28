@@ -148,6 +148,8 @@ There is no spend cap per trial, so set a credit limit on the OpenRouter key. A 
 
 **Checking on runs.** `just status` lists what is running, queued and recently finished in `jobs/`, with each model's trials done and waiting, its results so far and an expected end time. `--json` prints the same data. In Claude Code, the `run-status` skill (`/run-status`) shows it as a visual in the chat.
 
+**Status updates.** `just status-update --since 2026-12-26` prints today's figures as the site computes them and what changed since that day. In Claude Code, the `status-update` skill (`/status-update`) turns them into a short message for Discord.
+
 **Other agents and models.** `just run` uses Harbor's Claude Code agent. For any other agent Harbor supports, call Harbor directly:
 
 ```sh
