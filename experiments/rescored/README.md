@@ -23,3 +23,17 @@ Some answers were scored once more, under the rules above:
 
 - **issue-age:** all of them, because the CSS problem was found after the first pass. Then the four answers that reload the list themselves, and three where a page didn't load.
 - **jump:** seven answers and the reference, where a page didn't load or the key was pressed before any post was on the page. The forum then limited our requests during that second scoring, so the whole batch was scored again after a pause, one at a time, the passes included.
+
+## Dec 28, 2026, second round
+
+- **copy-with-source:** only copies made by the script itself were recorded, so an answer that changes the code just before MDN's own Copy button copies it was marked as copying nothing. The page's copies are now recorded in the same log, in order, and the last copy after the click is graded. The checker also waits until a button works (MDN fills in what it copies a little after drawing it) and holds still, and clicks again if the page moved under the click.
+- **fold-references:** the task asks for the References list, but the checker wanted every list folded, separate notes included. Now the article's longest list has to fold, and a notes list may be folded or left alone. Three more mistakes are fixed: a list hidden with `hidden="until-found"` or `content-visibility` was read as open, an address that names an entry (left by the citation click) could open the list on reload and back, and only one button for all the lists was accepted. An entry of one line at the very top of the window, where the browser's own jump puts it, now counts as on screen.
+- **table-csv:** the Formula One table has a hidden row with no cells, and the checker wanted a line for it. Names stacked in one cell had to run together ("NepalChina"), so "Nepal; China" failed. Rows a reader can't see, blank lines and such separators are now ignored.
+- **copy-post-link:** a link to the first post had to end in "/1". The forum's own copy button leaves the number off, so a link without it now counts for the first post. An answer that presses the forum's button is now seen too.
+
+Some answers were scored once more, under the rules above:
+
+- **fold-references** and **copy-with-source:** all of them, because the one-line entry and the button that isn't ready yet were found after the first pass. Then three answers of each, where a page didn't load.
+- **copy-post-link:** three answers where a page didn't load, and one where Chrome didn't start.
+
+`just drift apply` now also refuses an answer whose scorer crashed, which would otherwise read as every event failing.

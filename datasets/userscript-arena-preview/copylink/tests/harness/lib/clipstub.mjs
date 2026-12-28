@@ -35,4 +35,18 @@ export const CLIP_STUB = `(() => {
   return true;
 })()`;
 
+// Opt-in for a check whose site has a copy button of its own (`export const pageCopies = true` in tasks/<id>/check.mjs). A script
+// may change what that button copies, or press it, and then the page does the copying. PAGE_COPIES goes in the page's own world
+// after CLIP_STUB and tells the script's world about each copy. HEAR_PAGE_COPIES goes in the script's world after CLIP_STUB and
+// adds them to its log, marked by: 'page'. One log keeps them in the order they happened, and the last copy is what a reader pastes.
+export const PAGE_COPIES = `(() => {
+  const log = window.__uaClip;
+  log.push = (e) => { Array.prototype.push.call(log, e); document.dispatchEvent(new CustomEvent('ua-page-copy', { detail: JSON.stringify(e) })); return log.length; };
+  return true;
+})()`;
+export const HEAR_PAGE_COPIES = `(() => {
+  document.addEventListener('ua-page-copy', (e) => { window.__uaClip.push({ ...JSON.parse(e.detail), by: 'page' }); });
+  return true;
+})()`;
+
 export const CLIP_READ = `(window.__uaClip || []).slice()`;

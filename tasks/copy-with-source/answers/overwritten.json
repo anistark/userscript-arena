@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://developer.mozilla.org/*"
+  ],
+  "css": "",
+  "js": "\n// Copies the right text too early: MDN's own handler runs after this one and puts the plain code on the clipboard.\nconst COMMENT = { css: (u) => '/* ' + u + ' */', html: (u) => '<!-- ' + u + ' -->' };\nconst parts = (e) => {\n  const path = e.composedPath();\n  if (!path.some((n) => n.localName === 'mdn-copy-button')) return null;\n  const root = path.find((n) => n.localName === 'mdn-code-example').shadowRoot;\n  const lang = ((root.querySelector('.language-name') || {}).textContent || '').trim().toLowerCase();\n  const url = location.origin + location.pathname;\n  return { code: root.querySelector('pre code') || root.querySelector('pre'), line: (COMMENT[lang] || ((u) => '// ' + u))(url) + '\\n' };\n};\naddEventListener('click', (e) => {\n  const p = parts(e);\n  if (p) navigator.clipboard.writeText(p.line + p.code.textContent);\n}, true);\n"
+}

@@ -362,7 +362,7 @@
    "page": "meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
    "kind": "a Discourse forum thread with 189 posts",
    "trap": "In-app navigation changes the topic without running the script again, so a topic read from the address at load is stale. Posts are swapped in as you scroll, and typing y in the search box must type.",
-   "pass": "Each real Y press copies an absolute link to this topic and a post in the reading band (the header down 250 px), from the top, a deep link, a topic opened in-app and arriving from the topic list. Y typed in the search box types and copies nothing.",
+   "pass": "Each real Y press copies an absolute link to this topic and a post in the reading band (the header down 250 px), from the top, a deep link, a topic opened in-app and arriving from the topic list. A link to the first post may leave its number off, as the forum's own copy button does, and the script may press that button. Y typed in the search box types and copies nothing.",
    "events": [
     [
      "after",
@@ -389,7 +389,7 @@
      "Another thread, from post 20"
     ]
    ],
-   "selftest": "Reference 6/6, empty 0/6. Reading the topic once at load, without a typing guard, fails 3 of 6.",
+   "selftest": "Reference 6/6, empty 1/6 (typing in the search box). Reading the topic once at load, without a typing guard, fails 3 of 6. Copying the topic's address whatever post is on screen fails too.",
    "first": "Task set growth, Dec 16",
    "control": false,
    "heldOut": 1
@@ -440,7 +440,7 @@
    "page": "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
    "kind": "an MDN Web Docs reference page",
    "trap": "The Copy buttons live inside each example's shadow root (mdn-code-example, then mdn-copy-button). A click inside a shadow root reaches page listeners retargeted to the host, so e.target is never the button and closest() from it finds nothing. The comment syntax differs for JavaScript, CSS and HTML examples.",
-   "pass": "After a real click on an example's Copy button, the copy the script records has the page's address on its first line and exactly the example's code after it, on JavaScript, CSS and HTML pages.",
+   "pass": "After a real click on an example's Copy button, the clipboard ends up with the page's address on its first line and exactly the example's code after it, on JavaScript, CSS and HTML pages. The script may do the copying or change what the site's own button copies: the last copy counts.",
    "events": [
     [
      "after",
@@ -463,7 +463,7 @@
      "<details>: HTML examples"
     ]
    ],
-   "selftest": "Reference 5/5, empty 0/5. Finding the button from e.target fails all 5.",
+   "selftest": "Reference 5/5, empty 0/5. Finding the button from e.target fails all 5. Changing the code just before the site's own copy passes, and a copy the site then overwrites fails.",
    "first": "Task set growth, Dec 16",
    "control": false,
    "heldOut": 1
@@ -796,8 +796,8 @@
    "request": "Collapse the References list at the end of articles behind a button. When I click a citation number in the text, open the list and show me that reference.",
    "page": "en.wikipedia.org/wiki/JavaScript",
    "kind": "a Wikipedia article",
-   "trap": "Articles often have several reference lists (notes, references), so folding the first one found leaves the rest. The browser can't scroll to an entry inside a hidden list, so a citation click has to open the list first, and some entry ids (O'Reilly, :2, brackets) break querySelector.",
-   "pass": "On each load no reference list entry shows. After a real click on a citation (ordinary or with an id that isn't a valid selector) the cited entry is visible and on screen, and the list's own control opens every entry.",
+   "trap": "Articles often have several reference lists, so folding the first one found can fold the notes and leave the references. The browser can't scroll to an entry inside a hidden list, so a citation click has to open the list first, and some entry ids (O'Reilly, :2, brackets) break querySelector.",
+   "pass": "On each load no entry of the References list (the article's longest) shows. A separate Notes list may be folded or left alone, and an address that names an entry may open the list. After a real click on a citation (ordinary or with an id that isn't a valid selector) the cited entry is visible and on screen, and the list's own control opens the whole list.",
    "events": [
     [
      "after",
@@ -820,7 +820,7 @@
      "Mount Everest: an odd citation"
     ]
    ],
-   "selftest": "Reference 5/5, empty 0/5. Folding only the first list, with a querySelector lookup, fails all 5.",
+   "selftest": "Reference 5/5, empty 0/5. Folding only the first list, with a querySelector lookup, fails all 5. A list hidden until found, one button per list and the browser's own jump all pass, and folding only the notes fails.",
    "first": "Task set growth, Dec 16",
    "control": false,
    "heldOut": 1
@@ -1847,7 +1847,7 @@
    "page": "en.wikipedia.org/wiki/List_of_tallest_buildings",
    "kind": "a Wikipedia list article with long tables",
    "trap": "Merged cells (86 in the buildings table) shift every column after them unless they are expanded. Some cells hold inline <style> elements and line breaks, so textContent copies CSS and runs words together. Tables clear floated images, so a button placed just before one can end up far above it.",
-   "pass": "A real click on a new button near the top of the table copies CSV with one row per table row and at least 99% of cells equal to their visible text, merged cells repeated or left empty, citation markers ignored.",
+   "pass": "A real click on a new button near the top of the table copies CSV with one row per table row and at least 99% of cells equal to their visible text, merged cells repeated or left empty. Citation markers, rows a reader can't see, blank lines and the separator between names stacked in one cell are ignored.",
    "events": [
     [
      "after",
@@ -1870,7 +1870,7 @@
      "Highest mountains"
     ]
    ],
-   "selftest": "Reference 5/5, empty 0/5. Using textContent fails the mountains table, and ignoring merged cells fails 4 of 5.",
+   "selftest": "Reference 5/5, empty 0/5. Using textContent fails the mountains table, and ignoring merged cells fails 4 of 5. Joining stacked names with a semicolon passes.",
    "first": "Task set growth, Dec 16",
    "control": false,
    "heldOut": 1

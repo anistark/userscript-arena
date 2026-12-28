@@ -3,7 +3,7 @@
 // Injection model as in the other scorers: CSS + JS in an isolated world on every full document load whose URL `match`
 // covers, never on in-app navigation. The clipboard stub is installed in that world before the script, so copies are recorded.
 import { launch, sleep, SEND_LIMIT } from './cdp.mjs';
-import { CLIP_STUB } from './clipstub.mjs';
+import { CLIP_STUB, HEAR_PAGE_COPIES, PAGE_COPIES } from './clipstub.mjs';
 import { matches } from './match.mjs';
 
 // Main-world helpers a check module can reuse.
@@ -15,6 +15,7 @@ export const CLICK = (sel) =>
 export const AT_BOTTOM = 'innerHeight + scrollY >= document.documentElement.scrollHeight - 5';
 
 // opts.baseline: a main-world expression run on every full load before the script is injected, to record the untouched page.
+// opts.pageCopies: also record what the page itself copies, in the same log as the script's copies (lib/clipstub.mjs).
 export async function runTask(task, bundle, opts = {}) {
   const b = await launch({ sendLimit: SEND_LIMIT });
   const res = {};
@@ -27,7 +28,8 @@ export async function runTask(task, bundle, opts = {}) {
     ctx = null;
     const url = await b.evaluate('location.href');
     if (covers(url)) {
-      const r = await b.inject(bundle, { before: CLIP_STUB });
+      if (opts.pageCopies) await b.evaluate(`${CLIP_STUB}; ${PAGE_COPIES}`);
+      const r = await b.inject(bundle, { before: opts.pageCopies ? `${CLIP_STUB}; ${HEAR_PAGE_COPIES}` : CLIP_STUB });
       ctx = r.ctx;
       if (r.error) injErrors.push(r.error);
     }
@@ -146,7 +148,8 @@ export async function runTask(task, bundle, opts = {}) {
     await sleep(600);
     try { await ensure(); } catch {}
   };
-  // What the script copied since the document loaded (recorded by the clipboard stub in the script's world).
+  // What the script copied since the document loaded (recorded by the clipboard stub in the script's world). With
+  // opts.pageCopies, what the page copied too, marked by: 'page'.
   const clipboard = async () => (ctx ? await b.evaluate('window.__uaClip || []', ctx) : []);
 
   const t = {

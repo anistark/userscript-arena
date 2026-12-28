@@ -213,14 +213,16 @@ def apply(name, why):
     for item in work_items(tasks):
         reward = read_reward(out / "scores" / item["id"] / "reward.json")
         skipped = [] if reward is None else [ev for ev in first.get(item["id"], {}).get("ev", {}) if ev not in events_of(reward)]
-        if reward is None or reward.get("harness_error") or skipped:
-            unfair.append(f"{item['id']}: {'no score' if reward is None else 'harness error' if reward.get('harness_error') else 'skipped ' + ', '.join(skipped)}")
+        details = read_reward(out / "scores" / item["id"] / "details.json")
+        # A scorer that died before printing (Chrome didn't start) leaves no results, which would read as every event failing
+        crashed = reward is not None and any("printed no result" in p for p in (details or {}).get("problems", []))
+        if reward is None or reward.get("harness_error") or crashed or skipped:
+            unfair.append(f"{item['id']}: {'no score' if reward is None else 'harness error' if reward.get('harness_error') else 'the scorer crashed' if crashed else 'skipped ' + ', '.join(skipped)}")
             continue
         if item["id"].startswith("reference--"):
             if reward["reward"] != 1:
                 unfair.append(f"{item['id']}: the reference answer does not pass")
             continue
-        details = json.loads((out / "scores" / item["id"] / "details.json").read_text())
         rescored[item["id"]] = {"why": why, "scored": commit["started"][:10], "rewards": reward, "res": details["res"]}
     if unfair:
         sys.exit("Not applied. Delete these folders in scores/ and run again:\n  " + "\n  ".join(unfair))

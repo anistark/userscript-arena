@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://developer.mozilla.org/*"
+  ],
+  "css": "",
+  "js": "\n// MDN's own button copies the example's text while the click is handled. Put the comment in the text just before that and take\n// it out again right after, so the site does the one copy.\nconst COMMENT = { css: (u) => '/* ' + u + ' */', html: (u) => '<!-- ' + u + ' -->' };\nconst parts = (e) => {\n  const path = e.composedPath();\n  if (!path.some((n) => n.localName === 'mdn-copy-button')) return null;\n  const root = path.find((n) => n.localName === 'mdn-code-example').shadowRoot;\n  const lang = ((root.querySelector('.language-name') || {}).textContent || '').trim().toLowerCase();\n  const url = location.origin + location.pathname;\n  return { code: root.querySelector('pre code') || root.querySelector('pre'), line: (COMMENT[lang] || ((u) => '// ' + u))(url) + '\\n' };\n};\naddEventListener('click', (e) => {\n  const p = parts(e);\n  if (!p) return;\n  const note = document.createTextNode(p.line);\n  p.code.prepend(note);\n  setTimeout(() => note.remove(), 0);\n}, true);\n"
+}

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "\n// Folds the short Notes list and misses the References list.\nconst lists = [...document.querySelectorAll('#mw-content-text ol.references')].sort((a, b) => b.children.length - a.children.length).slice(1).map((ol) => {\n  const box = ol.closest('.mw-references-wrap') || ol;\n  const b = document.createElement('button');\n  const item = { ol, box, b, open: false };\n  item.set = (open) => { item.open = open; if (open) box.style.display = ''; else box.style.display = 'none'; b.textContent = open ? 'Hide' : 'Show ' + ol.children.length + ' entries'; };\n  b.addEventListener('click', () => item.set(!item.open));\n  box.before(b);\n  item.set(false);\n  return item;\n});\nconst reveal = () => {\n  let id = location.hash.slice(1);\n  try { id = decodeURIComponent(id); } catch {}\n  const li = id && document.getElementById(id);\n  const item = li && lists.find((x) => x.ol.contains(li));\n  if (!item) return;\n  item.set(true);\n  li.scrollIntoView({ block: 'center' });\n};\naddEventListener('hashchange', reveal);\ndocument.addEventListener('click', (e) => { if (e.target.closest('sup.reference a')) setTimeout(reveal, 0); });\nreveal();\n"
+}

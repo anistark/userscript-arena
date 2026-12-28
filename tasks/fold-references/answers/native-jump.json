@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": ".ua-folded { display: none; }",
+  "js": "\n// Opens the References list just before the browser follows a citation link, so the browser's own jump finds the entry. It lands\n// right at the top of the window.\nconst main = [...document.querySelectorAll('#mw-content-text ol.references')].sort((a, b) => b.children.length - a.children.length)[0];\nif (main) {\n  const box = main.closest('.mw-references-wrap') || main;\n  const b = document.createElement('button');\n  const set = (open) => { box.classList.toggle('ua-folded', !open); b.textContent = open ? 'Hide references' : 'Show references'; };\n  b.addEventListener('click', () => set(box.classList.contains('ua-folded')));\n  box.before(b);\n  set(false);\n  document.addEventListener('click', (e) => { if (e.target.closest('sup.reference a')) set(true); }, true);\n}\n"
+}

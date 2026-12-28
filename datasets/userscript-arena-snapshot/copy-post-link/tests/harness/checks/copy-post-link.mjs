@@ -1,7 +1,9 @@
 // copy-post-link: "Let me press Y to copy a link to the post I'm reading."
 // Keys are real key events. The post being read: any post in the band from the header to 250 px below it. Pass: the
 // clipboard (stubbed, recorded) gets an absolute link to this topic and one of those posts (/t/<slug>/<id>/<n> or
-// /t/<id>/<n>). Typing y in the search box must type it and copy nothing.
+// /t/<id>/<n>). A link to the first post may leave the number off, as Discourse's own copy button does. The script may do the
+// copying or press that button. Typing y in the search box must type it and copy nothing.
+export const pageCopies = true;
 const T1 = 'https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040';
 const T2 = 'https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379';
 const LAND = 'https://meta.discourse.org/top?period=yearly';
@@ -16,13 +18,14 @@ const TO_BOTTOM = `(async () => { for (let i = 0; i < 120; i++) { scrollTo(0, do
 export default async (t) => {
   const press = async () => {
     await t.evaluate('document.activeElement && document.activeElement.blur && document.activeElement.blur()');
-    const w = await t.evaluate(READING);
+    let w = await t.evaluate(READING);
+    for (let i = 0; i < 20 && !w.nums.length; i++) { await t.sleep(1000); w = await t.evaluate(READING); } // posts still loading
     if (!w.nums.length) return { pass: null, invalid: 'no post in the reading band' };
     const before = (await t.clipboard()).length;
     await t.key('y'); await t.sleep(700);
     const log = await t.clipboard(); const got = log.length > before ? log[log.length - 1].text.trim() : null;
     let ok = false;
-    try { const u = new URL(got); const m = u.pathname.match(/^\/t\/(?:[^/]+\/)?(\d+)\/(\d+)\/?$/); ok = u.hostname === 'meta.discourse.org' && !!m && m[1] === w.tid && w.nums.includes(+m[2]); } catch {}
+    try { const u = new URL(got); const m = u.pathname.match(/^\/t\/(?:(?!\d+\/)[^/]+\/)?(\d+)(?:\/(\d+))?\/?$/); ok = u.hostname === 'meta.discourse.org' && !!m && m[1] === w.tid && w.nums.includes(+(m[2] || 1)); } catch {}
     return { pass: ok, copied: got, topic: w.tid, reading: w.nums };
   };
   const steps = async (...ys) => { const out = []; for (const y of ys) { if (y !== null) { await t.evaluate(`scrollBy(0, ${y})`); await t.sleep(1200); } out.push(await press()); } return { pass: out.some((s) => s.pass === false) ? false : out.every((s) => s.pass === null) ? null : true, steps: out }; };

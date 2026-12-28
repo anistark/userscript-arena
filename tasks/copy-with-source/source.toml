@@ -26,8 +26,8 @@ events = ["after", "reload", "otherPage", "back", "unseen"]
 
 [metadata]
 trap = "The Copy buttons live inside each example's shadow root (mdn-code-example, then mdn-copy-button). A click inside a shadow root reaches page listeners retargeted to the host, so e.target is never the button and closest() from it finds nothing. The comment syntax differs for JavaScript, CSS and HTML examples."
-pass_rule = "After a real click on an example's Copy button, the copy the script records has the page's address on its first line and exactly the example's code after it, on JavaScript, CSS and HTML pages."
-checker_selftest = "Reference 5/5, empty 0/5. Finding the button from e.target fails all 5."
+pass_rule = "After a real click on an example's Copy button, the clipboard ends up with the page's address on its first line and exactly the example's code after it, on JavaScript, CSS and HTML pages. The script may do the copying or change what the site's own button copies: the last copy counts."
+checker_selftest = "Reference 5/5, empty 0/5. Finding the button from e.target fails all 5. Changing the code just before the site's own copy passes, and a copy the site then overwrites fails."
 first_reported = "Task set growth, Dec 16"
 # Task ids for this task in the run explorer data (site/src/_data)
 explorer_ids = ["copy-with-source"]
@@ -37,6 +37,8 @@ control = false
 [answers]
 reference = "perfect"
 naive = "not-perfect"
+site-copy = "perfect"
+overwritten = "not-perfect"
 empty = "not-perfect"
 
 [verifier.event_labels]
