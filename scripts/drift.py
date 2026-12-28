@@ -11,6 +11,9 @@ answer as a control: when a reference answer stops passing, the site or the task
   recheck  python3 -I scripts/drift.py recheck [--name 2026-12-19]
            scores every changed run and failing reference twice more, after a report. Report again to sort the changes
            into repeatable (every recheck repeats it) and flaky (some recheck doesn't)
+  apply    python3 -I scripts/drift.py apply --name <name> --why "what was fixed in the checker"
+           after a checker fix: publish this run's scores in place of the first ones, for every answer it scored. Writes
+           experiments/rescored/runs.json, which `just site-data` reads. The Harbor trials in jobs/ keep their first scores
 
 The checkers are copied into drift/<name>/checkers/ when a run starts, so a long run uses one version of them even if
 the datasets are regenerated meanwhile. Runs the verifier on this machine (Chrome, live sites), like `just selftest`.
@@ -30,6 +33,7 @@ DATASET = ROOT / "datasets" / "userscript-arena-snapshot"
 JOBS = ROOT / "jobs"
 RUNS = ROOT / "site" / "src" / "_data" / "runs.json"
 DRIFT = ROOT / "drift"
+RESCORED = ROOT / "experiments" / "rescored" / "runs.json"
 
 
 def work_items(only):
@@ -198,17 +202,50 @@ def report(name):
           f"Perfect then: {s['were_perfect']}, lost for good: {s['lost_perfect']}, gained for good: {s['gained_perfect']}")
 
 
+def apply(name, why):
+    """Publish a run's scores after a checker fix. All or nothing: every published answer of the tasks it covers needs a
+    fair score. A page that didn't load is a reason to score an answer again. How it came out is not."""
+    out = DRIFT / name
+    first = first_scores()
+    tasks = {d.name.split("--", 1)[1].split("__")[0] for d in (out / "scores").iterdir() if not d.name.startswith("reference--")}
+    commit = json.loads((out / "run.json").read_text())
+    rescored, unfair = {}, []
+    for item in work_items(tasks):
+        reward = read_reward(out / "scores" / item["id"] / "reward.json")
+        skipped = [] if reward is None else [ev for ev in first.get(item["id"], {}).get("ev", {}) if ev not in events_of(reward)]
+        if reward is None or reward.get("harness_error") or skipped:
+            unfair.append(f"{item['id']}: {'no score' if reward is None else 'harness error' if reward.get('harness_error') else 'skipped ' + ', '.join(skipped)}")
+            continue
+        if item["id"].startswith("reference--"):
+            if reward["reward"] != 1:
+                unfair.append(f"{item['id']}: the reference answer does not pass")
+            continue
+        details = json.loads((out / "scores" / item["id"] / "details.json").read_text())
+        rescored[item["id"]] = {"why": why, "scored": commit["started"][:10], "rewards": reward, "res": details["res"]}
+    if unfair:
+        sys.exit("Not applied. Delete these folders in scores/ and run again:\n  " + "\n  ".join(unfair))
+    kept = json.loads(RESCORED.read_text()) if RESCORED.exists() else {}
+    RESCORED.parent.mkdir(parents=True, exist_ok=True)
+    RESCORED.write_text(json.dumps(dict(sorted((kept | rescored).items())), ensure_ascii=False, indent=1) + "\n")
+    print(f"{len(rescored)} runs of {', '.join(sorted(tasks))} rescored -> {RESCORED.relative_to(ROOT)}. Next: just site-data")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "recheck", "report"])
+    ap.add_argument("cmd", choices=["run", "recheck", "report", "apply"])
     ap.add_argument("--name", default=date.today().isoformat())
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--only", default="")
+    ap.add_argument("--why", default="", help="apply: what was fixed")
     a = ap.parse_args()
     only = set(filter(None, a.only.split(",")))
     if a.cmd == "run":
         run(a.name, a.jobs, only)
     elif a.cmd == "recheck":
         recheck(a.name, a.jobs)
+    elif a.cmd == "apply":
+        if not a.why:
+            sys.exit("apply needs --why")
+        apply(a.name, a.why)
     else:
         report(a.name)

@@ -36,7 +36,9 @@ async function run(bundle) {
   // One press: expected = the author's first post after the post at the top of the screen.
   // After a successful jump the reader is on that post, so the next target follows from it.
   const press = async (after) => {
-    const ops = await b.evaluate(OP_POSTS); const w = await b.evaluate(WHERE);
+    const ops = await b.evaluate(OP_POSTS); let w = await b.evaluate(WHERE);
+    for (let i = 0; i < 60 && w.cur === null; i++) { await sleep(500); w = await b.evaluate(WHERE); } // a slow forum: wait for the posts, up to 30 s
+    if (w.cur === null) return { pass: null, note: 'no posts on the page' };
     const expected = ops.find((n) => n > (after ?? w.cur ?? 0));
     if (!expected) return { pass: null, note: 'no later author post', from: w.cur };
     await key('n'); await settle();

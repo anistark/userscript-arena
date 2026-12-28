@@ -17,8 +17,8 @@ page_url = "https://en.wikipedia.org/wiki/JavaScript"
 events = ["after", "reload", "otherPage", "back", "unseen"]
 control = false
 trap = "Wikipedia now wraps each section in a <section> element. CSS counters reset per heading then start a new scope in every section, so every top-level heading shows 1. Older flat pages, which models may know, didn't have this."
-pass_rule = "Every heading the contents list names starts with its number from that list, as rendered on screen (CSS generated text included, read from Chrome's layout)."
-checker_selftest = "Reference 5/5, empty 0/5. Numbering with CSS counters on the heading blocks fails all 5."
+pass_rule = "Every heading the contents list names starts with its number from that list, as rendered on screen (CSS generated text included, read from Chrome's layout). The gap after the number can be a space or a margin, but there has to be one before a title that starts with a digit."
+checker_selftest = "Reference 5/5, empty 0/5. Numbering with CSS counters on the heading blocks fails all 5. A gap drawn as a margin passes, and no gap at all fails where a title starts with a digit."
 first_reported = "Task set growth, Dec 16"
 explorer_ids = ["section-numbers"]
 

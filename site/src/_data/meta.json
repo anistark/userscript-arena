@@ -1247,8 +1247,8 @@
    "request": "In issue lists, show how many days old each issue is next to its title, like '12 days'.",
    "page": "github.com/violentmonkey/violentmonkey/issues?q=is%3Aissue",
    "kind": "a GitHub repository's issue list",
-   "trap": "The issue list is a React app: moving to page 2 and back swaps the rows in-app, so ages added once at load are gone. GitHub's own relative time ('1d ago') isn't an age in days and doesn't count.",
-   "pass": "Every row shows a number of days within one of the issue's age (from its opening time), outside GitHub's own relative time, on page 1, page 2 and back on page 1 in-app, and on another repository.",
+   "trap": "The issue list is a React app: moving to page 2 and back swaps the rows in-app, so ages added once at load are gone. GitHub's own relative time ('1d ago') isn't an age in days and doesn't count, and on a closed issue it is the closing date, not the opening date.",
+   "pass": "Every row shows a number of days within one of the issue's age (from its opening time, also for closed issues), outside GitHub's own relative time, on page 1, page 2 and back on page 1 in-app, and on another repository.",
    "events": [
     [
      "after",
@@ -1271,7 +1271,7 @@
      "Another repository's issues"
     ]
    ],
-   "selftest": "Reference 5/5, empty 0/5. Adding the ages once at load fails the 2 in-app events.",
+   "selftest": "Reference 5/5, empty 0/5. Adding the ages once at load fails the 2 in-app events. Counting from the date the row shows, which is the closing date on closed issues, fails.",
    "first": "Task set growth, Dec 16",
    "control": false,
    "heldOut": 1
@@ -1765,7 +1765,7 @@
    "page": "en.wikipedia.org/wiki/JavaScript",
    "kind": "a Wikipedia article",
    "trap": "Wikipedia now wraps each section in a <section> element. CSS counters reset per heading then start a new scope in every section, so every top-level heading shows 1. Older flat pages, which models may know, didn't have this.",
-   "pass": "Every heading the contents list names starts with its number from that list, as rendered on screen (CSS generated text included, read from Chrome's layout).",
+   "pass": "Every heading the contents list names starts with its number from that list, as rendered on screen (CSS generated text included, read from Chrome's layout). The gap after the number can be a space or a margin, but there has to be one before a title that starts with a digit.",
    "events": [
     [
      "after",
@@ -1788,7 +1788,7 @@
      "Apollo 11"
     ]
    ],
-   "selftest": "Reference 5/5, empty 0/5. Numbering with CSS counters on the heading blocks fails all 5.",
+   "selftest": "Reference 5/5, empty 0/5. Numbering with CSS counters on the heading blocks fails all 5. A gap drawn as a margin passes, and no gap at all fails where a title starts with a digit.",
    "first": "Task set growth, Dec 16",
    "control": false,
    "heldOut": 1

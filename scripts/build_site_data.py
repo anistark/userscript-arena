@@ -31,6 +31,7 @@ import audit_runs  # noqa: E402
 
 JOBS = ROOT / "jobs"
 SIDE_EFFECTS = ROOT / "experiments" / "side-effects" / "runs.json"
+RESCORED = ROOT / "experiments" / "rescored" / "runs.json"
 LEFT_OUT = ROOT / "experiments" / "left-out" / "runs.json"
 DATA = ROOT / "site" / "src" / "_data"
 RUN_FILES = ROOT / "site" / "src" / "assets" / "runs"
@@ -209,6 +210,7 @@ def main():
     counter, rows, bodies, models, left_out = {}, [], {}, {}, []
     version = "0.1"
     checked_later = read_json(SIDE_EFFECTS, {}) or {}
+    rescored = read_json(RESCORED, {}) or {}  # scores from a fixed checker, by run id (scripts/drift.py apply)
     for tdir, r, task_id, condition in trials:
         t = tasks[task_id]
         cfg = r.get("config") or {}
@@ -251,6 +253,8 @@ def main():
         rewards = (r.get("verifier_result") or {}).get("rewards") or {}
         details = read_json(tdir / "verifier" / "details.json", {}) or {}
         res = details.get("res") or {}
+        if rid in rescored:
+            rewards, res = rescored[rid]["rewards"], rescored[rid]["res"]
         ev, passed, applicable = {}, 0, 0
         for name in t["verifier"]["events"]:
             v = res.get(name)

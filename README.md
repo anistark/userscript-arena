@@ -6,7 +6,7 @@ The tasks are packaged in [Harbor](https://harborframework.com) format. The resu
 
 ## At a glance
 
-As of Dec 26, 2026:
+As of Dec 28, 2026:
 
 | | |
 |---|---|
@@ -32,7 +32,7 @@ userscript-arena/
 │   ├── userscript-arena-snapshot/<task>/
 │   └── userscript-arena-preview/<task>/
 ├── scripts/        build_datasets.py, selftest.py, build_site_data.py
-├── experiments/    archived runs: pre-Harbor v0 and pilot2 to 4 (Dec 7 to 9, 2026), their explorer data, and superseded scores
+├── experiments/    archived runs: pre-Harbor v0 and pilot2 to 4 (Dec 7 to 9, 2026), their explorer data, superseded scores, and scores from fixed checkers
 ├── jobs/           Harbor job output (gitignored). The site's run data is built from it
 └── site/           the public website (Eleventy, Tailwind, TypeScript)
 ```

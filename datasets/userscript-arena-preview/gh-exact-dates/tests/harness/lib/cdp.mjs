@@ -99,6 +99,9 @@ export async function launch({ port = 0, profileDir, sendLimit = 0 } = {}) { // 
   const evaluate = async (expression, contextId) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, ...(contextId ? { contextId } : {}) });
     if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text);
+    // JSON has no -0, NaN or Infinity, so Chrome sends those as text in another field. Math.round(-0.3) is -0: read it as 0
+    const special = r.result.unserializableValue;
+    if (special !== undefined && !special.endsWith('n')) return special === '-0' ? 0 : Number(special);
     return r.result.value;
   };
   const goto = async (url, settle = 2000) => { const l = once('Page.loadEventFired'); await send('Page.navigate', { url }); await l; await sleep(settle); };

@@ -57,6 +57,8 @@ preview-selftest *args:
 #   just drift run --jobs 6        score everything into drift/<today>/ (gitignored), resumable
 #   just drift report              sort the changes, write drift/<today>/summary.json
 #   just drift recheck             score each change twice more, then report again
+#   just drift run --name fix --only issue-age, then just drift apply --name fix --why "..."
+#                                  after a checker fix: publish the new scores (experiments/rescored/)
 # Tasks: score the published answers again on today's live sites and compare with their first scores (scripts/drift.py)
 drift *args:
     python3 -I scripts/drift.py {{ args }}

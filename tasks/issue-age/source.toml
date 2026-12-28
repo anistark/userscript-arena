@@ -25,9 +25,9 @@ entry = false
 events = ["after", "nextPage", "back", "reload", "unseen"]
 
 [metadata]
-trap = "The issue list is a React app: moving to page 2 and back swaps the rows in-app, so ages added once at load are gone. GitHub's own relative time ('1d ago') isn't an age in days and doesn't count."
-pass_rule = "Every row shows a number of days within one of the issue's age (from its opening time), outside GitHub's own relative time, on page 1, page 2 and back on page 1 in-app, and on another repository."
-checker_selftest = "Reference 5/5, empty 0/5. Adding the ages once at load fails the 2 in-app events."
+trap = "The issue list is a React app: moving to page 2 and back swaps the rows in-app, so ages added once at load are gone. GitHub's own relative time ('1d ago') isn't an age in days and doesn't count, and on a closed issue it is the closing date, not the opening date."
+pass_rule = "Every row shows a number of days within one of the issue's age (from its opening time, also for closed issues), outside GitHub's own relative time, on page 1, page 2 and back on page 1 in-app, and on another repository."
+checker_selftest = "Reference 5/5, empty 0/5. Adding the ages once at load fails the 2 in-app events. Counting from the date the row shows, which is the closing date on closed issues, fails."
 first_reported = "Task set growth, Dec 16"
 # Task ids for this task in the run explorer data (site/src/_data)
 explorer_ids = ["issue-age"]
@@ -37,6 +37,8 @@ control = false
 [answers]
 reference = "perfect"
 naive = "not-perfect"
+css-label = "perfect"
+closing-date = "not-perfect"
 empty = "not-perfect"
 
 [verifier.event_labels]
