@@ -1,0 +1,16 @@
+{
+  "id": "filter-diffs",
+  "scorer": "module",
+  "scorerTask": "filter-diffs",
+  "entry": false,
+  "events": [
+    "after",
+    "again",
+    "reload",
+    "scroll",
+    "entry",
+    "unseen"
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/pull/1544/files",
+  "mayChange": []
+}

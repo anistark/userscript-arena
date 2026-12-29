@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "document.querySelectorAll('table.wikitable').forEach((table) => {\n  if (table.rows.length < 20) return;\n  const box = document.createElement('input'); box.placeholder = 'Filter'; box.style.cssText = 'display:block;margin:8px 0'; table.before(box);\n  box.addEventListener('input', () => { const q = box.value.toLowerCase(); for (const row of table.rows) if (row.querySelector('td')) row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none'; });\n});"
+}

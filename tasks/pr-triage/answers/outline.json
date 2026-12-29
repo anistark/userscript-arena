@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://github.com/*"
+ ],
+ "css": "",
+ "js": "// Works by polling, colours the title instead of using opacity, and draws the edge as a border on the right\nsetInterval(() => document.querySelectorAll('li:has(a[data-testid=\"listitem-title-link\"])').forEach((li) => {\n  const t = li.innerText, title = li.querySelector('a[data-testid=\"listitem-title-link\"]'), rest = t.replace(title.innerText, ''); const days = (Date.now() - new Date(li.querySelector('relative-time')?.getAttribute('datetime') || Date.now())) / 86400000;\n  const d = li.querySelector('svg[aria-label*=\"raft\"]'); li.style.borderRight = ''; title.style.color = ''; li.style.background = '';\n  if (d) { title.style.setProperty('color', '#7d8590', 'important'); li.style.background = 'rgba(128,128,128,.18)'; } else if (/\\bApproved\\b/.test(rest)) li.style.borderRight = '5px solid #3fb950'; else if (/Review required/.test(rest) && days > 7) li.style.borderRight = '5px solid #f85149';\n}), 700);\n"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "hide-column",
+  "scorer": "module",
+  "scorerTask": "hide-column",
+  "entry": false,
+  "events": [
+    "after",
+    "again",
+    "sort",
+    "otherPage",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/List_of_tallest_buildings",
+  "mayChange": []
+}

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "document.querySelectorAll('table.wikitable').forEach((table) => {\n  table.querySelectorAll('tr:first-child th').forEach((th) => {\n    const b = document.createElement('button'); b.textContent = '×'; b.style.cssText = 'margin-left:4px;cursor:pointer'; th.append(b);\n    b.addEventListener('click', (e) => { e.stopPropagation(); const i = th.cellIndex; for (const row of table.rows) if (row.cells[i]) row.cells[i].style.display = 'none'; });\n  });\n});"
+}

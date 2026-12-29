@@ -1,0 +1,17 @@
+{
+  "id": "metric-only",
+  "scorer": "module",
+  "scorerTask": "metric-only",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "back",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/Saturn_V",
+  "mayChange": [
+    "#mw-content-text :is(p, li, td, th, dd, figcaption) span"
+  ]
+}

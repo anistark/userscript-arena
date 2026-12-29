@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": "document.querySelectorAll('table.wikitable').forEach((t) => {\n  if (t.rows.length < 15) return; const bar = document.createElement('div'); const f = document.createElement('input'), m = document.createElement('details'), c = document.createElement('button'); m.innerHTML = '<summary>Columns</summary>'; c.textContent = 'Copy as CSV'; bar.append(f, m, c); t.before(bar);\n  f.oninput = () => [...t.rows].slice(1).forEach((r) => { r.style.display = r.textContent.toLowerCase().includes(f.value.toLowerCase()) ? '' : 'none'; });\n  [...t.rows[0].cells].forEach((h, i) => { const l = document.createElement('label'); l.innerHTML = '<input type=checkbox checked> '; l.append(h.textContent.trim()); l.firstChild.onchange = (e) => [...t.rows].forEach((r) => { if (r.cells[i]) r.cells[i].style.display = e.target.checked ? '' : 'none'; }); m.append(l); });\n  c.onclick = () => navigator.clipboard.writeText([...t.rows].filter((r) => r.style.display !== 'none').map((r) => [...r.cells].filter((x) => x.style.display !== 'none').map((x) => '\"' + x.innerText.replace(/\"/g, '\"\"') + '\"').join(',')).join('\\n'));\n});\n"
+}

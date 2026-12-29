@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": "",
+  "js": "const w = document.createTreeWalker(document.querySelector('#mw-content-text'), NodeFilter.SHOW_TEXT);\nwhile (w.nextNode()) w.currentNode.data = w.currentNode.data\n  .replace(/[\\d,.]+[\\s-](?:ft|feet|foot|in|inches|mi|miles|mph|lb|pounds|°F)\\s\\(([\\d,.]+\\s(?:m|km|cm|km\\/h|kg|°C))\\)/g, '$1')\n  .replace(/([\\d,.]+\\s(?:m|km|cm|km\\/h|kg|°C))\\s\\([\\d,.]+\\s(?:ft|in|mi|mph|lb|°F)\\)/g, '$1');"
+}

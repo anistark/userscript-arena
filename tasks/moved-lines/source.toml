@@ -1,0 +1,50 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "moved-lines"
+title = "Tell moved lines from changed ones"
+# Exactly as the models saw it
+request = "In a pull request, use a different colour for lines that were only moved: removed in one place and added unchanged in another. Ignore lines under 20 characters."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey/pull/1647/files"
+kind = "the Files changed page of a GitHub pull request with 25 files"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://github.com/openstyles/stylus/pull/1378/files"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "moved-lines"
+entry = false
+events = ["after", "split", "otherPage", "loadDiff", "entry", "unseen"]
+
+[metadata]
+trap = "A line's other half can be in a file that arrives later, or in a large diff that loads only when asked, so lines already looked at have to be looked at again."
+pass_rule = "Every line of 20 characters or more that was removed in one place and added unchanged in another differs in colour from the ordinary removed and added lines, and no other line does. Lines that were also reindented, or copied more often than removed, aren't judged."
+checker_selftest = "Two different correct answers 6/6, empty 0/6. Comparing only the lines there at load fails 1 or 2 of 6, depending on how fast the page loads."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["moved-lines"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+side-bar = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Scroll through the whole diff"
+split = "The same, side by side"
+otherPage = "46 files, lines moved between them"
+loadDiff = "Open a large diff by hand"
+entry = "Arrive from the conversation"
+unseen = "Another pull request"

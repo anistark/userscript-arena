@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "// Real links to #issuecomment-…, put inside the quote and checked once a second\nsetInterval(() => {\n  const plain = (e) => { const c = e.cloneNode(true); for (const x of c.querySelectorAll('blockquote, a.orig')) x.remove(); return c.textContent.normalize().replace(/[\\s\\W_]+/g, '').toLowerCase(); };\n  const items = []; const start = document.querySelector('[data-testid=\"issue-body-viewer\"] .markdown-body'); if (!start) return; items.push([start, null, plain(start)]);\n  for (const c of document.querySelectorAll('.react-issue-comment')) { const b = c.querySelector('.markdown-body'), l = c.querySelector('a[href*=\"#issuecomment-\"]'); if (b && l) items.push([b, l.getAttribute('href').split('#')[1], plain(b), c]); }\n  items.forEach(([b], i) => b.querySelectorAll('blockquote').forEach((q) => {\n    if (q.parentElement.closest('blockquote')) return; const s = plain(q); const hit = s.length > 9 ? items.slice(0, i).reverse().find((o) => o[2].includes(s)) : null; const old = q.querySelector(':scope > a.orig');\n    if (!hit) { if (old) old.remove(); return; } if (old) return;\n    const a = document.createElement('a'); a.className = 'orig'; a.href = hit[1] ? '#' + hit[1] : '#top'; a.textContent = '↑ See original'; a.onclick = (e) => { e.preventDefault(); const r = (hit[3] || hit[0]).getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top - 100, behavior: 'smooth' }); }; q.append(a);\n  }));\n}, 1000);"
+}

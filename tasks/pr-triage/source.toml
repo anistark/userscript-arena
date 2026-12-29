@@ -1,0 +1,49 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "pr-triage"
+title = "Triage a pull request list"
+# Exactly as the models saw it
+request = "On pull request lists, grey out drafts, put a green edge on approved ones, and a red edge on ones open for over a week that still say 'Review required'. If several fit, draft wins, then approved."
+
+[page]
+url = "https://github.com/flutter/flutter/pulls?q=is%3Apr+is%3Aopen+sort%3Aupdated-desc"
+kind = "a list of open pull requests on GitHub"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://github.com/grafana/grafana/pulls?q=is%3Apr+is%3Aopen+sort%3Aupdated-desc"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "pr-triage"
+entry = false
+events = ["after", "nextPage", "draftsFirst", "otherPage", "unseen"]
+
+[metadata]
+trap = "One row can fit several rules, so the order of the rules matters. The review status arrives after the rows do."
+pass_rule = "Read from a screenshot: drafts are grey with no coloured edge, approved ones have a green edge and no red, and ones open for over a week that still need a review have a red edge. All other rows look as before."
+checker_selftest = "Two different correct answers 5/5, empty 0/5. Checking each rule by itself, once, fails 3 or 4 of 5."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["pr-triage"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+outline = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "A list with every kind"
+nextPage = "On to page 2"
+draftsFirst = "Drafts that are approved"
+otherPage = "Another repository"
+unseen = "A third repository"

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "(() => {\n  // One style sheet written from the list of muted names, so posts and quotes that arrive later are covered without looking for them\n  const names = () => JSON.parse(localStorage.getItem('mutedUsers') || '[]'); const style = document.createElement('style'); document.documentElement.append(style);\n  const write = () => { style.textContent = names().map((n) => { const s = CSS.escape(n); return `.topic-post:has(.topic-avatar [data-user-card=\"${n}\" i]) { display: none !important } aside.quote[data-username=\"${n}\" i] { display: none !important }`; }).join('\\n'); };\n  const buttons = () => { for (const menu of document.querySelectorAll('.topic-post .post-controls .actions, .topic-post nav.post-controls')) { const post = menu.closest('.topic-post'); if (post.querySelector('.mute-this')) continue; const a = document.createElement('a'); a.href = '#'; a.className = 'mute-this'; a.textContent = '🔇 Mute'; a.style.cssText = 'padding:8px;font-size:13px'; a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const n = post.querySelector('.topic-avatar [data-user-card]').dataset.userCard; localStorage.setItem('mutedUsers', JSON.stringify([...new Set([...names(), n])])); write(); }; menu.prepend(a); } };\n  write(); buttons(); setInterval(buttons, 500);\n})();"
+}

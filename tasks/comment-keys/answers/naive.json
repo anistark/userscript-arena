@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*/*/issues/*"
+  ],
+  "css": ".kb-current { outline: 2px solid #0969da; }",
+  "js": "const comments = [...document.querySelectorAll('.react-issue-comment')];\nlet i = -1;\ndocument.addEventListener('keydown', (e) => {\n  if (e.key !== 'j' && e.key !== 'k') return;\n  if (e.target.matches('input, textarea')) return;\n  if (comments[i]) comments[i].classList.remove('kb-current');\n  i = Math.max(0, Math.min(comments.length - 1, i + (e.key === 'j' ? 1 : -1)));\n  comments[i].classList.add('kb-current');\n  comments[i].scrollIntoView({ block: 'start' });\n});"
+}

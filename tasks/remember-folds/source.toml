@@ -1,0 +1,51 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "remember-folds"
+title = "Remember folded sections"
+# Exactly as the models saw it
+request = "Let me fold an article's sections by clicking their headings, and keep the ones I folded that way the next time I open the article. A link to a folded section should still open it."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/Apollo_11"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "remember-folds"
+entry = false
+events = ["after", "otherPage", "reopen", "deepLink", "contents", "reload", "unseen"]
+
+[metadata]
+trap = "Two articles can both have a History section, so folds have to be kept per article. A section folded on an earlier visit is already closed when a link to it, or to a subsection inside it, is followed."
+pass_rule = "Folded sections show their heading and nothing else, on this visit and the next, and every other section stays open. A contents link or an address that names a folded section opens it and puts it on screen."
+checker_selftest = "Two different correct answers 7/7, empty 0/7. One list of folded ids for all articles, with no opening from links, fails 3 of 7."
+first_reported = "Harder tasks, Dec 28"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["remember-folds"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+section-class = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Fold History and Syntax, leave, come back"
+otherPage = "The Beatles: its own History stays open"
+reopen = "Open Syntax again, leave, come back"
+deepLink = "Arrive on a link to the folded History"
+contents = "Contents link to a subsection of a folded section"
+reload = "Fold Trademark, reload"
+unseen = "Apollo 11"

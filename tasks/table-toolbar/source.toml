@@ -1,0 +1,50 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "table-toolbar"
+title = "A toolbar for long tables"
+# Exactly as the models saw it
+request = "Above long tables, add a filter box, a 'Columns' menu to hide columns, and a 'Copy as CSV' button that copies only what's showing."
+
+[page]
+url = "https://en.wikipedia.org/wiki/List_of_tallest_buildings"
+kind = "a Wikipedia list with a long sortable table"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/List_of_highest-grossing_films"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "table-toolbar"
+entry = false
+events = ["after", "together", "clear", "sort", "otherPage", "unseen"]
+
+[metadata]
+trap = "Three tools change the same table. Merged cells make rows and columns lose their places when some are hidden, and the copy has to follow what the filter and the menu left."
+pass_rule = "The rows on show are the ones that contain the text, each with its own text under every heading left, and the copied CSV holds the same rows and columns in the same order. A merged cell may be repeated or stand once."
+checker_selftest = "Two different correct answers 6/6, empty 0/6. Hiding rows by their own text and the nth cell of each row fails 6 of 6."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["table-toolbar"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+redraw = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Filter, then copy"
+together = "Hide a column, filter, copy"
+clear = "Undo both, copy again"
+sort = "Sort first, then all three"
+otherPage = "A table with two rows of headings"
+unseen = "Another list with merged years"

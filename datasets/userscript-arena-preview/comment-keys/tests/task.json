@@ -1,0 +1,16 @@
+{
+  "id": "comment-keys",
+  "scorer": "module",
+  "scorerTask": "comment-keys",
+  "entry": false,
+  "events": [
+    "after",
+    "scroll",
+    "typing",
+    "loadMore",
+    "inAppNav",
+    "unseen"
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/issues/1934",
+  "mayChange": []
+}

@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "html.night { filter: invert(1) hue-rotate(180deg); background: #fff; } html.night #mw-content-text { font-size: 120%; } html.night img { filter: invert(1) hue-rotate(180deg); }\n",
+ "js": "const h = new Date().getHours(); if (h >= 20 || h < 7) document.documentElement.classList.add('night');\nconst b = document.createElement('button'); b.textContent = 'Night mode'; b.style.cssText = 'position:fixed;top:10px;right:10px;z-index:999'; b.onclick = () => document.documentElement.classList.toggle('night'); document.body.append(b);\n"
+}

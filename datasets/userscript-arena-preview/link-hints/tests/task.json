@@ -1,0 +1,18 @@
+{
+  "id": "link-hints",
+  "scorer": "module",
+  "scorerTask": "link-hints",
+  "entry": false,
+  "events": [
+    "after",
+    "open",
+    "scroll",
+    "typing",
+    "inAppNav",
+    "button",
+    "otherSite",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/JavaScript",
+  "mayChange": []
+}

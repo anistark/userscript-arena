@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "#ao { position: fixed; left: 45%; bottom: 12px; z-index: 1200; padding: 8px; }",
+  "js": "// Discourse can filter a topic by person itself, through its address. The label says what the next click does.\nconst b = document.createElement('button');\nb.id = 'ao';\nconst on = () => new URLSearchParams(location.search).has('username_filters');\nconst names = {};\nsetInterval(() => {\n  const id = (location.pathname.match(/^\\/t\\/[^/]+\\/(\\d+)/) || [])[1];\n  if (!id) { b.remove(); return; }\n  const a = document.querySelector('.topic-post.topic-owner [data-user-card]');\n  if (a) names[id] = a.dataset.userCard;\n  if (!names[id]) { b.remove(); return; }\n  b.textContent = on() ? 'Show everyone' : 'Author only';\n  if (!b.isConnected) document.body.append(b);\n}, 300);\nb.onclick = () => {\n  const [, slug, id] = location.pathname.match(/^\\/t\\/([^/]+)\\/(\\d+)/);\n  location.href = '/t/' + slug + '/' + id + (on() ? '' : '?username_filters=' + encodeURIComponent(names[id]));\n};"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "table-filter",
+  "scorer": "module",
+  "scorerTask": "table-filter",
+  "entry": false,
+  "events": [
+    "after",
+    "clear",
+    "merged",
+    "sort",
+    "otherPage",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/List_of_tallest_buildings",
+  "mayChange": []
+}

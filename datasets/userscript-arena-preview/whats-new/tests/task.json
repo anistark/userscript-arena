@@ -1,0 +1,17 @@
+{
+  "id": "whats-new",
+  "scorer": "module",
+  "scorerTask": "whats-new",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "replies",
+    "loadMore",
+    "readAgain",
+    "otherPage",
+    "unseen"
+  ],
+  "page": "https://meta.discourse.org/c/support/6",
+  "mayChange": []
+}

@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://meta.discourse.org/*"
+ ],
+ "css": "",
+ "js": "const seen = JSON.parse(localStorage.seenTopics || '{}'); const n = (r) => +r.querySelector('td.posts').innerText.trim();\ndocument.addEventListener('click', (e) => { const a = e.target.closest('a.title'); if (a) { const r = a.closest('tr'); seen[r.dataset.topicId] = n(r); localStorage.seenTopics = JSON.stringify(seen); } }, true);\nconst go = () => document.querySelectorAll('tr.topic-list-item').forEach((r) => { const s = seen[r.dataset.topicId]; if (s === undefined) return; const d = n(r) - s; if (d > 0) { r.querySelector('a.title').append(' (' + d + ' new)'); r.parentElement.prepend(r); } else r.style.opacity = 0.5; }); setTimeout(go, 1000);\n"
+}

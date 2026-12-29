@@ -1,0 +1,50 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "comment-keys"
+title = "Move between comments with J and K"
+# Exactly as the models saw it
+request = "In issue threads, let me press J and K to move to the next and previous comment, and put an outline around the one I'm on."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey/issues/1934"
+kind = "a GitHub issue thread with about 170 comments"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://github.com/violentmonkey/violentmonkey/issues/2341"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "comment-keys"
+entry = false
+events = ["after", "scroll", "typing", "loadMore", "inAppNav", "unseen"]
+
+[metadata]
+trap = "Comments load late and older ones are added above the first ones, so a list of comments made at load goes stale. GitHub keeps a header stuck to the top that covers a comment scrolled right to it, and the same letters must still type into the search box."
+pass_rule = "Each press moves the outline by exactly one comment, with its top on screen and not under the header. It starts near where the reader has scrolled to, works for comments loaded later, and typing in the search box types."
+checker_selftest = "Two different correct answers 6/6, empty 1/6 (typing works without a script). A list of comments made at load fails 5 of 6."
+first_reported = "Harder tasks, Dec 28"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["comment-keys"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+frame = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "J four times, K twice, J once"
+scroll = "Scroll to the middle, then J, J, K"
+typing = "Type j and k in the search box"
+loadMore = "After 'Load more'"
+inAppNav = "One issue, back to the list, another issue"
+unseen = "Another long issue"

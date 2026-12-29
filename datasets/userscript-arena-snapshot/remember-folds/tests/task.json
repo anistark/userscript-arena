@@ -1,0 +1,17 @@
+{
+  "id": "remember-folds",
+  "scorer": "module",
+  "scorerTask": "remember-folds",
+  "entry": false,
+  "events": [
+    "after",
+    "otherPage",
+    "reopen",
+    "deepLink",
+    "contents",
+    "reload",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/JavaScript",
+  "mayChange": []
+}

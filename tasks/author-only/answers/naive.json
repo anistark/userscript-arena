@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/t/*"
+  ],
+  "css": "",
+  "js": "const start = () => {\n  const first = document.querySelector('.topic-post article');\n  const title = document.querySelector('#topic-title');\n  if (!first || !title) { setTimeout(start, 300); return; }\n  const author = first.dataset.userId;\n  let only = false;\n  const btn = document.createElement('button');\n  btn.textContent = 'Author only';\n  btn.className = 'btn';\n  title.appendChild(btn);\n  btn.addEventListener('click', () => {\n    only = !only;\n    document.querySelectorAll('.topic-post').forEach((p) => {\n      const article = p.querySelector('article');\n      if (article) p.style.display = only && article.dataset.userId !== author ? 'none' : '';\n    });\n    btn.textContent = only ? 'Show everyone' : 'Author only';\n  });\n};\nstart();"
+}

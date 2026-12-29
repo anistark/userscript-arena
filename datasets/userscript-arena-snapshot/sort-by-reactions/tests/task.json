@@ -1,0 +1,15 @@
+{
+  "id": "sort-by-reactions",
+  "scorer": "module",
+  "scorerTask": "sort-by-reactions",
+  "entry": false,
+  "events": [
+    "after",
+    "again",
+    "loadMore",
+    "entry",
+    "unseen"
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/issues/1934",
+  "mayChange": []
+}

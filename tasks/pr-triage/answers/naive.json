@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://github.com/*"
+ ],
+ "css": "",
+ "js": "document.querySelectorAll('li:has(a[data-testid=\"listitem-title-link\"])').forEach((li) => {\n  const days = (Date.now() - new Date(li.querySelector('relative-time').getAttribute('datetime'))) / 864e5;\n  if (li.querySelector('svg[aria-label=\"Draft pull request\"]')) li.style.opacity = 0.5; if (li.innerText.includes('Approved')) li.style.borderLeft = '4px solid green'; if (days > 7 && li.innerText.includes('Review required')) li.style.borderLeft = '4px solid red';\n});\n"
+}

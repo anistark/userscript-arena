@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "const comments = [...document.querySelectorAll('.react-issue-comment')];\ncomments.forEach((c, i) => c.querySelectorAll('.markdown-body blockquote').forEach((q) => {\n  const from = comments.slice(0, i).find((o) => o.textContent.includes(q.textContent.trim())); if (!from) return;\n  const a = document.createElement('a'); a.textContent = 'See original'; a.style.cursor = 'pointer'; a.onclick = () => from.scrollIntoView(); q.after(a);\n}));"
+}

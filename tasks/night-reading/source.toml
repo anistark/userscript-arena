@@ -1,0 +1,51 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "night-reading"
+title = "Dark and larger at night"
+# Exactly as the models saw it
+request = "From 8 pm to 7 am, show articles in a dark theme with larger text. Leave them alone during the day. Switch over by itself if the page is open, and give me a button to override it until the next switch."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a long Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/2020_Summer_Olympics_medal_table"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "night-reading"
+entry = false
+events = ["after", "day", "switch", "override", "dayOverride", "expired", "unseen"]
+
+[metadata]
+trap = "The hours cross midnight, and the page can stay open through a switch. The button's choice has to hold on other articles and then run out by itself, also when the page was closed at the time."
+pass_rule = "The checker sets the clock. At night the article is dark, readable and at least 5% larger. By day it looks as it does without the script. The button turns the look around, on other articles too, and the next switch at 7 am or 8 pm ends that."
+checker_selftest = "Two different correct answers 7/7, empty 1/7 (by day nothing should change). Looking at the clock once at load fails 3 of 7."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["night-reading"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+one-timer = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Open articles at night"
+day = "Open one by day"
+switch = "Leave it open past 8 pm, then past 7 am"
+override = "Override at night, open another article, wait for the switch"
+dayOverride = "Override by day, wait for the switch"
+expired = "Come back the next evening"
+unseen = "Another article at night"

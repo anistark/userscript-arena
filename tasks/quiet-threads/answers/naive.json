@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://github.com/*"
+ ],
+ "css": "",
+ "js": "setTimeout(() => { const all = [...document.querySelectorAll('.react-issue-comment')]; let n = 0;\n  all.forEach((c) => { const b = c.querySelector('.markdown-body'); if (!b) return; const bot = c.querySelector('a[href*=\"/apps/\"]'); if (bot || b.textContent.trim().split(/\\s+/).length < 5) { n++; const d = document.createElement('details'); d.innerHTML = '<summary>Folded comment</summary>'; c.before(d); d.append(c); } });\n  const s = document.createElement('div'); s.textContent = n + ' comments folded'; s.style.cssText = 'position:fixed;bottom:0;right:0;background:#333;color:#fff;padding:6px'; document.body.append(s); }, 1500);\n"
+}

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*/*/pull/*/files*"
+  ],
+  "css": "",
+  "js": "const saved = JSON.parse(localStorage.getItem('reviewedFiles') || '{}');\ndocument.querySelectorAll('.js-file').forEach((file) => {\n  const header = file.querySelector('.file-header');\n  const content = file.querySelector('.js-file-content');\n  const label = document.createElement('label');\n  const box = document.createElement('input');\n  box.type = 'checkbox';\n  label.append(box, ' Reviewed');\n  header.appendChild(label);\n  const apply = () => { content.style.display = box.checked ? 'none' : ''; };\n  box.checked = !!saved[file.id];\n  apply();\n  box.addEventListener('change', () => { saved[file.id] = box.checked; localStorage.setItem('reviewedFiles', JSON.stringify(saved)); apply(); });\n});"
+}

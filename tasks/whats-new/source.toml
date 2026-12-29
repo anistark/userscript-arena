@@ -1,0 +1,51 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "whats-new"
+title = "What's new since I read it"
+# Exactly as the models saw it
+request = "In the forum's topic lists, fade the topics I've already opened, unless they have new replies since. Put those with new replies first, and show how many there are. Leave pinned topics where they are."
+
+[page]
+url = "https://meta.discourse.org/c/support/6"
+kind = "a Discourse category with a pinned topic"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "discourse"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://meta.discourse.org/c/ux/9"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "whats-new"
+entry = false
+events = ["after", "reload", "replies", "loadMore", "readAgain", "otherPage", "unseen"]
+
+[metadata]
+trap = "Whether a topic is faded depends on how many replies it had when it was last opened. The forum draws and extends the list itself, so rows moved by a script have to survive that."
+pass_rule = "The checker adds replies to the forum's data. Opened topics are faded, the ones with new replies are not, stand first after the pinned ones and show the right number, and the rest keep their order."
+checker_selftest = "Two different correct answers 7/7, empty 0/7. Noting the count at the click and moving rows to the top at load fails 7 of 7."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["whats-new"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+move-rows = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Open two topics, go back"
+reload = "Come back to the list"
+replies = "New replies in some of them"
+loadMore = "Scroll on through the list"
+readAgain = "Read one of them again"
+otherPage = "The latest topics"
+unseen = "Another category"

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*/*/issues/*"
+  ],
+  "css": "",
+  "js": "const list = document.querySelector('[data-testid=\"issue-timeline-container\"]');\nconst original = [...list.children];\nconst count = (li) => [...li.querySelectorAll('button[aria-label*=\"reaction\"]')].reduce((n, b) => n + (parseInt(b.textContent.replace(/\\D/g, ''), 10) || 0), 0);\nlet sorted = false;\nconst btn = document.createElement('button');\nbtn.textContent = 'Sort by reactions';\nbtn.onclick = () => {\n  sorted = !sorted;\n  const items = sorted ? [...original].sort((a, b) => count(b) - count(a)) : original;\n  items.forEach((li) => list.appendChild(li));\n  btn.textContent = sorted ? 'Original order' : 'Sort by reactions';\n};\nlist.parentElement.insertBefore(btn, list);"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "pr-triage",
+  "scorer": "module",
+  "scorerTask": "pr-triage",
+  "entry": false,
+  "events": [
+    "after",
+    "nextPage",
+    "draftsFirst",
+    "otherPage",
+    "unseen"
+  ],
+  "page": "https://github.com/flutter/flutter/pulls?q=is%3Apr+is%3Aopen+sort%3Aupdated-desc",
+  "mayChange": []
+}

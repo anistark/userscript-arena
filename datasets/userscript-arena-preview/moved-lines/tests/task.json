@@ -1,0 +1,16 @@
+{
+  "id": "moved-lines",
+  "scorer": "module",
+  "scorerTask": "moved-lines",
+  "entry": false,
+  "events": [
+    "after",
+    "split",
+    "otherPage",
+    "loadDiff",
+    "entry",
+    "unseen"
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/pull/1647/files",
+  "mayChange": []
+}

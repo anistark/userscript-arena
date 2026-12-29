@@ -1,0 +1,12 @@
+#!/bin/bash
+# Oracle: write the task's reference answer.
+set -euo pipefail
+cat > /app/answer.json <<'ANSWER'
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "// Work from what is on the page at each press: the outlined comment if it is still in the window, else the reading position.\n// The outline is a rule keyed by the comment's id, so React can redraw the comment without losing it.\nconst sheet = document.createElement('style');\ndocument.head.append(sheet);\nconst LINE = 120; // below GitHub's stuck header\nconst idOf = (c) => { const a = c.querySelector('[data-testid=\"comment-header\"] a[href*=\"#issuecomment-\"]'); return a ? a.getAttribute('href').split('#issuecomment-')[1] : null; };\nconst comments = () => [...document.querySelectorAll('.react-issue-comment')].filter(idOf);\nlet id = null, path = location.pathname;\nconst mark = () => { sheet.textContent = id ? '.react-issue-comment:has([data-testid=\"comment-header\"] a[href$=\"#issuecomment-' + id + '\"]) { outline: 3px solid #0969da !important; outline-offset: 2px; border-radius: 6px; }' : ''; };\naddEventListener('keydown', (e) => {\n  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.key !== 'j' && e.key !== 'k')) return;\n  const el = e.composedPath()[0];\n  if (el instanceof Element && (el.closest('input, textarea, select, [contenteditable=\"\"], [contenteditable=\"true\"], [role=\"textbox\"]') || el.isContentEditable)) return;\n  if (!/^\\/[^/]+\\/[^/]+\\/issues\\/\\d+/.test(location.pathname)) return;\n  if (path !== location.pathname) { path = location.pathname; id = null; }\n  const cs = comments();\n  if (!cs.length) return;\n  const down = e.key === 'j';\n  let i = cs.findIndex((c) => idOf(c) === id);\n  const r = i >= 0 && cs[i].getBoundingClientRect();\n  if (r && r.bottom > 60 && r.top < innerHeight) i += down ? 1 : -1;\n  else if (down) i = cs.findIndex((c) => c.getBoundingClientRect().top > LINE - 5);\n  else i = cs.findLastIndex((c) => c.getBoundingClientRect().top < LINE - 5);\n  if (i < 0 || i >= cs.length) return;\n  e.preventDefault();\n  id = idOf(cs[i]);\n  mark();\n  const go = () => { const c = comments().find((x) => idOf(x) === id); if (c) scrollBy({ top: c.getBoundingClientRect().top - LINE, behavior: 'instant' }); };\n  go();\n  setTimeout(go, 250);\n}, true);\nsetInterval(() => { if (path !== location.pathname) { path = location.pathname; id = null; mark(); } }, 300);"
+}
+ANSWER

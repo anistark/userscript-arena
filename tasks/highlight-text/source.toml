@@ -1,0 +1,51 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "highlight-text"
+title = "Highlight text and keep it"
+# Exactly as the models saw it
+request = "When I select text in an article, show a small 'Highlight' button that marks it in yellow, and keep my highlights there the next time I open the article."
+
+[page]
+url = "https://en.wikipedia.org/wiki/JavaScript"
+kind = "a Wikipedia article"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/Apollo_11"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "highlight-text"
+entry = false
+events = ["after", "reload", "again", "reopen", "otherPage", "back", "unseen"]
+
+[metadata]
+trap = "A selection can run across links and from one paragraph into the next, where wrapping it in one element fails or breaks the page. Saving only the words marks the first place they appear, not the place that was selected."
+pass_rule = "After a real mouse selection and a click on the button, the text is yellow in a screenshot, also after a reload and a later visit. The first place the same word appears is not yellow, and neither is any other article."
+checker_selftest = "Two different correct answers 7/7, empty 0/7. Saving only the words and wrapping them in one element fails 5 of 7."
+first_reported = "Harder tasks, Dec 28"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["highlight-text"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+highlight-api = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Highlight nine words with a link among them"
+reload = "Reload"
+again = "A repeated word, then across two paragraphs"
+reopen = "Leave and open the article again"
+otherPage = "The Beatles: clean, then its own highlight"
+back = "Browser back to the first article"
+unseen = "Apollo 11"

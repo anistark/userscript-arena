@@ -1,0 +1,7 @@
+{
+  "match": [
+    "*://*/*"
+  ],
+  "css": "",
+  "js": "const links = [...document.querySelectorAll('a, button')]; let shown = [], typed = '';\nconst name = (i) => { let s = ''; do { s = String.fromCharCode(97 + i % 26) + s; i = Math.floor(i / 26) - 1; } while (i >= 0); return s; };\ndocument.addEventListener('keydown', (e) => {\n  if (!shown.length && e.key === 'f') { links.forEach((l, i) => { const r = l.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight) return; const d = document.createElement('div'); d.textContent = name(i); d.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;background:yellow;color:black;font-size:11px;z-index:99999`; document.body.append(d); shown.push([d, name(i), l]); }); typed = ''; return; }\n  typed += e.key; const hit = shown.find((x) => x[1] === typed); if (hit) { shown.forEach((x) => x[0].remove()); shown = []; hit[2].click(); }\n});"
+}

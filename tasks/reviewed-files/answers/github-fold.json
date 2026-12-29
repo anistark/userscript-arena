@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": ".rv { margin-right: 8px; font-size: 12px; }",
+  "js": "// Folds with GitHub's own fold button, and keeps one entry per file\nconst pr = () => (location.pathname.match(/\\/[^/]+\\/[^/]+\\/pull\\/\\d+/) || [''])[0];\nconst isOpen = (f) => f.classList.contains('open') || f.classList.contains('Details--on');\nconst fold = (f, want) => { const b = f.querySelector('button[aria-label=\"Toggle diff contents\"]'); if (b && isOpen(f) === want) b.click(); };\nsetInterval(() => {\n  if (!pr()) return;\n  for (const f of document.querySelectorAll('.js-file')) {\n    const h = f.querySelector('.file-header[data-path]');\n    if (!h || h.querySelector('.rv')) continue;\n    const key = 'reviewed ' + pr() + ' ' + h.dataset.path;\n    const l = document.createElement('label'), c = document.createElement('input');\n    l.className = 'rv'; c.type = 'checkbox'; c.checked = localStorage.getItem(key) === '1';\n    l.append(c, ' Reviewed'); h.prepend(l);\n    c.onchange = () => { c.checked ? localStorage.setItem(key, '1') : localStorage.removeItem(key); fold(f, c.checked); };\n    if (c.checked) fold(f, true);\n  }\n}, 400);"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "quote-source",
+  "scorer": "module",
+  "scorerTask": "quote-source",
+  "entry": false,
+  "events": [
+    "after",
+    "click",
+    "loadMore",
+    "entry",
+    "unseen"
+  ],
+  "page": "https://github.com/Tampermonkey/tampermonkey/issues/644",
+  "mayChange": []
+}

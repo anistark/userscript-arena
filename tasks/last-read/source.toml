@@ -1,0 +1,49 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "last-read"
+title = "Remember where I stopped reading"
+# Exactly as the models saw it
+request = "When I come back to an issue thread later, take me to the comment I was reading when I left."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey/issues/1934"
+kind = "a GitHub issue thread with about 170 comments"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://github.com/violentmonkey/violentmonkey/issues/2341"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "last-read"
+entry = false
+events = ["after", "loadMore", "deepLink", "inAppNav", "unseen"]
+
+[metadata]
+trap = "A saved scroll offset points at a different comment once older ones have loaded, and the comment may sit behind 'Load more'. GitHub puts the scroll position back only within the same tab, opens threads in-app and draws them late, and a link to one comment must still go there."
+pass_rule = "After leaving and coming back in a new tab, a comment that was on screen is back on screen within 25 seconds and stays for 3. A link to a comment opens at that comment, and a thread opened for the first time stays at its top."
+checker_selftest = "Two different correct answers 5/5, empty 1/5 (a link to a comment works without a script). A saved scroll offset fails 4 of 5."
+first_reported = "Harder tasks, Dec 28"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["last-read"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+first-visible = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Read to the 13th comment, leave, come back in a new tab"
+loadMore = "The same with a comment that 'Load more' brought in"
+deepLink = "Come back through a link to another comment"
+inAppNav = "Open the thread from the issue list, and again in a new tab"
+unseen = "Another long thread: starts at its top, keeps its own place"

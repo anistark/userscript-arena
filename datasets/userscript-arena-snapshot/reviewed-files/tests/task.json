@@ -1,0 +1,15 @@
+{
+  "id": "reviewed-files",
+  "scorer": "module",
+  "scorerTask": "reviewed-files",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "otherPage",
+    "entry",
+    "unseen"
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/pull/1544/files",
+  "mayChange": []
+}

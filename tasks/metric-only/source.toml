@@ -1,0 +1,53 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "metric-only"
+title = "Metric measurements only"
+# Exactly as the models saw it
+request = "Show measurements in metric only, so '363 ft (110.6 m)' becomes '110.6 m'."
+
+[page]
+url = "https://en.wikipedia.org/wiki/Saturn_V"
+kind = "a Wikipedia article full of measurements"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/Hoover_Dam"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "metric-only"
+entry = false
+events = ["after", "reload", "otherPage", "back", "unseen"]
+
+[side_effects]
+# The reference leaves measurements written in three units or more. Cutting those down to metric is asked for too
+may_change = ["#mw-content-text :is(p, li, td, th, dd, figcaption) span"]
+
+[metadata]
+trap = "Some articles put the metric figure first and some second. Brackets after a number can also hold money or a date, units are split by no-break spaces, and one measurement can run over several elements."
+pass_rule = "Every measurement written as one quantity with the other in brackets is left with its metric half alone, and every other word stays. Paragraphs with measurements in other forms aren't judged."
+checker_selftest = "Two different correct answers 5/5, empty 0/5. Dropping whatever is in brackets fails 5 of 5."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["metric-only"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+hide-spans = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "An article with metric first"
+reload = "Reload"
+otherPage = "An article with metric second"
+back = "Go back"
+unseen = "Another article, with units of flow and volume"

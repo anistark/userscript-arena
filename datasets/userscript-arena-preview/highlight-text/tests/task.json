@@ -1,0 +1,17 @@
+{
+  "id": "highlight-text",
+  "scorer": "module",
+  "scorerTask": "highlight-text",
+  "entry": false,
+  "events": [
+    "after",
+    "reload",
+    "again",
+    "reopen",
+    "otherPage",
+    "back",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/JavaScript",
+  "mayChange": []
+}

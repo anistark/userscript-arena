@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*/*/pull/*/files*"
+  ],
+  "css": "",
+  "js": "const input = document.querySelector('#file-tree-filter-field');\nconst files = [...document.querySelectorAll('.js-file')];\ninput.addEventListener('input', () => {\n  const q = input.value;\n  files.forEach((f) => { f.style.display = f.dataset.tagsearchPath.includes(q) ? '' : 'none'; });\n});"
+}

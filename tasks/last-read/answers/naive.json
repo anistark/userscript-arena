@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*/*/issues/*"
+  ],
+  "css": "",
+  "js": "const key = 'lastRead:' + location.pathname;\nconst saved = localStorage.getItem(key);\nif (saved) window.scrollTo(0, Number(saved));\nwindow.addEventListener('scroll', () => localStorage.setItem(key, String(window.scrollY)));"
+}

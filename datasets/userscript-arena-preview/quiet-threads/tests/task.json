@@ -1,0 +1,20 @@
+{
+  "id": "quiet-threads",
+  "scorer": "module",
+  "scorerTask": "quiet-threads",
+  "entry": false,
+  "events": [
+    "after",
+    "count",
+    "open",
+    "remembered",
+    "exceptions",
+    "shortThread",
+    "unseen"
+  ],
+  "page": "https://github.com/home-assistant/core/issues/71360",
+  "mayChange": [
+    ".react-issue-comment",
+    ".react-issue-comment *"
+  ]
+}

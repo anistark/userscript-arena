@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": "// No polling: one timer set for the exact moment of the next switch. The theme is a style sheet that is there or not\n(() => {\n  const sheet = document.createElement('style'); sheet.textContent = 'body { filter: invert(0.92) hue-rotate(180deg); background: white !important; } html { background: #141414 !important; } body img, body video { filter: invert(1) hue-rotate(180deg); } #bodyContent { zoom: 1.15; }';\n  const next = () => { const n = new Date(), c = [7, 20, 31].map((h) => new Date(n.getFullYear(), n.getMonth(), n.getDate(), h)); return c.find((d) => d > n); };\n  let timer; const b = document.createElement('a'); b.href = '#'; b.textContent = '◐'; b.title = 'Switch between night and day until the next change'; b.style.cssText = 'position:fixed;top:60px;right:4px;font-size:22px;z-index:999;text-decoration:none;color:#36c';\n  const show = () => { const h = new Date().getHours(); let on = h < 7 || h > 19; const flipped = +localStorage.flippedUntil || 0; if (Date.now() < flipped) on = !on; if (on) document.head.append(sheet); else sheet.remove(); clearTimeout(timer); timer = setTimeout(show, next() - new Date() + 50); };\n  b.onclick = (e) => { e.preventDefault(); if (Date.now() < (+localStorage.flippedUntil || 0)) localStorage.removeItem('flippedUntil'); else localStorage.flippedUntil = next().getTime(); show(); };\n  document.body.append(b); show();\n})();\n"
+}

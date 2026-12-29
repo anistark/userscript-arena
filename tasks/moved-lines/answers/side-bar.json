@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "// Fades moved lines and puts a blue bar beside them. Looks again every second instead of watching the page\nsetInterval(() => {\n  const text = new Map(), read = (sel) => [...document.querySelectorAll(sel)].map((td) => { const s = td.textContent.replace(/^\\s*\\n\\s{4,6}(?=<)|\\n\\s*$/g, ''); const inner = td.querySelector('.blob-code-inner'); return [td, inner ? inner.textContent.trimEnd() : s]; });\n  const minus = read('.blob-code-deletion'), plus = read('.blob-code-addition'); const a = new Set(minus.map((x) => x[1])), b = new Set(plus.map((x) => x[1]));\n  for (const [list, other] of [[minus, b], [plus, a]]) for (const [td, s] of list) { const on = s.length >= 20 && other.has(s); td.style.boxShadow = on ? 'inset 3px 0 0 #0969da' : ''; td.style.opacity = on ? '0.55' : ''; }\n}, 1000);"
+}

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://en.wikipedia.org/wiki/*"
+  ],
+  "css": ".wf-hidden { display: none !important; } .mw-heading2 { cursor: pointer; }",
+  "js": "const KEY = 'foldedSections';\nconst folded = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));\ndocument.querySelectorAll('.mw-heading2').forEach((h) => {\n  const id = h.querySelector('h2').id;\n  const apply = () => { let e = h.nextElementSibling; while (e && !e.matches('.mw-heading2')) { e.classList.toggle('wf-hidden', folded.has(id)); e = e.nextElementSibling; } };\n  h.addEventListener('click', () => { folded.has(id) ? folded.delete(id) : folded.add(id); localStorage.setItem(KEY, JSON.stringify([...folded])); apply(); });\n  apply();\n});"
+}

@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://meta.discourse.org/*"
+  ],
+  "css": "",
+  "js": "document.querySelectorAll('.topic-post').forEach((post) => {\n  const b = document.createElement('button'); b.textContent = 'Mute'; post.querySelector('.topic-meta-data')?.append(b);\n  b.onclick = () => { const who = post.querySelector('[data-user-card]').dataset.userCard; document.querySelectorAll('.topic-post').forEach((p) => { if (p.querySelector('[data-user-card]').dataset.userCard === who) p.style.display = 'none'; }); };\n});"
+}

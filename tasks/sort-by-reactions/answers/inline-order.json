@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "// Inline order on each row, worked out again on a timer. The label never changes.\nlet sorted = false, page = '';\nconst b = document.createElement('button');\nb.textContent = 'Sort by reactions';\nb.style.cssText = 'margin: 0 0 12px 56px; padding: 4px 10px;';\nb.onclick = () => { sorted = !sorted; tick(); };\nconst sum = (li) => { let n = 0; for (const r of li.querySelectorAll('button[aria-label*=\"reaction\" i]')) n += Number((r.getAttribute('aria-label').match(/(\\d[\\d,]*) reaction/i) || [0, '0'])[1].replace(',', '')); return n; };\nconst tick = () => {\n  if (page !== location.pathname) { page = location.pathname; sorted = false; }\n  const ol = document.querySelector('ol[data-testid=\"issue-timeline-container\"]');\n  if (!ol || !/\\/issues\\/\\d+$/.test(page)) { b.remove(); return; }\n  if (b.nextElementSibling !== ol) ol.before(b);\n  for (const li of ol.children) { const o = sorted ? (li.querySelector('.react-issue-comment') ? String(-sum(li)) : '1') : ''; if (li.style.order !== o) li.style.order = o; }\n};\nsetInterval(tick, 300);"
+}

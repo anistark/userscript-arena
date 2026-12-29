@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "// Copies what GitHub's file tree shows, rather than matching the text again\nsetInterval(() => {\n  const rows = [...document.querySelectorAll('li[data-tree-entry-type=\"file\"]')];\n  const box = document.querySelector('#file-tree-filter-field');\n  if (!rows.length || !box) return;\n  const shown = new Set(rows.filter((r) => !r.hidden && !r.closest('[hidden]')).map((r) => r.id.replace('file-tree-item-', '')));\n  for (const f of document.querySelectorAll('.js-file[id^=\"diff-\"]')) { const d = box.value && !shown.has(f.id) ? 'none' : ''; if (f.style.display !== d) f.style.display = d; }\n}, 250);"
+}

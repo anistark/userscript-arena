@@ -1,0 +1,17 @@
+{
+  "id": "night-reading",
+  "scorer": "module",
+  "scorerTask": "night-reading",
+  "entry": false,
+  "events": [
+    "after",
+    "day",
+    "switch",
+    "override",
+    "dayOverride",
+    "expired",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/JavaScript",
+  "mayChange": []
+}

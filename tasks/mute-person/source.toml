@@ -1,0 +1,50 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "mute-person"
+title = "Mute a person on the forum"
+# Exactly as the models saw it
+request = "Add a 'Mute' button to each post. It should hide that person's posts in every topic, and their words where others quote them, and stay that way when I come back."
+
+[page]
+url = "https://meta.discourse.org/t/restore-process-cancelled-at-migrating-uploads-to-s3-step/123233/20"
+kind = "a Discourse topic with about 50 posts"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = "opened at the 20th post"
+site = "discourse"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://meta.discourse.org/t/discourse-needs-better-search/305583"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "mute-person"
+entry = false
+events = ["after", "scroll", "reload", "inAppNav", "entry", "unseen"]
+
+[metadata]
+trap = "Posts are drawn as you scroll, and the person's words also stand in other people's quotes. The choice has to last over reloads and other topics."
+pass_rule = "None of the muted person's posts or quoted words are on show at any scroll step, in this topic and in others, and everyone else's posts and quotes stay. A line saying a post was muted may stand in its place."
+checker_selftest = "Two different correct answers 6/6, empty 0/6. Hiding the posts drawn at the click fails 6 of 6."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["mute-person"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+style-rules = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Click Mute on a post"
+scroll = "Scroll on through the topic"
+reload = "Come back to the topic"
+inAppNav = "Another topic they wrote in"
+entry = "Arrive from the topic list"
+unseen = "Mute a second person in a third topic"

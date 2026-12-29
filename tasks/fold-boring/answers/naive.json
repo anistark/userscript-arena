@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://github.com/*"
+ ],
+ "css": "",
+ "js": "document.querySelectorAll('.js-file').forEach((f) => { const p = f.querySelector('[data-path]')?.dataset.path || ''; const g = (c) => [...f.querySelectorAll('td.' + c)].map((x) => x.textContent.replace(/\\s/g, '')).join(''); const a = g('blob-code-addition');\n  if (/test|lock/.test(p) || (a && a === g('blob-code-deletion'))) f.classList.remove('open', 'Details--on'); });\n"
+}

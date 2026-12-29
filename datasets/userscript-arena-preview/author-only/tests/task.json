@@ -1,0 +1,16 @@
+{
+  "id": "author-only",
+  "scorer": "module",
+  "scorerTask": "author-only",
+  "entry": false,
+  "events": [
+    "after",
+    "again",
+    "scroll",
+    "inAppNav",
+    "entry",
+    "unseen"
+  ],
+  "page": "https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040",
+  "mayChange": []
+}

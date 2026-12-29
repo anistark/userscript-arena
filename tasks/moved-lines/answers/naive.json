@@ -1,0 +1,7 @@
+{
+  "match": [
+    "https://github.com/*"
+  ],
+  "css": "",
+  "js": "const text = (td) => td.textContent.trim();\nconst removed = [...document.querySelectorAll('.blob-code-deletion')], added = [...document.querySelectorAll('.blob-code-addition')];\nconst a = new Set(removed.map(text)), b = new Set(added.map(text));\nfor (const td of removed) if (text(td).length >= 20 && b.has(text(td))) td.style.backgroundColor = '#ddf4ff';\nfor (const td of added) if (text(td).length >= 20 && a.has(text(td))) td.style.backgroundColor = '#ddf4ff';"
+}

@@ -1,0 +1,50 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "author-only"
+title = "Show only the author's posts"
+# Exactly as the models saw it
+request = "Add an 'Author only' button to topics that shows just the posts by the person who started the topic. Clicking it again shows everyone's posts."
+
+[page]
+url = "https://meta.discourse.org/t/why-isnt-discourse-more-frequently-recommended-as-a-community-platform/221040"
+kind = "a Discourse topic with 189 posts"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "discourse"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "meta.discourse.org terms of service: posts belong to their authors; check before redistributing"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["meta.discourse.org", "*.discourse.org", "*.discourse-cdn.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://meta.discourse.org/t/discouragement-of-the-first-time-discourse-admin/391379"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "author-only"
+entry = false
+events = ["after", "again", "scroll", "inAppNav", "entry", "unseen"]
+
+[metadata]
+trap = "A topic draws 20 posts and swaps them as you scroll, so hiding the ones present at the click lets the next ones through. Opening another topic in-app changes who the author is."
+pass_rule = "With the button on, no one else's post is on screen at any scroll step and the author's later posts can be reached. After a second click everyone's posts are back."
+checker_selftest = "Two different correct answers 6/6, empty 0/6. Hiding only the posts drawn at the click fails 6 of 6."
+first_reported = "Harder tasks, Dec 28"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["author-only"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+discourse-filter = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Click Author only, scroll"
+again = "Click again: everyone is back"
+scroll = "Scroll on to the author's fifth post, number 31"
+inAppNav = "A suggested topic by someone else"
+entry = "Land on the topic list, open a topic in-app"
+unseen = "Another topic, on and off"

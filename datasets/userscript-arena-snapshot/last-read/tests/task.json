@@ -1,0 +1,15 @@
+{
+  "id": "last-read",
+  "scorer": "module",
+  "scorerTask": "last-read",
+  "entry": false,
+  "events": [
+    "after",
+    "loadMore",
+    "deepLink",
+    "inAppNav",
+    "unseen"
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/issues/1934",
+  "mayChange": []
+}

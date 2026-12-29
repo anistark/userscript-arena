@@ -1,0 +1,19 @@
+{
+  "id": "fold-boring",
+  "scorer": "module",
+  "scorerTask": "fold-boring",
+  "entry": false,
+  "events": [
+    "after",
+    "otherPage",
+    "open",
+    "remembered",
+    "whitespace",
+    "unseen"
+  ],
+  "page": "https://github.com/vuejs/core/pull/13934/files",
+  "mayChange": [
+    ".js-details-target",
+    ".js-details-target svg"
+  ]
+}

@@ -1,0 +1,50 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "table-filter"
+title = "Filter a table's rows"
+# Exactly as the models saw it
+request = "Above each long table, add a box that hides the rows that don't contain what I type, merged cells included."
+
+[page]
+url = "https://en.wikipedia.org/wiki/List_of_tallest_buildings"
+kind = "a Wikipedia list with a long sortable table"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/List_of_highest-grossing_films"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "table-filter"
+entry = false
+events = ["after", "clear", "merged", "sort", "otherPage", "unseen"]
+
+[metadata]
+trap = "A merged cell stands in one row and counts for several. Hiding its first row takes the cell away from the others and moves their columns, and a row can match only through a cell that begins further up."
+pass_rule = "The rows on show are exactly the ones that contain the text, merged cells included, and each has its own text under every heading. Emptying the box brings every row back."
+checker_selftest = "Two different correct answers 6/6, empty 0/6. Hiding rows by their own text fails 5 of 6."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["table-filter"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+split-cells = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Type a word"
+clear = "Empty the box"
+merged = "Type a word that is in a merged cell"
+sort = "Sort, then type"
+otherPage = "A table with two rows of headings"
+unseen = "Another list with merged years"
