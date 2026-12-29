@@ -53,6 +53,8 @@ HOW_IT_RUNS = (
     "in an isolated world, at document idle, on every page load matching `match`. "
     "No extension APIs and no network requests are allowed{final}."
 )
+# For a request that can't be met without loading something, like a list's next page: [page] script_requests = "same-site"
+SAME_SITE_REQUESTS = "No extension APIs are allowed{final}. The script may make network requests to the page's own site, and to no other."
 ANSWER_FORMAT = (
     'Answer format: write a JSON object to /app/answer.json with keys "match" (array of URL match patterns), '
     '"css" (string) and "js" (string, may be empty).'
@@ -100,7 +102,10 @@ def instruction(src: dict, condition: str) -> str:
     ]
     if condition == "preview":
         parts.append(PREVIEW_TOOL)
-    parts.append(HOW_IT_RUNS.format(final=" in the final script" if condition == "preview" else ""))
+    how = HOW_IT_RUNS
+    if page.get("script_requests") == "same-site":
+        how = how.replace("No extension APIs and no network requests are allowed{final}.", SAME_SITE_REQUESTS)
+    parts.append(how.format(final=" in the final script" if condition == "preview" else ""))
     parts.append(ANSWER_FORMAT)
     parts.append(
         "Work only from the snapshot file. You have no network access."
