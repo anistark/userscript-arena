@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": ""
+}

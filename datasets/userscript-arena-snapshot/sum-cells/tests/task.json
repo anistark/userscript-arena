@@ -1,0 +1,17 @@
+{
+  "id": "sum-cells",
+  "scorer": "module",
+  "scorerTask": "sum-cells",
+  "entry": false,
+  "events": [
+    "after",
+    "again",
+    "block",
+    "blanks",
+    "money",
+    "links",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/List_of_largest_companies_by_revenue",
+  "mayChange": []
+}

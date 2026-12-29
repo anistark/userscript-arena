@@ -1,0 +1,18 @@
+{
+  "id": "endless-issues",
+  "scorer": "module",
+  "scorerTask": "endless-issues",
+  "entry": false,
+  "events": [
+    "after",
+    "filter",
+    "back",
+    "end",
+    "unseen"
+  ],
+  "page": "https://github.com/violentmonkey/violentmonkey/issues?q=is%3Aissue",
+  "mayChange": [
+    "nav[aria-label='Pagination']",
+    "nav[aria-label='Pagination'] *"
+  ]
+}

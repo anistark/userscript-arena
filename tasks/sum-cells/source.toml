@@ -1,0 +1,51 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "sum-cells"
+title = "Add up the cells I select"
+# Exactly as the models saw it
+request = "Let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average."
+
+[page]
+url = "https://en.wikipedia.org/wiki/List_of_largest_companies_by_revenue"
+kind = "a Wikipedia list with a table of numbers"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/List_of_metro_systems"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "sum-cells"
+entry = false
+events = ["after", "again", "block", "blanks", "money", "links", "unseen"]
+
+[metadata]
+trap = "The browser selects text row by row, not a block of cells, and starts dragging the link when the first cell has one. Numbers come with minus signs of their own, footnotes, percent and dollar signs, and hidden notes."
+pass_rule = "After a real drag, the count of numbers, their sum and their average for just that block of cells are on the page. Rounded results are fine. A plain click on a link still opens it."
+checker_selftest = "Two different correct answers 7/7, empty 0/7. Using the browser's own text selection fails 7 of 7."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["sum-cells"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+grid = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Drag down a column"
+again = "Drag up, further down"
+block = "A block with negative numbers"
+blanks = "A block with empty cells"
+money = "Dollar amounts"
+links = "Start on a link, then click it"
+unseen = "Numbers with footnotes, on another list"

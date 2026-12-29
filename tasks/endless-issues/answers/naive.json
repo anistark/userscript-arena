@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://github.com/*"
+ ],
+ "css": "",
+ "js": "\nlet page = 1, busy = false; addEventListener('scroll', async () => { if (busy || innerHeight + scrollY < document.documentElement.scrollHeight - 400) return; busy = true; const d = new DOMParser().parseFromString(await (await fetch(location.pathname + '?page=' + (++page))).text(), 'text/html'); const ul = document.querySelector('[data-testid=\"issue-listitem-title-link\"]').closest('ul'); d.querySelectorAll('[data-testid=\"issue-listitem-title-link\"]').forEach((a) => ul.append(a.closest('li'))); busy = false; });\n"
+}

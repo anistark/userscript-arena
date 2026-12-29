@@ -1,0 +1,18 @@
+{
+  "id": "local-kickoff",
+  "scorer": "module",
+  "scorerTask": "local-kickoff",
+  "entry": false,
+  "events": [
+    "after",
+    "otherPage",
+    "note",
+    "dayBefore",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/2014_FIFA_World_Cup_Group_A",
+  "mayChange": [
+    ".footballbox .fdate",
+    ".footballbox .ftime"
+  ]
+}

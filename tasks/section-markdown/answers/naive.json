@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": "\ndocument.querySelectorAll('.mw-heading').forEach((h) => { const b = document.createElement('button'); b.textContent = 'Copy as Markdown'; b.onclick = () => { let md = '## ' + h.firstElementChild.textContent + '\\n\\n'; for (let e = h.nextElementSibling; e && !e.matches('.mw-heading'); e = e.nextElementSibling) { if (e.matches('ul,ol')) md += [...e.querySelectorAll('li')].map((l) => '- ' + l.textContent.trim()).join('\\n') + '\\n\\n'; else if (e.matches('pre')) md += '```\\n' + e.textContent + '\\n```\\n\\n'; else if (e.matches('table')) md += [...e.rows].map((r, i) => '| ' + [...r.cells].map((c) => c.textContent.trim()).join(' | ') + ' |' + (i ? '' : '\\n|' + '---|'.repeat(r.cells.length))).join('\\n') + '\\n\\n'; else { const c = e.cloneNode(true); c.querySelectorAll('a').forEach((a) => a.replaceWith(`[${a.textContent}](${a.getAttribute('href')})`)); md += c.textContent.trim() + '\\n\\n'; } } navigator.clipboard.writeText(md); }; h.append(b); });\n"
+}

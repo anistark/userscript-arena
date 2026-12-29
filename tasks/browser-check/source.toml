@@ -1,0 +1,49 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "browser-check"
+title = "Does it work in my browsers?"
+# Exactly as the models saw it
+request = "At the top of each reference page, tell me if the feature works in Chrome 100 and in Safari 15: yes, no, only partly, only with a prefix, or only behind a flag."
+
+[page]
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share"
+kind = "an MDN Web Docs reference page"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "mdn"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 2.5: MDN Web Docs prose by Mozilla Contributors; code samples CC0"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["developer.mozilla.org", "*.mozilla.org", "*.mozilla.net", "*.mdnplay.dev"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://developer.mozilla.org/en-US/docs/Web/API/BarcodeDetector", "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/initial-letter"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "browser-check"
+entry = false
+events = ["after", "laterVersion", "prefix", "flag", "unseen"]
+
+[metadata]
+trap = "The table shows today's support, not what held in Chrome 100: some features were partial then and full later. The table isn't in the page until it scrolls into view, and scripts may not make requests of their own."
+pass_rule = "Near the top of the page, the script gives the right answer for each browser, worked out from the data MDN draws its table from. Where two answers fit, either will do."
+checker_selftest = "Two different correct answers 5/5, empty 0/5. Comparing only the version in the table today fails 4 of 5."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["browser-check"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+sentence = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Partial then, full now"
+laterVersion = "Came in Safari 15.4"
+prefix = "Needs a prefix"
+flag = "Behind a flag"
+unseen = "Two other features"

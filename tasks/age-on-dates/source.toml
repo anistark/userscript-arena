@@ -1,0 +1,49 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "age-on-dates"
+title = "How old they were that day"
+# Exactly as the models saw it
+request = "In a biography, after each full date in the text, show how old the person was that day. Skip dates before their birth or after their death."
+
+[page]
+url = "https://en.wikipedia.org/wiki/Alan_Turing"
+kind = "a Wikipedia biography"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/Neil_Armstrong"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "age-on-dates"
+entry = false
+events = ["after", "otherPage", "living", "notAPerson", "unseen"]
+
+[metadata]
+trap = "The birthday may not have come yet that year, dates come day first or month first, and many lie outside the person's life. Film articles tag their release dates the way biographies tag birthdays."
+pass_rule = "Every full date in a paragraph, from birth to death, is followed by the person's age that day. Dates outside their life have none, and neither do the dates of a film article. Ranges of days aren't judged."
+checker_selftest = "Two different correct answers 5/5, empty 1/5 (a film article should not change). Subtracting the years fails 5 of 5."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["age-on-dates"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+css-label = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Dates before birth and after death"
+otherPage = "Month first"
+living = "Someone still alive"
+notAPerson = "A film article"
+unseen = "Another biography"

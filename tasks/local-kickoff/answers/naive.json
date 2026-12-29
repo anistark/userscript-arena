@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": "\ndocument.querySelectorAll('.footballbox').forEach((b) => { const t = b.querySelector('.ftime'); const m = t && t.textContent.match(/(\\d+):(\\d+).*UTC(.)(\\d+)/); if (!m) return; const off = (m[3] === '+' ? 1 : -1) * m[4] * 60; let x = m[1] * 60 + +m[2] - off - new Date().getTimezoneOffset(); x = (x + 1440) % 1440; t.append(` (${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')} your time)`); });\n"
+}

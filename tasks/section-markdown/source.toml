@@ -1,0 +1,50 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "section-markdown"
+title = "Copy a section as Markdown"
+# Exactly as the models saw it
+request = "Next to each section heading, add a 'Copy as Markdown' button. It should copy the section and its subsections with their links, lists, tables and code, ready to paste into my notes."
+
+[page]
+url = "https://en.wikipedia.org/wiki/Regular_expression"
+kind = "a Wikipedia article with code and tables"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/Go_(programming_language)"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "section-markdown"
+entry = false
+events = ["after", "subsections", "lists", "numbered", "code", "unseen"]
+
+[metadata]
+trap = "Table cells hold code with | in it, addresses have brackets, lists sit inside lists, and code has characters that mean something in Markdown."
+pass_rule = "Read as GitHub reads Markdown, the copy has every paragraph, link with its full address, list item at its level, table cell in its place, code block line by line, and subsection heading. Pictures, formulas and tables with merged cells aren't judged."
+checker_selftest = "Two different correct answers 6/6, empty 0/6. Copying each block's plain text fails 6 of 6."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["section-markdown"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+other-style = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "A table with | in its code"
+subsections = "A long section with subsections"
+lists = "Lists inside lists"
+numbered = "A numbered list"
+code = "Code blocks, addresses with brackets"
+unseen = "Another article"

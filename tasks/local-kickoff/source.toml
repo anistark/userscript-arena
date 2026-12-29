@@ -1,0 +1,53 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "local-kickoff"
+title = "Kick-off in my time zone"
+# Exactly as the models saw it
+request = "On Wikipedia's football pages, show each match's kick-off time in my time zone, with the date if that's a different day for me."
+
+[page]
+url = "https://en.wikipedia.org/wiki/2014_FIFA_World_Cup_Group_A"
+kind = "a Wikipedia article about a World Cup group"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "wikipedia"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "CC BY-SA 4.0: Wikipedia article text, attributed to the article and its history"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["en.wikipedia.org", "*.wikipedia.org", "wikimedia.org", "*.wikimedia.org"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://en.wikipedia.org/wiki/2019_AFC_Asian_Cup"]
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "local-kickoff"
+entry = false
+events = ["after", "otherPage", "note", "dayBefore", "unseen"]
+
+[side_effects]
+# The reference adds the local time under Wikipedia's. Putting it in place of Wikipedia's time is a fair reading
+may_change = [".footballbox .fdate", ".footballbox .ftime"]
+
+[metadata]
+trap = "Some pages give the zone with each match, others once in a note above them, and one time is '18:00 AMT', which is not a.m. The reader's clock may have been on summer time on the day of the match."
+pass_rule = "The checker sets the time zone. Every match with a known offset shows the right local time and no other new one, with the day and month when it's another day there."
+checker_selftest = "Two different correct answers 5/5, empty 0/5. Using today's offset and only zones given with the match fails 5 of 5."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["local-kickoff"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+replace = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Matches in two zones, read in India"
+otherPage = "'12:00 p.m. UTC−4', read in London"
+note = "The zone is only in a note"
+dayBefore = "The day before, in Los Angeles"
+unseen = "51 matches of another tournament"

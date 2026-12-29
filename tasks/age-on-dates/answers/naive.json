@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": "\nconst b = document.querySelector('.bday');\nif (b) { const year = +b.textContent.slice(0, 4); document.querySelectorAll('.mw-parser-output p').forEach((p) => { p.innerHTML = p.innerHTML.replace(/(\\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) (\\d{4})|(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, (\\d{4}))/g, (m, a, y1, y2) => `${m} (age ${(y1 || y2) - year})`); }); }\n"
+}

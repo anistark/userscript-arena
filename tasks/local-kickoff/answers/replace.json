@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": "\n// Replaces Wikipedia's time with the reader's own, in 12-hour form\nconst zone = (s) => { const m = /UTC([+−-])(\\d+)(?::(\\d+))?/.exec(s); return m && (m[1] === '+' ? '+' : '-') + m[2].padStart(2, '0') + ':' + (m[3] || '00'); };\nconst body = document.querySelector('.mw-parser-output').textContent.replace(/\\u00a0/g, ' '); const shared = zone((/All times[^.]*?\\(UTC[^)]*\\)/.exec(body) || [''])[0]);\ndocument.querySelectorAll('.footballbox .fleft').forEach((left) => {\n  const day = left.querySelector('.bday')?.textContent, time = left.querySelector('.ftime'); if (!day || !time) return; const text = time.textContent.replace(/\\u00a0/g, ' '); const z = zone(text) || shared; const p = /(\\d+):(\\d+)( ?[ap])?/.exec(text); if (!z || !p) return;\n  let hour = Number(p[1]); if (p[3]) { if (hour === 12) hour = 0; if (p[3].trim() === 'p') hour += 12; }\n  const local = new Date(`${day}T${String(hour).padStart(2, '0')}:${p[2]}:00${z}`); const iso = `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(local.getDate()).padStart(2, '0')}`;\n  time.textContent = local.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + (iso === day ? '' : ` (${local.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`);\n});\n"
+}

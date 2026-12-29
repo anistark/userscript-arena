@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://developer.mozilla.org/*"
+ ],
+ "css": "",
+ "js": "\n// Compares only the version in the table's own cell, as it stands today\nconst src = document.querySelector('mdn-compat-table-lazy'); if (src) { const c = src.cloneNode(), w = document.createElement('div'); w.style.cssText = 'position:fixed;top:0;height:20px;overflow:hidden;opacity:0'; w.append(c); document.body.append(w); const find = (r) => r.querySelector('tbody tr') || [...r.querySelectorAll('*')].map((e) => e.shadowRoot && find(e.shadowRoot)).find(Boolean); const t = setInterval(() => { const tr = c.shadowRoot && find(c.shadowRoot); if (!tr) return; clearInterval(t); const f = (b, n) => parseFloat(tr.querySelector('.bc-browser-' + b).textContent.match(/\\d+(\\.\\d+)?/)?.[0] ?? 999) <= n ? 'Yes' : 'No'; const d = document.createElement('p'); d.textContent = `Chrome 100: ${f('chrome', 100)}, Safari 15: ${f('safari', 15)}`; document.querySelector('h1').after(d); w.remove(); }, 300); }\n"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "browser-check",
+  "scorer": "module",
+  "scorerTask": "browser-check",
+  "entry": false,
+  "events": [
+    "after",
+    "laterVersion",
+    "prefix",
+    "flag",
+    "unseen"
+  ],
+  "page": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share",
+  "mayChange": []
+}

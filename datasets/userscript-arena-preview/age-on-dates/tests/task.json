@@ -1,0 +1,15 @@
+{
+  "id": "age-on-dates",
+  "scorer": "module",
+  "scorerTask": "age-on-dates",
+  "entry": false,
+  "events": [
+    "after",
+    "otherPage",
+    "living",
+    "notAPerson",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/Alan_Turing",
+  "mayChange": []
+}

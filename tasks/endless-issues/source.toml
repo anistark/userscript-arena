@@ -1,0 +1,55 @@
+# Source for one Userscript Arena task. scripts/build_datasets.py turns it into Harbor tasks under datasets/.
+id = "endless-issues"
+title = "One endless issue list"
+# Exactly as the models saw it
+request = "Turn GitHub's issue lists into one endless list: load the next page as I scroll, keep my filters, show no issue twice, and bring me back to the same place when I come back from an issue."
+
+[page]
+url = "https://github.com/violentmonkey/violentmonkey/issues?q=is%3Aissue"
+kind = "a list of issues on GitHub"
+# Where the snapshot was taken, if not at the top of the page
+snapshot_state = ""
+site = "github"
+# The snapshot is the page's content: it keeps the source's license, not the project's (DATA_LICENSE.md)
+snapshot_license = "GitHub page; comments belong to their authors"
+# Hosts the agent may reach in the preview condition
+allowed_hosts = ["github.com", "*.github.com", "*.githubassets.com", "*.githubusercontent.com"]
+# Pages the checker grades on that the preview tool won't open: the unseen event's pages, held out for grading (#6)
+held_out = ["https://github.com/Tampermonkey/tampermonkey/issues"]
+# The next page can only come from the site, so the instructions allow requests to it. Every other task forbids them
+script_requests = "same-site"
+
+[verifier]
+# harness/scorers/<scorer>.mjs <scorer_task>; scorer "module" runs tasks/<id>/check.mjs
+scorer = "module"
+scorer_task = "endless-issues"
+entry = false
+events = ["after", "filter", "back", "end", "unseen"]
+
+[side_effects]
+# With one endless list the page numbers have no use. The reference hides them only once a second page is there
+may_change = ["nav[aria-label='Pagination']", "nav[aria-label='Pagination'] *"]
+
+[metadata]
+trap = "GitHub changes the filter and goes back without loading a page, and draws the list again each time. Back from an issue, the later pages have to be there again before the old place can be found."
+pass_rule = "From top to bottom, the issues on show are GitHub's own pages one after another, each issue once, for the filters in use. After opening an issue and going back, that issue is on screen again. Pinned cards above the list don't count."
+checker_selftest = "Two different correct answers 5/5, empty 0/5. Adding page after page without the filters fails 4 of 5."
+first_reported = "Harder tasks, Dec 29"
+# Task ids for this task in the run explorer data (site/src/_data)
+explorer_ids = ["endless-issues"]
+control = false
+
+# Expected outcome per file in answers/: "perfect" must pass every event, "not-perfect" must fail at least one
+[answers]
+reference = "perfect"
+keep-html = "perfect"
+naive = "not-perfect"
+empty = "not-perfect"
+
+[verifier.event_labels]
+# What each event does, as the website shows it
+after = "Scroll through four pages"
+filter = "Add a filter, scroll again"
+back = "Open an issue far down, go back"
+end = "Reach the end of a short list"
+unseen = "Another repository, scroll and go back"

@@ -1,0 +1,7 @@
+{
+ "match": [
+  "https://en.wikipedia.org/wiki/*"
+ ],
+ "css": "",
+ "js": "\nconst box = document.createElement('div'); box.style.cssText = 'position:fixed;right:10px;bottom:10px;background:#fff;border:1px solid;padding:6px;z-index:99'; document.body.append(box);\ndocument.addEventListener('mouseup', () => { const s = getSelection(); if (s.isCollapsed) return; const n = [...document.querySelectorAll('td')].filter((c) => s.containsNode(c, true)).map((c) => parseFloat(c.textContent.replace(/,/g, ''))).filter((x) => !isNaN(x)); const sum = n.reduce((a, b) => a + b, 0); box.textContent = `Count: ${n.length} Sum: ${sum} Average: ${sum / n.length}`; });\n"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "section-markdown",
+  "scorer": "module",
+  "scorerTask": "section-markdown",
+  "entry": false,
+  "events": [
+    "after",
+    "subsections",
+    "lists",
+    "numbered",
+    "code",
+    "unseen"
+  ],
+  "page": "https://en.wikipedia.org/wiki/Regular_expression",
+  "mayChange": []
+}
