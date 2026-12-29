@@ -1,4 +1,4 @@
-// sum-cells: "Let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average."
+// sum-cells: "On any Wikipedia article, let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average."
 // Real mouse drags from one cell to another. The numbers a reader sees in that block of cells are counted, added and averaged here,
 // and all three have to stand in something the script put on the page. Rounded results are fine as far as their own digits go.
 // Blank cells, dashes and words are not numbers. Blocks are chosen from the table when the check runs, away from merged cells
@@ -30,8 +30,9 @@ const BLOCK = (o) => `(async () => { ${LIB} const t = ${o.first ? 'tables()[0]' 
   return null; })()`;
 const READ = `(() => { const own = [...document.querySelectorAll('html > :not(head), html > :not(head) *')].filter(e => !e.hasAttribute('data-ua-base') && !e.closest('script, style') && !e.querySelector('[data-ua-base]') && (!e.parentElement || e.parentElement.hasAttribute('data-ua-base') || e.parentElement.querySelector('[data-ua-base]')) && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().height > 3); return own.map(e => e.innerText + ' ' + [...e.querySelectorAll('input, output')].map(i => i.value).join(' ')).join('\\n'); })()`;
 const numbers = (s) => [...s.replace(/[−–](?=[$€£]?\d)/g, '-').matchAll(/(-)?[$€£]?(-)?((?:\d{1,3}(?:[,\u202f\u2009']\d{3})+|\d+)(?:\.(\d+))?)/g)].map((m) => ({ v: (m[1] || m[2] ? -1 : 1) * +m[3].replace(/[^\d.]/g, ''), dec: (m[4] || '').length }));
-// A shown number stands for the exact one if it is right to its own last digit, and says enough
-const near = (n, want, dec) => Math.abs(n.v - want) <= 0.5 * 10 ** -n.dec + 1e-9 * Math.max(1, Math.abs(want)) && (n.dec >= Math.min(2, dec) || Math.abs(n.v - want) < 1e-9 * Math.max(1, Math.abs(want)));
+// A shown number stands for the exact one if it is right to its own last digit. It needs two decimals when there are that many,
+// and may leave out zeros at the end: 3.2 stands for 3.20, so it fits 3.1951 but not 3.24
+const near = (n, want, dec) => Math.abs(n.v - want) <= 0.5 * 10 ** -Math.max(n.dec, Math.min(2, dec)) + 1e-9 * Math.max(1, Math.abs(want));
 
 export default async (t) => {
   const mouse = (type, p, buttons) => t.send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });

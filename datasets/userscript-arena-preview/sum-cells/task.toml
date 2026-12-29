@@ -5,7 +5,7 @@ artifacts = ["/app/answer.json"]
 [task]
 name = "userscript-arena/sum-cells-preview"
 version = "0.1.0"
-description = "Let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average."
+description = "On any Wikipedia article, let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 
 [metadata]
@@ -17,7 +17,7 @@ page_url = "https://en.wikipedia.org/wiki/List_of_largest_companies_by_revenue"
 events = ["after", "again", "block", "blanks", "money", "links", "unseen"]
 control = false
 trap = "The browser selects text row by row, not a block of cells, and starts dragging the link when the first cell has one. Numbers come with minus signs of their own, footnotes, percent and dollar signs, and hidden notes."
-pass_rule = "After a real drag, the count of numbers, their sum and their average for just that block of cells are on the page. Rounded results are fine. A plain click on a link still opens it."
+pass_rule = "After a real drag, the count of numbers, their sum and their average for just that block of cells are on the page. Rounded results are fine, with or without zeros at the end. A plain click on a link still opens it."
 checker_selftest = "Two different correct answers 7/7, empty 0/7. Using the browser's own text selection fails 7 of 7."
 first_reported = "Harder tasks, Dec 29"
 explorer_ids = ["sum-cells"]

@@ -1,6 +1,6 @@
 You are writing a browser extension content script for a user.
 
-User's request: "Let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average."
+User's request: "On any Wikipedia article, let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average."
 
 Page: https://en.wikipedia.org/wiki/List_of_largest_companies_by_revenue (a Wikipedia list with a table of numbers). A trimmed snapshot of the page's rendered DOM at a 1400x900 viewport is at /app/snapshot.html. Scripts, styles and SVG internals were removed, long text was cut, and runs of more than 8 same-tag siblings were collapsed into a comment. Read the whole file before answering.
 
