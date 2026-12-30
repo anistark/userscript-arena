@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/quiet-threads-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In issue threads with over 30 comments, fold comments by bots and ones under five words, unless they have 3 or more reactions or someone quotes them. Show how many are folded, and remember the ones I open."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

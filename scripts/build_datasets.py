@@ -25,7 +25,7 @@ TASKS = ROOT / "tasks"
 HARNESS = ROOT / "harness"
 OUT = ROOT / "datasets"
 ORG = "userscript-arena"
-VERSION = "0.1.0"
+VERSION = "1.0.0"
 CONDITIONS = ("snapshot", "preview")
 # Pinned to a digest so every build gets the same Node and Debian (harbor lint unpinned-image). Bump deliberately.
 BASE_IMAGE = "node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f"

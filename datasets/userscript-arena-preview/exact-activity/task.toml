@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/exact-activity-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In topic lists, show each topic's last activity as an exact date and time in my local time, like 2025-12-15 23:58, in place of the short '3d' or 'Aug 2022'."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

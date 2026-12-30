@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/copy-with-source-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "When I use the Copy button on a code example, put a comment with this page's link at the top of the copied code."
 keywords = ["userscript", "browser-extension", "web-page-editing", "mdn", "preview"]
 

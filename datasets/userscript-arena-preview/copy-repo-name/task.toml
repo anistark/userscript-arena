@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/copy-repo-name-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Add a small button next to the repository's name at the top of its pages that copies the name as owner/repo."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

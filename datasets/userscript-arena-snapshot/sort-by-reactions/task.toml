@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/sort-by-reactions-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "Above an issue's comments, add a 'Sort by reactions' button that puts the comments with the most reactions first. Clicking it again puts them back in order."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "snapshot"]
 

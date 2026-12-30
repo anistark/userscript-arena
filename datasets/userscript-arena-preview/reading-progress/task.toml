@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/reading-progress-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In topics, show a thin progress bar at the top of the screen showing how far through the topic I've read."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

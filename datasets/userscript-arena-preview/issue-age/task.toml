@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/issue-age-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In issue lists, show how many days old each issue is next to its title, like '12 days'."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

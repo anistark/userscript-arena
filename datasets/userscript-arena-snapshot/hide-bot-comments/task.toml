@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/hide-bot-comments-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "In issue threads, hide the comments posted by bots."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "snapshot"]
 

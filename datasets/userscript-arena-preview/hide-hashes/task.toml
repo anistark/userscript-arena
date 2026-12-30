@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/hide-hashes-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Hide commit hashes (like a1b2c3d) on GitHub's pages, but keep the commit messages and their links."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

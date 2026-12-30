@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/load-hidden-items-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In long issue threads, load all the hidden items automatically, so I never have to click 'Load more'."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

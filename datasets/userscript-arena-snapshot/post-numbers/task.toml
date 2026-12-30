@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/post-numbers-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "Show each post's number, like #12, at the top of the post."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "snapshot"]
 

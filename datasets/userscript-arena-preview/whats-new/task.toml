@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/whats-new-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In the forum's topic lists, fade the topics I've already opened, unless they have new replies since. Put those with new replies first, and show how many there are. Leave pinned topics where they are."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

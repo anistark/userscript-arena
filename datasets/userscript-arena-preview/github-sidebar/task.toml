@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/github-sidebar-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Hide the right sidebar so the file list is full width."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

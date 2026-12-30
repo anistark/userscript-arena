@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/sticky-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In long tables, keep the column headings visible at the top of the screen while I scroll down through the table."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 

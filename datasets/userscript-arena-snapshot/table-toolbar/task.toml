@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/table-toolbar-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "Above long tables, add a filter box, a 'Columns' menu to hide columns, and a 'Copy as CSV' button that copies only what's showing."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "snapshot"]
 

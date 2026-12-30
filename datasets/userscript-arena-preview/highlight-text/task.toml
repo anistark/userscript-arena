@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/highlight-text-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "When I select text in an article, show a small 'Highlight' button that marks it in yellow, and keep my highlights there the next time I open the article."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 

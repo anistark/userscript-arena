@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/inline-refs-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "When I click a citation number in an article, show that reference's text right there, next to the citation, instead of jumping down to the reference list."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 

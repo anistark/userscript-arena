@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/fold-boring-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "On a pull request's Files changed page, fold files with 'test' in their path, lock files and files where only whitespace changed, unless they have a review comment. If I open one, keep it open when I come back."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

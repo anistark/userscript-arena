@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/gh-exact-dates-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "On GitHub, show exact dates and times in my local time, like 2025-12-15 23:58, in place of '3 hours ago' or 'Dec 16, 2026'."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

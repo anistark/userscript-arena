@@ -262,6 +262,10 @@ The site's run data comes from Harbor jobs in `jobs/` through `just site-data` (
 
 New tasks, checker fixes, model runs and failure-mode tags are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Citing
+
+Cite the release you used, since tasks, checkers and scores change between releases. [CITATION.cff](CITATION.cff) has the details, and GitHub's "Cite this repository" button turns it into BibTeX or APA.
+
 ## License
 
 Code: [Apache-2.0](LICENSE). Data (task specs, results, run data, the research log): [CC BY 4.0](DATA_LICENSE.md). The page snapshots keep their sources' licenses, listed in [DATA_LICENSE.md](DATA_LICENSE.md) and in each task's `source.toml`.

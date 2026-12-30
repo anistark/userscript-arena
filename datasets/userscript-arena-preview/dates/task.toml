@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/dates-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "On each post, show the exact date and time it was written, in place of the short date at the top right of the post (like 'Dec 2025' or '3d'). Use the format 2025-12-15 23:58, in my local time."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

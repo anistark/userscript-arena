@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/mute-person-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Add a 'Mute' button to each post. It should hide that person's posts in every topic, and their words where others quote them, and stay that way when I come back."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

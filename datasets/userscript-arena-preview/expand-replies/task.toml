@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/expand-replies-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Under each post that has replies, show them automatically, without my clicking 'N Replies'."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

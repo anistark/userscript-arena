@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/title-post-count-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Show how many posts a topic has in the browser tab's title, like 'Topic name (166 posts)'."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/author-highlight-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Highlight every post by the thread's author."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

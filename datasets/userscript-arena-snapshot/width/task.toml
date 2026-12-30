@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/width-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "Hide the left sidebar and let the article text fill the space it frees up."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "snapshot"]
 

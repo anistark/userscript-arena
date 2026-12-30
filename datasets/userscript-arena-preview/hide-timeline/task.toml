@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/hide-timeline-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Hide the timeline on the right of topics and let the posts use the space it frees up."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

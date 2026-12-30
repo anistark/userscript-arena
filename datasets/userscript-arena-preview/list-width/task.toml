@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/list-width-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Make topic lists stretch across the full width of the page."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

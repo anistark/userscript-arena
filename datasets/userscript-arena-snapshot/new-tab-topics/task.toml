@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/new-tab-topics-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "When I click a topic in a topic list, open it in a new tab, so the list stays where I was."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "snapshot"]
 

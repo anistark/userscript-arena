@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/comment-keys-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "In issue threads, let me press J and K to move to the next and previous comment, and put an outline around the one I'm on."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "snapshot"]
 

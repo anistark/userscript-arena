@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/copy-post-link-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Let me press Y to copy a link to the post I'm reading."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/collapse-quotes-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "In posts, collapse long quotes to their first three lines, with a link that shows the whole quote."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "snapshot"]
 

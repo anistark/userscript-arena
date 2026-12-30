@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/iso-dates-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "Show every full date in the article as 2021-03-12 instead of '12 March 2021' or 'March 12, 2021', references included. Leave date ranges like '3–5 May 2021' and partial dates like 'March 2021' as they are."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "snapshot"]
 

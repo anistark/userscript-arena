@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/reviewed-files-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "On a pull request's Files changed page, give each file a 'Reviewed' checkbox. Ticking it folds that file's diff, unticking opens it again, and my ticks should still be there when I come back."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

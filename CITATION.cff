@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: If you use Userscript Arena, please cite it as below.
+title: "Userscript Arena: a benchmark for AI models that edit web pages they don't own"
+abstract: >-
+  Userscript Arena asks AI models to change public web pages from the outside, the way userscripts and browser extensions
+  do. Each task is one plain request about a page on a live site. A checker injects the script a model hands in, then
+  reloads, scrolls, re-renders and navigates the page to see whether the edit keeps working. It includes the tasks, the
+  checkers and the published runs of 13 models, packaged for Harbor.
+type: dataset
+authors:
+  - family-names: Anirudha
+    given-names: Kumar
+version: 1.0.0
+date-released: "2026-12-31"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+repository-code: https://github.com/anistark/userscript-arena
+url: https://anistark.github.io/userscript-arena/
+keywords:
+  - benchmark
+  - userscripts
+  - browser extensions
+  - web agents
+  - LLM evaluation

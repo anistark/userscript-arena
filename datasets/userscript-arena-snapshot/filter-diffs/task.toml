@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/filter-diffs-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "On a pull request's Files changed page, the 'Filter changed files' box only filters the file tree. Make it hide the diffs of the other files below too."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "snapshot"]
 

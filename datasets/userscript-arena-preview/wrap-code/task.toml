@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/wrap-code-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "When I view a file on GitHub, wrap long lines instead of making me scroll sideways."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

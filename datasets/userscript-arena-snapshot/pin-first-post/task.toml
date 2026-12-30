@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/pin-first-post-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "While I read a topic, keep the beginning of its first post visible at the top of the screen, so I remember what the question was."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "snapshot"]
 

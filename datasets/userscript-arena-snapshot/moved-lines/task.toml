@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/moved-lines-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "In a pull request, use a different colour for lines that were only moved: removed in one place and added unchanged in another. Ignore lines under 20 characters."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "snapshot"]
 

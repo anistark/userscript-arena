@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/author-only-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Add an 'Author only' button to topics that shows just the posts by the person who started the topic. Clicking it again shows everyone's posts."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

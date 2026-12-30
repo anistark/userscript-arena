@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/languages-first-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In the languages menu, list German, French and Spanish first, in that order."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 

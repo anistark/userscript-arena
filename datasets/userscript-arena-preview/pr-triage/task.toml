@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/pr-triage-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "On pull request lists, grey out drafts, put a green edge on approved ones, and a red edge on ones open for over a week that still say 'Review required'. If several fit, draft wins, then approved."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

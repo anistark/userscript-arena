@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/metric-only-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Show measurements in metric only, so '363 ft (110.6 m)' becomes '110.6 m'."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 

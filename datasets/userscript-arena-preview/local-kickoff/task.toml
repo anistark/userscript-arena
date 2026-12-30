@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/local-kickoff-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "On Wikipedia's football pages, show each match's kick-off time in my time zone, with the date if that's a different day for me."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 

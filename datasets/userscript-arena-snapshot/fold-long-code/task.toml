@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/fold-long-code-snapshot"
-version = "0.1.0"
+version = "1.0.0"
 description = "Fold code examples longer than 15 lines down to their first 10 lines, with a button to show the rest."
 keywords = ["userscript", "browser-extension", "web-page-editing", "mdn", "snapshot"]
 

@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/remember-folds-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Let me fold an article's sections by clicking their headings, and keep the ones I folded that way the next time I open the article. A link to a folded section should still open it."
 keywords = ["userscript", "browser-extension", "web-page-editing", "wikipedia", "preview"]
 

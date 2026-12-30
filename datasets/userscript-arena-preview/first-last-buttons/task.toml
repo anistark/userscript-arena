@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/first-last-buttons-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "In long topics, add two buttons: one that takes me straight to the first post, and one to the last post."
 keywords = ["userscript", "browser-extension", "web-page-editing", "discourse", "preview"]
 

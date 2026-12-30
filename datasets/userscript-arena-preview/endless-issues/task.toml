@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/endless-issues-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "Turn GitHub's issue lists into one endless list: load the next page as I scroll, keep my filters, show no issue twice, and bring me back to the same place when I come back from an issue."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 

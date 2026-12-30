@@ -4,7 +4,7 @@ artifacts = ["/app/answer.json"]
 
 [task]
 name = "userscript-arena/last-read-preview"
-version = "0.1.0"
+version = "1.0.0"
 description = "When I come back to an issue thread later, take me to the comment I was reading when I left."
 keywords = ["userscript", "browser-extension", "web-page-editing", "github", "preview"]
 
