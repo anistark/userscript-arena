@@ -3,7 +3,8 @@
   <div class="grid grid-cols-1 items-center gap-[clamp(28px,4vw,56px)] nav:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
     <div>
       <h1 class="mb-[22px] text-[clamp(3rem,8vw,6.4rem)] leading-[.98] font-extrabold tracking-[-.04em]">Can AI edit a page it doesn't <span class="bg-linear-to-r from-accent to-amber bg-clip-text text-transparent">own</span>?</h1>
-      <p class="mb-[30px] text-[clamp(1.25rem,2.3vw,1.8rem)] leading-[1.35] font-medium text-soft">A benchmark for AI page edits that have to keep working while the site reloads, scrolls, re-renders and navigates in-app.</p>
+      <p class="mb-3.5 text-[clamp(1.25rem,2.3vw,1.8rem)] leading-[1.35] font-medium text-ink">The best models can, if they get to test the edit on the live page. Most models can't do it reliably yet. <a class="font-semibold whitespace-nowrap text-accent hover:text-ink" href="#answer">See why ↓</a></p>
+      <p class="mb-[30px] text-[clamp(1.05rem,1.5vw,1.25rem)] text-soft">A benchmark for AI page edits that have to keep working while the site reloads, scrolls, re-renders and navigates in-app.</p>
       <div class="grid grid-cols-4 gap-2.5 max-sm:grid-cols-2">
         {#- Counted from the run data at build time (_data/derived.ts) -#}
         {%- for s in [[derived.hero.tasks, "tasks"], [derived.durability | length, "durability events"], [derived.failureModes, "failure modes"], [derived.hero.modelCount, "models"]] %}

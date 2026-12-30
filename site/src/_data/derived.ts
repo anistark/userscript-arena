@@ -1,7 +1,7 @@
 /** Values computed from meta.json and runs.json at build time, shared by the templates. */
 
 import { readFileSync } from "node:fs";
-import { STAGES } from "../scripts/lib/stages.ts";
+import { firstFailed, STAGES, stageResult } from "../scripts/lib/stages.ts";
 import { byTask, groupBy, interval, meanOfMeans, perfectInterval } from "../scripts/lib/stats.ts";
 import type { ExplorerData, LogEntry, Meta, Run } from "../scripts/lib/types.ts";
 
@@ -488,7 +488,74 @@ const otherSets = Object.entries(meta.exps)
     };
   });
 
+/** The overview's answer to its own question, "Can AI edit a page it doesn't own?". The models split in two at the widest
+    gap between neighbours in their main-task rates, so the split comes from the data and moves with it.
+    Rates are averaged per model and task. Control tasks are left out */
+const answer = (() => {
+  const controls = new Set(meta.tasks.filter((t) => t.control).map((t) => t.id));
+  const ranked = meta.models
+    .map((m) => ({ m, pct: hero.models.find((x) => x.name === m.name)?.pct ?? 0 }))
+    .sort((a, b) => b.pct - a.pct);
+  const gapAfter = (i: number) => (ranked[i]?.pct ?? 0) - (ranked[i + 1]?.pct ?? 0);
+  const cut = ranked
+    .slice(0, -1)
+    .reduce((best, _, i) => (gapAfter(i) > gapAfter(best) ? i : best), 0);
+  /** A model's second agent counts as the same model, so it isn't weighted twice */
+  const baseOf = Object.fromEntries(meta.models.map((m) => [m.id, m.base ?? m.id]));
+  const perPair = (own: Run[], ok: (r: Run) => boolean) =>
+    Math.round(
+      (meanOfMeans(
+        groupBy(own, (r) => `${baseOf[r.model] ?? r.model} ${r.task}`),
+        (r) => (ok(r) ? 1 : 0),
+      ) ?? 0) * 100,
+    );
+  const side = (entries: Meta["models"]) => {
+    const ids = new Set(entries.map((m) => m.id));
+    const own = runs.filter((r) => ids.has(r.model) && !controls.has(r.task));
+    const main = own.filter((r) => r.exp === mainExp);
+    const tested = own.filter((r) => r.cond === "prev");
+    const ran = new Set(tested.map((r) => r.task));
+    const solved = new Set(tested.filter((r) => r.perfect).map((r) => r.task));
+    const failed = tested.filter((r) => !r.perfect);
+    // Edits that were right on first load, on the main tasks that then change the page
+    const worked = main.filter(
+      (r) =>
+        r.cond === "prev" && stageResult(r, "works") !== false && stageResult(r, "holds") !== null,
+    );
+    return {
+      count: countModels(entries),
+      names: listOf(entries.map((m) => m.name)),
+      snapshot: perPair(
+        main.filter((r) => r.cond === "snap"),
+        (r) => r.perfect,
+      ),
+      preview: perPair(
+        main.filter((r) => r.cond === "prev"),
+        (r) => r.perfect,
+      ),
+      tasks: ran.size,
+      unsolved: ran.size - solved.size,
+      held: perPair(worked, (r) => stageResult(r, "holds") === true),
+      failed: failed.length,
+      failedReach: failed.filter((r) => firstFailed(r) === "reaches").length,
+    };
+  };
+  const top = ranked.slice(0, cut + 1).map((x) => x.m);
+  const rest = ranked.slice(cut + 1).map((x) => x.m);
+  const agents = new Set(top.map((m) => m.agent));
+  return {
+    top: side(top),
+    rest: side(rest),
+    mainTasks: mainTasks.filter((t) => !controls.has(t.id)).length,
+    /** Models of the lower group that ran in the same agent as the upper one: they show the gap isn't the agent alone */
+    sameAgent: rest
+      .filter((m) => agents.has(m.agent))
+      .map((m) => ({ name: m.name, preview: side([m]).preview })),
+  };
+})();
+
 export default {
+  answer,
   otherSets,
   stages,
   sideEffects,

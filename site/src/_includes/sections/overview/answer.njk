@@ -1,0 +1,68 @@
+{#- The answer to the hero's question, right under it: the two groups of models, with and without testing on the live page,
+    then what the numbers rest on and what they don't cover. Every number comes from the run data (_data/derived.ts: answer).
+    Motion: cards marked data-draw fill their bars once when they scroll into view (components/state-cards.ts) -#}
+{%- from "components/ui.njk" import band -%}
+{%- set a = derived.answer -%}
+{#- Small counts read as words in running text, as in the rest of the copy -#}
+{%- set words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] -%}
+{%- set top = words[a.top.count] or a.top.count -%}
+{%- set rest = words[a.rest.count] or a.rest.count -%}
+{%- set open = a.rest.count - (a.sameAgent | length) -%}
+{%- set others = "The " + (words[open] or open) + " open-weight models" -%}
+{%- for m in a.sameAgent %}{% set others = others + (" and " if loop.last else ", ") + m.name %}{% endfor -%}
+{%- set tile = "flex flex-col gap-2.5 rounded-[20px] border bg-panel p-[clamp(18px,2.4vw,26px)]" -%}
+{%- set big = "text-[clamp(2.4rem,4.4vw,3.5rem)] leading-none font-extrabold tracking-[-.035em] tabular-nums" -%}
+{%- set title = "text-[17px] leading-snug font-bold" -%}
+{%- set note = "text-[14.5px] text-soft" -%}
+{% call band("answer", "The answer so far", (top | capitalize) + " models can. The other " + rest + " can't do it reliably yet.", "Models aren't bad at this as a rule. The best ones get most edits right once they can test them on the live page, and none of our tasks is out of their reach.") %}
+<div class="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+  <div class="{{ tile }} border-ok/30 bg-linear-to-br from-ok/8 to-panel lg:col-span-12" data-draw>
+    <h3 class="{{ title }}">Runs that passed every check on the {{ a.mainTasks }} hard main tasks <span class="font-normal text-mute">· every model counts the same</span></h3>
+    <div class="mt-2 grid gap-x-10 gap-y-7 md:grid-cols-2">
+      {%- for g in [["The top " + top, a.top.names, a.top, "text-ok", "bg-ok"], ["The other " + rest, others, a.rest, "text-amber", "bg-amber"]] %}
+      <div>
+        <div class="flex items-end justify-between gap-4">
+          <div class="min-w-0"><p class="text-[clamp(1.15rem,1.8vw,1.4rem)] font-bold">{{ g[0] }}</p><p class="{{ note }}">{{ g[1] }}</p></div>
+          <p class="{{ big }} shrink-0 {{ g[3] }}">{{ g[2].preview }}%</p>
+        </div>
+        <div class="mt-4 grid gap-3">
+          {%- for bar in [["Testing on the live page", g[2].preview, g[4]], ["From a saved copy only", g[2].snapshot, "bg-track"]] %}
+          <div>
+            <div class="mb-1.5 flex items-baseline justify-between gap-3 text-[14.5px]"><span class="text-soft">{{ bar[0] }}</span><b class="tabular-nums">{{ bar[1] }}%</b></div>
+            <div class="h-3 overflow-hidden rounded-full bg-bg"><div class="draw-fill h-full rounded-full {{ bar[2] }}" style="width: {{ bar[1] }}%; --i: {{ loop.index0 * 2 }}"></div></div>
+          </div>
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+
+  {%- set unsolved = a.top.unsolved -%}
+  {%- set points = [
+    [(a.top.tasks - unsolved) + " of " + a.top.tasks, "hard tasks solved by the top " + top, "Each was solved at least once with testing, the tougher tasks included. The other " + rest + " models never solved " + a.rest.unsolved + " of them."],
+    [a.top.held + "%", "of the top " + top + "'s working edits kept working", "Reloads, scrolling and re-renders rarely break an edit that was right at first. For the other " + rest + " models it is " + a.rest.held + "%."],
+    [a.top.failedReach + " of " + a.top.failed, "failures of the top " + top + " were about coverage", "The edit worked on the first page, then missed other pages of the same kind or visitors who arrived another way. It is also where most of the others' failures began, " + a.rest.failedReach + " of " + a.rest.failed + "."]
+  ] -%}
+  {%- for p in points %}
+  <div class="{{ tile }} lg:col-span-4">
+    <p class="{{ big }}">{{ p[0] }}</p>
+    <h3 class="{{ title }}">{{ p[1] }}</h3>
+    <p class="{{ note }}">{{ p[2] }}</p>
+  </div>
+  {%- endfor %}
+
+  <div class="{{ tile }} border-amber/30 lg:col-span-12">
+    <h3 class="{{ title }}">What this doesn't say</h3>
+    <ul class="grid gap-x-10 gap-y-2.5 text-[15px] text-soft md:grid-cols-2">
+      <li><b class="text-ink">Not a rate for everyday requests.</b> We picked many of these tasks because they hide a trap, and nobody has measured how people do on them.</li>
+      <li><b class="text-ink">Not every site.</b> It rests on {{ derived.hero.tasks }} tasks on {{ derived.hero.siteCount }} sites: {{ derived.hero.sites }}.</li>
+      <li><b class="text-ink">Not a site's next redesign.</b> The checks cover a page that changes as you use it, not one that ships new markup.</li>
+      {%- if a.sameAgent | length %}
+      <li><b class="text-ink">Not purely the model.</b> The open-weight models ran in different agents. Still, {% for m in a.sameAgent %}{{ " and " if not loop.first }}{{ m.name }}{% endfor %} ran in the same one as the top {{ top }} and got {% for m in a.sameAgent %}{{ " and " if not loop.first }}{{ m.preview }}%{% endfor %}.</li>
+      {%- endif %}
+    </ul>
+  </div>
+</div>
+<p class="mt-5 text-[15px]"><a class="font-semibold text-accent hover:text-ink" href="#state">See the findings behind this →</a></p>
+{% endcall %}

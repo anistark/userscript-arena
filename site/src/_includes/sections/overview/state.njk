@@ -15,7 +15,7 @@
 {%- set note = "text-[14.5px] text-soft" -%}
 {%- macro held(e) %}{{ ((e.scored - e.failed) * 100 / e.scored) | round if e.scored else 0 }}{% endmacro -%}
 
-{% call band("state", "Current state", "Where the evidence stands", "From " + h.runs + " runs on " + h.tasks + " tasks, scored in Harbor. What the runs show so far, and what it would take to make it conclusive.") %}
+{% call band("state", "Current state", "Where the evidence stands", "From " + h.runs + " runs on " + h.tasks + " tasks, scored in Harbor. The findings behind the answer, and what it doesn't cover yet.") %}
 
 <h3 class="mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-ok" aria-hidden="true"></span>Findings so far</h3>
 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
