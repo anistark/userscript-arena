@@ -37,7 +37,8 @@ const modelRank = (id: string) => MODEL_ORDER[id] ?? MODEL_ORDER[id.split("-")[0
 const rankOf = (m: Meta["models"][number]) =>
   m.by ? 100 : m.base ? modelRank(m.base) + 0.5 : modelRank(m.id);
 /** Distinct models: one model in two agents or harnesses is two entries and still one model */
-const modelCount = new Set(meta.models.map((m) => m.full.split("/").at(-1))).size;
+const countModels = (ms: Meta["models"]) => new Set(ms.map((m) => m.full.split("/").at(-1))).size;
+const modelCount = countModels(meta.models);
 // The explorer's tables list models in meta order, so sort it here once
 meta.models.sort((a, b) => rankOf(a) - rankOf(b));
 const modelIndex: Record<string, number> = Object.fromEntries(meta.models.map((m, i) => [m.id, i]));
@@ -57,7 +58,7 @@ const runs = [...(runsJson as unknown as Run[])].sort(
 const explorer: ExplorerData = { meta, runs };
 
 /** The main tasks, which every model ran. Rates that compare models rest on these alone: the other task sets
-    (site/explorer/experiments.json) are harder and only some models ran them, so mixing them in would mark those down */
+    (site/explorer/experiments.json) are harder and the models ran them a different number of times, so mixing them in would mark some down */
 const mainExp = Object.keys(meta.exps)[0] ?? "";
 const mainTasks = meta.tasks.filter((t) => t.exp === mainExp);
 const mainRuns = runs.filter((r) => r.exp === mainExp);
@@ -469,8 +470,10 @@ const otherSets = Object.entries(meta.exps)
   .filter(([id]) => id !== mainExp)
   .map(([id, e]) => {
     const own = runs.filter((r) => r.exp === id);
+    const ran = new Set(own.map((r) => r.model));
     return {
       id,
+      modelCount: countModels(meta.models.filter((m) => ran.has(m.id))),
       name: e.name,
       tasks: meta.tasks.filter((t) => t.exp === id).length,
       models: models

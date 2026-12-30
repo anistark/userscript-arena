@@ -57,7 +57,7 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
               : '<span class="text-mute">–</span>'),
         )
         .join("");
-      return `<td><button class="grid min-h-10 w-full items-center gap-0.5 rounded-[10px] border bg-raised px-1.5 py-1.5 text-sm font-bold tabular-nums hover:border-accent ${conds.length === 1 ? "grid-cols-1" : "grid-cols-[1fr_auto_1fr]"}" data-t="${t.id}" data-m="${m.id}" aria-label="${esc(m.name)}, ${esc(title(t))}: ${esc(label)}">${inner}</button></td>`;
+      return `<td><button class="grid min-h-10 w-full min-w-max items-center gap-0.5 rounded-[10px] border bg-raised px-1.5 py-1.5 text-sm font-bold tabular-nums hover:border-accent ${conds.length === 1 ? "grid-cols-1" : "grid-cols-[1fr_auto_1fr]"}" data-t="${t.id}" data-m="${m.id}" aria-label="${esc(m.name)}, ${esc(title(t))}: ${esc(label)}">${inner}</button></td>`;
     };
     const sites = [...new Set(tasks.map((t) => t.site))];
     const body = sites

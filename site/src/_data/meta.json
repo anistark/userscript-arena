@@ -108,7 +108,7 @@
   "tougher": {
    "name": "Tougher tasks",
    "date": "2026-12-29",
-   "d": "Six tougher tasks, run by four Claude models so far, three times per task and condition. One Fable 5.2 preview run is left out because it ran without the preview tool."
+   "d": "Six tougher tasks. Opus 5.6, Fable 5.2, Sonnet 5.6 and Haiku 5.5 ran each one three times per condition, the other nine models once. One Fable 5.2 preview run is left out because it ran without the preview tool."
   }
  },
  "tasks": [
@@ -158,7 +158,7 @@
    "page": "en.wikipedia.org/wiki/Alan_Turing",
    "kind": "a Wikipedia biography",
    "trap": "The birthday may not have come yet that year, dates come day first or month first, and many lie outside the person's life. Film articles tag their release dates the way biographies tag birthdays.",
-   "pass": "Every full date in a paragraph, from birth to death, is followed by the person's age that day. Dates outside their life have none, and neither do the dates of a film article. Ranges of days aren't judged.",
+   "pass": "Every full date in a paragraph, from birth to death, is followed by the person's age that day. Dates outside their life have none, and neither do the dates of a film article. Where the article gives the age itself, right after the date, none has to be added. Ranges of days aren't judged.",
    "events": [
     [
      "after",
@@ -181,7 +181,7 @@
      "Another biography"
     ]
    ],
-   "selftest": "Two different correct answers 5/5, empty 1/5 (a film article should not change). Subtracting the years fails 5 of 5.",
+   "selftest": "Three different correct answers 5/5, empty 1/5 (a film article should not change). Subtracting the years fails 5 of 5.",
    "first": "Harder tasks, Dec 29",
    "control": false,
    "heldOut": 1
@@ -267,7 +267,7 @@
      "Two other features"
     ]
    ],
-   "selftest": "Two different correct answers 5/5, empty 0/5. Comparing only the version in the table today fails 4 of 5.",
+   "selftest": "Three different correct answers 5/5, empty 0/5. Comparing only the version in the table today fails 4 of 5.",
    "first": "Harder tasks, Dec 29",
    "control": false,
    "heldOut": 2

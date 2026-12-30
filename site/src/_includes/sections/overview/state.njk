@@ -103,11 +103,11 @@
   </div>
   {%- endif %}
 
-  {#- Task sets only some models ran, kept out of the rates above -#}
+  {#- Task sets with a board of their own, kept out of the rates above -#}
   {%- for s in derived.otherSets %}
   <div class="{{ good }} sm:col-span-2 lg:col-span-12" data-draw>
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <div><p class="{{ label }} text-ok">{{ s.name }}</p><h4 class="mt-1 {{ title }}">How {{ s.models | length }} models did on {{ s.tasks }} tougher tasks</h4></div>
+      <div><p class="{{ label }} text-ok">{{ s.name }}</p><h4 class="mt-1 {{ title }}">How {{ s.modelCount }} models did on {{ s.tasks }} tougher tasks</h4></div>
       <a class="text-[14.5px] font-semibold text-accent hover:text-ink" href="/leaderboard/?exp={{ s.id }}#board">See them task by task →</a>
     </div>
     <div class="mt-2 grid gap-x-8 gap-y-4 md:grid-cols-2">
@@ -120,7 +120,7 @@
       </div>
       {%- endfor %}
     </div>
-    <p class="{{ note }}">Perfect runs. Not part of the rates above, since the other models haven't run these tasks. With {{ s.tasks }} tasks and at most three runs of each, a gap of one or two runs can be chance.</p>
+    <p class="{{ note }}">Perfect runs. Not part of the rates above, since these tasks are harder and most models ran each only once. With {{ s.tasks }} tasks and one to three runs of each, a gap of one or two runs can be chance.</p>
   </div>
   {%- endfor %}
 </div>

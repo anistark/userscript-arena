@@ -14,9 +14,9 @@ As of Dec 30, 2026:
 | Controls | 2 of the main tasks, with no trap by design |
 | Events | 313 across the tasks, 4 to 9 per task |
 | Conditions | 2: snapshot (a saved copy of the page) and preview (the copy plus a tool that tests on the live page) |
-| Models | 13: 6 Claude models and 7 open-weight models. 4 of the Claude models have run the tougher tasks |
-| Runs scored | 2,640 (runs that broke their condition's rules are left out) |
-| Events scored | 14,974 across those runs |
+| Models | 13: 6 Claude models and 7 open-weight models |
+| Runs scored | 2,760 (runs that broke their condition's rules are left out) |
+| Events scored | 15,634 across those runs |
 | Runs per task | 1 to 3 for each model and condition. The leaderboard gives each rate a 95% range |
 | Reference answers | 98 oracle trials, one per main task and condition, all passing. The tougher tasks' reference answers pass the self-test |
 

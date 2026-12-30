@@ -4,7 +4,7 @@
     {
       "id": "tougher",
       "name": "Tougher tasks",
-      "d": "Six tougher tasks, run by four Claude models so far, three times per task and condition. One Fable 5.2 preview run is left out because it ran without the preview tool.",
+      "d": "Six tougher tasks. Opus 5.6, Fable 5.2, Sonnet 5.6 and Haiku 5.5 ran each one three times per condition, the other nine models once. One Fable 5.2 preview run is left out because it ran without the preview tool.",
       "tasks": [
         "age-on-dates",
         "browser-check",

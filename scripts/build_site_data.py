@@ -278,7 +278,9 @@ def main():
             passed += ok
             ev[name] = [ok, sanitize(describe(v, task_id)) if isinstance(v, dict) else "no result"]
         # What else on the page the answer changed (harness/side-effects.mjs): from the run's own verifier, else checked later
-        side = details.get("sideEffects") or checked_later.get(rid) or {}
+        side = details.get("sideEffects") or {}
+        if not side.get("checked"):
+            side = checked_later.get(rid) or side
         answer = read_json(tdir / "artifacts" / "app" / "answer.json")
         traj = read_json(tdir / "agent" / "trajectory.json")
         steps = steps_from_trajectory(traj)
