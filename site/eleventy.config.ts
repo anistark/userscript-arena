@@ -29,6 +29,7 @@ export default async function (eleventyConfig: EleventyConfig) {
   eleventyConfig.addWatchTarget("src/scripts/");
   eleventyConfig.addWatchTarget("src/assets/css/");
   eleventyConfig.addPassthroughCopy({ "src/assets/runs": "assets/runs" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/social/og.png": "assets/social/og.png" });
   eleventyConfig.addPlugin(HtmlBasePlugin);
 
   // TypeScript data files, loaded by Node's own type stripping

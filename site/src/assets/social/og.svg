@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="Inter, system-ui, sans-serif">
+  <title>Userscript Arena. Can AI edit a page it doesn’t own?</title>
+  <!-- Source of og.png, the image link previews show. It states no result, so it can't go out of date. -->
+  <!-- After a change, export it at 1200x630 over og.png: previews don't take SVG. -->
+  <defs>
+    <linearGradient id="glow" x1="1" y1="0" x2="0.35" y2="0.8"><stop offset="0" stop-color="#6ea8ff" stop-opacity="0.2"/><stop offset="1" stop-color="#6ea8ff" stop-opacity="0"/></linearGradient>
+    <mask id="cut"><rect width="32" height="32" fill="#fff"/><circle cx="24" cy="23.5" r="7.6" fill="#000"/></mask>
+  </defs>
+  <rect width="1200" height="630" fill="#0b0e12"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(80 72) scale(1.75)" fill="none">
+    <g stroke="#eef1f5" stroke-width="2" mask="url(#cut)"><circle cx="14" cy="14" r="11"/><ellipse cx="14" cy="14" rx="4.6" ry="11"/><path d="M3 14h22M4.6 8.5h18.8M4.6 19.5h18.8"/></g>
+    <path d="M21.5 19.6l-3.4 3.9 3.4 3.9M26.5 19.6l3.4 3.9-3.4 3.9" stroke="#f2b84b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="152" y="110" font-size="32" font-weight="700" fill="#eef1f5">Userscript Arena</text>
+  <g font-size="74" font-weight="800" letter-spacing="-2.6" fill="#eef1f5">
+    <text x="80" y="292">Can AI edit a page</text>
+    <text x="80" y="376">it doesn’t <tspan fill="#6ea8ff">own</tspan>?</text>
+  </g>
+  <text x="80" y="446" font-size="28" fill="#c5cdd8">A public benchmark of page edits that have to keep working</text>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="21">
+    <rect x="80" y="506" width="500" height="54" rx="12" fill="#141920" stroke="#26303b" stroke-width="1.5"/>
+    <text x="102" y="540" fill="#8f9aa8">"match": <tspan fill="#eef1f5">["https://site.example/*"]</tspan></text>
+  </g>
+</svg>
