@@ -36,7 +36,7 @@
         <div class="h-3.5 overflow-hidden rounded-full bg-bg"><div class="draw-fill h-full rounded-full {{ bar[2] }}" style="width: {{ bar[1] }}%; --i: {{ loop.index0 * 2 }}"></div></div>
       </div>
       {%- endfor %}
-      <p class="{{ note }}">Perfect runs on the hard tasks, the control tasks left out. What a snapshot hides, computed layout and content that isn't loaded yet, decides these tasks.</p>
+      <p class="{{ note }}">Perfect runs on the hard tasks in the main set, the control tasks left out. What a snapshot hides, computed layout and content that isn't loaded yet, decides these tasks.</p>
     </div>
   </div>
   {%- endif %}
@@ -99,9 +99,30 @@
       </div>
       {%- endfor %}
     </div>
-    <p class="{{ note }}">Share of each model's runs that passed every event.</p>
+    <p class="{{ note }}">Share of each model's runs on the {{ h.mainTasks }} main tasks that passed every event.</p>
   </div>
   {%- endif %}
+
+  {#- Task sets only some models ran, kept out of the rates above -#}
+  {%- for s in derived.otherSets %}
+  <div class="{{ good }} sm:col-span-2 lg:col-span-12" data-draw>
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div><p class="{{ label }} text-ok">{{ s.name }}</p><h4 class="mt-1 {{ title }}">How {{ s.models | length }} models did on {{ s.tasks }} tougher tasks</h4></div>
+      <a class="text-[14.5px] font-semibold text-accent hover:text-ink" href="/leaderboard/?exp={{ s.id }}#board">See them task by task →</a>
+    </div>
+    <div class="mt-2 grid gap-x-8 gap-y-4 md:grid-cols-2">
+      {%- for m in s.models %}
+      <div class="grid gap-1.5" style="--i: {{ loop.index0 }}">
+        <b class="text-[14.5px]">{{ m.name }}</b>
+        {%- for c in [["Snapshot", m.snap, "bg-track"], ["Preview", m.prev, "bg-accent"]] %}
+        <div class="grid grid-cols-[72px_minmax(0,1fr)_68px] items-center gap-3 text-[13.5px]"><span class="text-mute">{{ c[0] }}</span><span class="h-2 overflow-hidden rounded-full bg-bg"><span class="draw-fill block h-full rounded-full {{ c[2] }}" style="width: {{ c[1].pct }}%"></span></span><span class="text-right tabular-nums"><b>{{ c[1].perfect }}</b> <span class="text-mute">of {{ c[1].runs }}</span></span></div>
+        {%- endfor %}
+      </div>
+      {%- endfor %}
+    </div>
+    <p class="{{ note }}">Perfect runs. Not part of the rates above, since the other models haven't run these tasks. With {{ s.tasks }} tasks and at most three runs of each, a gap of one or two runs can be chance.</p>
+  </div>
+  {%- endfor %}
 </div>
 
 <h3 class="mt-[clamp(36px,5vw,56px)] mb-3.5 flex items-center gap-2.5 text-[clamp(1.2rem,2vw,1.5rem)] font-bold"><span class="size-2.5 rounded-full bg-amber" aria-hidden="true"></span>Limitations and future work</h3>

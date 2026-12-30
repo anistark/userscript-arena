@@ -56,6 +56,12 @@ const runs = [...(runsJson as unknown as Run[])].sort(
 
 const explorer: ExplorerData = { meta, runs };
 
+/** The main tasks, which every model ran. Rates that compare models rest on these alone: the other task sets
+    (site/explorer/experiments.json) are harder and only some models ran them, so mixing them in would mark those down */
+const mainExp = Object.keys(meta.exps)[0] ?? "";
+const mainTasks = meta.tasks.filter((t) => t.exp === mainExp);
+const mainRuns = runs.filter((r) => r.exp === mainExp);
+
 /** The research log page: entries newest first, and the kinds present with their counts for its filters.
     Entries of one day keep the file's order, reversed: the file is appended to, so the last one is the latest. */
 const dayLabel = new Intl.DateTimeFormat("en", {
@@ -86,10 +92,11 @@ const listOf = (items: string[]) =>
 const checks = runs.reduce((s, r) => s + r.of, 0);
 const passed = runs.reduce((s, r) => s + r.pass, 0);
 
-/** The run explorer's hero panel: totals, and perfect runs per model across every experiment. */
+/** The run explorer's hero panel: totals, and perfect runs per model on the main tasks. */
 const hero = {
   runs: runs.length,
   tasks: meta.tasks.length,
+  mainTasks: mainTasks.length,
   modelCount,
   /** Preview runs left out for reaching the site or a browser around the preview tool */
   leftOut: meta.leftOut?.previewTool ?? 0,
@@ -109,12 +116,12 @@ const hero = {
     // Only model and task pairs that ran in both conditions, so the two counts share a base
     const both = (r: Run) =>
       ["snap", "prev"].every((c) =>
-        runs.some(
+        mainRuns.some(
           (o) => o.cond === c && o.model === r.model && o.task === r.task && o.exp === r.exp,
         ),
       );
     const controls = new Set(meta.tasks.filter((t) => t.control).map((t) => t.id));
-    const hard = runs.filter((r) => !controls.has(r.task) && both(r));
+    const hard = mainRuns.filter((r) => !controls.has(r.task) && both(r));
     const of = (cond: string) => hard.filter((r) => r.cond === cond);
     if (!of("snap").length || !of("prev").length) return null;
     const perfect = (cond: string) => of(cond).filter((r) => r.perfect).length;
@@ -156,7 +163,7 @@ const hero = {
     oracle_passed: 0,
   },
   models: meta.models.map((m) => {
-    const own = runs.filter((r) => r.model === m.id);
+    const own = mainRuns.filter((r) => r.model === m.id);
     const perfect = own.filter((r) => r.perfect).length;
     // Averaged per task and condition, so tasks sampled more often don't count for more
     const rate = meanOfMeans(
@@ -168,8 +175,8 @@ const hero = {
       perfect,
       runs: own.length,
       pct: rate === null ? 0 : Math.round(rate * 100),
-      /** Ran every task, in either condition: only these compete for the leaderboard's top model */
-      allTasks: new Set(own.map((r) => r.task)).size === meta.tasks.length,
+      /** Ran every main task, in either condition: only these compete for the leaderboard's top model */
+      allTasks: new Set(own.map((r) => r.task)).size === mainTasks.length,
     };
   }),
 };
@@ -228,9 +235,26 @@ const EVENT_NAMES: Record<string, string> = {
   contents: "contents links",
   contentsAgain: "contents links",
   contentsSub: "contents links",
+  subsections: "a longer part of the page",
   loadMore: "loading hidden items",
   reopen: "closing and reopening",
   again: "doing it again",
+  filter: "changing a filter",
+  living: "other pages",
+  notAPerson: "other pages",
+  note: "other pages",
+  dayBefore: "other pages",
+  lists: "other pages",
+  numbered: "other pages",
+  code: "other pages",
+  block: "other pages",
+  blanks: "other pages",
+  money: "other pages",
+  links: "other pages",
+  laterVersion: "other pages",
+  prefix: "other pages",
+  flag: "other pages",
+  end: "other pages",
 };
 /** The three stages, each with the events the tasks actually score in it */
 const stages = STAGES.map((s) => {
@@ -282,11 +306,14 @@ const taskPages = meta.tasks
       runs: own.length,
       perfect,
       pct: rate === null ? 0 : Math.round(rate * 100),
-      models: models.map((m) => ({
-        name: m.name,
-        snap: cell(own.filter((r) => r.model === m.id && r.cond === "snap")),
-        prev: cell(own.filter((r) => r.model === m.id && r.cond === "prev")),
-      })),
+      // Only the models that ran the task
+      models: models
+        .map((m) => ({
+          name: m.name,
+          snap: cell(own.filter((r) => r.model === m.id && r.cond === "snap")),
+          prev: cell(own.filter((r) => r.model === m.id && r.cond === "prev")),
+        }))
+        .filter((m) => m.snap.runs || m.prev.runs),
       events: t.events.map(([name, label]) => {
         const scored = own.filter((r) => r.ev[name] && r.ev[name][0] !== null);
         const ok = scored.filter((r) => r.ev[name]?.[0]).length;
@@ -296,13 +323,15 @@ const taskPages = meta.tasks
   })
   .sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
 
-/** The leaderboard hero's three cards: the best model, what the preview adds, and the hardest task */
+/** The leaderboard hero's three cards: the best model, what the preview adds, and the hardest task, all on the main tasks */
 const leaderboard = (() => {
   // A partial run (a few reported tasks, say) can't top the board on a handful of runs
   const byModel = hero.models
     .filter((m) => m.runs && m.allTasks)
     .sort((a, b) => b.pct - a.pct || b.perfect - a.perfect);
-  const hardest = [...taskPages].filter((t) => t.runs).sort((a, b) => a.pct - b.pct)[0] ?? null;
+  const hardest =
+    [...taskPages].filter((t) => t.exp === mainExp && t.runs).sort((a, b) => a.pct - b.pct)[0] ??
+    null;
   const lift = hero.lift && {
     snapshot: Math.round(hero.lift.snapshotRate * 100),
     preview: Math.round(hero.lift.previewRate * 100),
@@ -326,10 +355,10 @@ const findings = (() => {
       in both conditions, on the tasks they ran in both, each task averaged first so repeat samples count once. */
   const gains = models
     .filter((m) =>
-      ["snap", "prev"].every((c) => runs.some((r) => r.model === m.id && r.cond === c)),
+      ["snap", "prev"].every((c) => mainRuns.some((r) => r.model === m.id && r.cond === c)),
     )
     .map((m) => {
-      const mine = runs.filter((r) => r.model === m.id);
+      const mine = mainRuns.filter((r) => r.model === m.id);
       const both = (r: Run) =>
         ["snap", "prev"].every((c) =>
           mine.some((o) => o.cond === c && o.task === r.task && o.exp === r.exp),
@@ -385,7 +414,7 @@ const findings = (() => {
       if (!first || !second) return null;
       const controls = new Set(meta.tasks.filter((t) => t.control).map((t) => t.id));
       const side = (m: Meta["models"][number], agent: string) => {
-        const own = runs.filter(
+        const own = mainRuns.filter(
           (r) => r.model === m.id && r.cond === "prev" && !controls.has(r.task),
         );
         const rate = meanOfMeans(byTask(own), (r) => (r.perfect ? 1 : 0));
@@ -435,7 +464,29 @@ const sideEffects = (() => {
   };
 })();
 
+/** The task sets shown apart from the main tasks: each model's perfect runs per condition */
+const otherSets = Object.entries(meta.exps)
+  .filter(([id]) => id !== mainExp)
+  .map(([id, e]) => {
+    const own = runs.filter((r) => r.exp === id);
+    return {
+      id,
+      name: e.name,
+      tasks: meta.tasks.filter((t) => t.exp === id).length,
+      models: models
+        .map((m) => {
+          const of = (cond: string) => {
+            const c = cell(own.filter((r) => r.model === m.id && r.cond === cond));
+            return { ...c, pct: pct(c.perfect, c.runs) };
+          };
+          return { name: m.name, snap: of("snap"), prev: of("prev") };
+        })
+        .filter((m) => m.snap.runs || m.prev.runs),
+    };
+  });
+
 export default {
+  otherSets,
   stages,
   sideEffects,
   findings,

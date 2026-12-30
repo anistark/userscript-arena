@@ -8,6 +8,7 @@
   jobs/<job>/<trial>/agent/run.json         wall time for replayed runs, and who reported a reported run
   experiments/side-effects/runs.json        the side-effects check for runs scored before the verifier had it
   site/explorer/failure-modes.json          failure-mode vocabulary, and hand tags and notes per trial
+  site/explorer/experiments.json            task sets shown apart from the main tasks, tasks not shown yet, trials left out by hand
   ->
   experiments/left-out/runs.json            preview runs left out for going around the preview tool (scripts/audit_runs.py)
   site/src/_data/runs.json                  one row per model trial
@@ -36,6 +37,7 @@ LEFT_OUT = ROOT / "experiments" / "left-out" / "runs.json"
 DATA = ROOT / "site" / "src" / "_data"
 RUN_FILES = ROOT / "site" / "src" / "assets" / "runs"
 FAILURE_MODES = ROOT / "site" / "explorer" / "failure-modes.json"
+EXPERIMENTS = ROOT / "site" / "explorer" / "experiments.json"
 COND = {"snapshot": "snap", "preview": "prev"}
 CONDS = {
     "snap": {"name": "Snapshot only", "short": "Snapshot", "d": "A trimmed DOM snapshot of the page at 1400×900, and no network."},
@@ -190,6 +192,15 @@ def main():
     for src in sorted((ROOT / "tasks").glob("*/source.toml")):
         t = tomllib.loads(src.read_text())
         tasks[t["id"]] = t
+    shown = json.loads(EXPERIMENTS.read_text())
+    unlisted, by_hand = shown["unlisted"]["tasks"], shown["left_out"]
+    exp_of = {tid: e["id"] for e in shown["experiments"] for tid in e["tasks"]}
+    if unknown := [t for t in [*unlisted, *exp_of] if t not in tasks]:
+        sys.exit(f"{EXPERIMENTS.relative_to(ROOT)} names tasks that don't exist: {', '.join(unknown)}")
+    for tid in unlisted:
+        del tasks[tid]
+    version = "0.1"
+    exp = {tid: exp_of.get(tid, f"v{version}") for tid in tasks}
 
     # Jobs still running are left out whole, so a half-finished batch never shows as results
     unfinished = {j.parent.name for j in JOBS.glob("*/result.json") if not (read_json(j) or {}).get("finished_at")}
@@ -203,12 +214,13 @@ def main():
         m = re.match(r"userscript-arena/(.+)-(snapshot|preview)$", r["task_name"])
         if not m or m.group(1) not in tasks:
             continue
+        if f"{result.parent.parent.name}--{result.parent.name}" in by_hand:
+            continue
         (oracle if (r.get("agent_info") or {}).get("name") == "oracle" else trials).append((result.parent, r, m.group(1), m.group(2)))
 
     # Runs are numbered per model, task and condition in the order they started
     trials.sort(key=lambda x: x[1].get("started_at") or "")
     counter, rows, bodies, models, left_out = {}, [], {}, {}, []
-    version = "0.1"
     checked_later = read_json(SIDE_EFFECTS, {}) or {}
     rescored = read_json(RESCORED, {}) or {}  # scores from a fixed checker, by run id (scripts/drift.py apply)
     for tdir, r, task_id, condition in trials:
@@ -276,7 +288,7 @@ def main():
             from datetime import datetime
             secs = round((datetime.fromisoformat(timing["finished_at"].replace("Z", "+00:00")) - datetime.fromisoformat(timing["started_at"].replace("Z", "+00:00"))).total_seconds())
         rows.append({
-            "id": rid, "exp": f"v{version}", "task": task_id, "cond": cond, "model": mkey, "r": counter[key],
+            "id": rid, "exp": exp[task_id], "task": task_id, "cond": cond, "model": mkey, "r": counter[key],
             "ev": ev, "pass": passed, "of": applicable, "perfect": rewards.get("reward") == 1,
             "tools": sum(1 for s in steps if s["k"] not in ("say",)) or None, "secs": secs,
             "previews": sum(1 for s in steps if s["k"] == "preview"), "looks": sum(1 for s in steps if s["k"] == "look"),
@@ -291,13 +303,18 @@ def main():
         }
 
     fm = read_json(FAILURE_MODES, {"modes": [], "tags": {}, "notes": {}})
-    started = sorted(r.get("started_at") or "" for _, r, _, _ in trials)
+
+    def first_day(e):
+        return min((r.get("started_at") or "" for _, r, t, _ in trials if exp[t] == e), default="")[:10]
+
+    main_tasks = sum(1 for e in exp.values() if e == f"v{version}")
     meta = {
         "models": sorted(models.values(), key=lambda m: m["name"]),
         "conds": CONDS,
-        "exps": ({f"v{version}": {"name": f"Harbor v{version}", "date": started[0][:10] if started else "", "d": f"The {len(tasks)} tasks as Harbor datasets, snapshot and preview conditions."}} if rows else {}),
+        "exps": ({f"v{version}": {"name": "Main tasks", "date": first_day(f"v{version}"), "d": f"The {main_tasks} main tasks as Harbor datasets, snapshot and preview conditions."},
+                  **{e["id"]: {"name": e["name"], "date": first_day(e["id"]), "d": e["d"]} for e in shown["experiments"]}} if rows else {}),
         "tasks": [{
-            "id": tid, "exp": f"v{version}", "site": SITES.get(t["page"]["site"], t["page"]["site"]), "title": t["title"], "request": t["request"],
+            "id": tid, "exp": exp[tid], "site": SITES.get(t["page"]["site"], t["page"]["site"]), "title": t["title"], "request": t["request"],
             "page": t["page"]["url"].split("://", 1)[-1], "kind": t["page"]["kind"], "trap": t["metadata"]["trap"], "pass": t["metadata"]["pass_rule"],
             "events": [[e, t["verifier"].get("event_labels", {}).get(e, e)] for e in t["verifier"]["events"]], "selftest": t["metadata"]["checker_selftest"], "first": t["metadata"]["first_reported"],
             "control": bool(t["metadata"].get("control")),

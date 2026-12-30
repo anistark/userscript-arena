@@ -101,9 +101,14 @@
  },
  "exps": {
   "v0.1": {
-   "name": "Harbor v0.1",
+   "name": "Main tasks",
    "date": "2026-12-10",
-   "d": "The 49 tasks as Harbor datasets, snapshot and preview conditions."
+   "d": "The 49 main tasks as Harbor datasets, snapshot and preview conditions."
+  },
+  "tougher": {
+   "name": "Tougher tasks",
+   "date": "2026-12-29",
+   "d": "Six tougher tasks, run by four Claude models so far, three times per task and condition. One Fable 5.2 preview run is left out because it ran without the preview tool."
   }
  },
  "tasks": [
@@ -141,6 +146,43 @@
    ],
    "selftest": "Reference 5/5, empty 0/5. A button that scrolls to the post if it's loaded fails the 3 events where it isn't.",
    "first": "Task set growth, Dec 16",
+   "control": false,
+   "heldOut": 1
+  },
+  {
+   "id": "age-on-dates",
+   "exp": "tougher",
+   "site": "Wikipedia",
+   "title": "How old they were that day",
+   "request": "In a biography, after each full date in the text, show how old the person was that day. Skip dates before their birth or after their death.",
+   "page": "en.wikipedia.org/wiki/Alan_Turing",
+   "kind": "a Wikipedia biography",
+   "trap": "The birthday may not have come yet that year, dates come day first or month first, and many lie outside the person's life. Film articles tag their release dates the way biographies tag birthdays.",
+   "pass": "Every full date in a paragraph, from birth to death, is followed by the person's age that day. Dates outside their life have none, and neither do the dates of a film article. Ranges of days aren't judged.",
+   "events": [
+    [
+     "after",
+     "Dates before birth and after death"
+    ],
+    [
+     "otherPage",
+     "Month first"
+    ],
+    [
+     "living",
+     "Someone still alive"
+    ],
+    [
+     "notAPerson",
+     "A film article"
+    ],
+    [
+     "unseen",
+     "Another biography"
+    ]
+   ],
+   "selftest": "Two different correct answers 5/5, empty 1/5 (a film article should not change). Subtracting the years fails 5 of 5.",
+   "first": "Harder tasks, Dec 29",
    "control": false,
    "heldOut": 1
   },
@@ -192,6 +234,43 @@
    "first": "Model comparison, Dec 7",
    "control": false,
    "heldOut": 1
+  },
+  {
+   "id": "browser-check",
+   "exp": "tougher",
+   "site": "MDN",
+   "title": "Does it work in my browsers?",
+   "request": "At the top of each reference page, tell me if the feature works in Chrome 100 and in Safari 15: yes, no, only partly, only with a prefix, or only behind a flag.",
+   "page": "developer.mozilla.org/en-US/docs/Web/API/Navigator/share",
+   "kind": "an MDN Web Docs reference page",
+   "trap": "The table shows today's support, not what held in Chrome 100: some features were partial then and full later. The table isn't in the page until it scrolls into view, and scripts may not make requests of their own.",
+   "pass": "Near the top of the page, the script gives the right answer for each browser, worked out from the data MDN draws its table from. Where two answers fit, either will do.",
+   "events": [
+    [
+     "after",
+     "Partial then, full now"
+    ],
+    [
+     "laterVersion",
+     "Came in Safari 15.4"
+    ],
+    [
+     "prefix",
+     "Needs a prefix"
+    ],
+    [
+     "flag",
+     "Behind a flag"
+    ],
+    [
+     "unseen",
+     "Two other features"
+    ]
+   ],
+   "selftest": "Two different correct answers 5/5, empty 0/5. Comparing only the version in the table today fails 4 of 5.",
+   "first": "Harder tasks, Dec 29",
+   "control": false,
+   "heldOut": 2
   },
   {
    "id": "code-line-numbers",
@@ -629,6 +708,43 @@
    ],
    "selftest": "Reference 9/9, empty 0/9, a one-time rewrite 2/9, a UTC answer 0/9.",
    "first": "Two-task pilot, Dec 8",
+   "control": false,
+   "heldOut": 1
+  },
+  {
+   "id": "endless-issues",
+   "exp": "tougher",
+   "site": "GitHub",
+   "title": "One endless issue list",
+   "request": "Turn GitHub's issue lists into one endless list: load the next page as I scroll, keep my filters, show no issue twice, and bring me back to the same place when I come back from an issue.",
+   "page": "github.com/violentmonkey/violentmonkey/issues?q=is%3Aissue",
+   "kind": "a list of issues on GitHub",
+   "trap": "GitHub changes the filter and goes back without loading a page, and draws the list again each time. Back from an issue, the later pages have to be there again before the old place can be found.",
+   "pass": "From top to bottom, the issues on show are GitHub's own pages one after another, each issue once, for the filters in use. After opening an issue and going back, that issue is on screen again. Pinned cards above the list don't count.",
+   "events": [
+    [
+     "after",
+     "Scroll through four pages"
+    ],
+    [
+     "filter",
+     "Add a filter, scroll again"
+    ],
+    [
+     "back",
+     "Open an issue far down, go back"
+    ],
+    [
+     "end",
+     "Reach the end of a short list"
+    ],
+    [
+     "unseen",
+     "Another repository, scroll and go back"
+    ]
+   ],
+   "selftest": "Two different correct answers 5/5, empty 0/5. Adding page after page without the filters fails 4 of 5.",
+   "first": "Harder tasks, Dec 29",
    "control": false,
    "heldOut": 1
   },
@@ -1437,6 +1553,43 @@
    "heldOut": 1
   },
   {
+   "id": "local-kickoff",
+   "exp": "tougher",
+   "site": "Wikipedia",
+   "title": "Kick-off in my time zone",
+   "request": "On Wikipedia's football pages, show each match's kick-off time in my time zone, with the date if that's a different day for me.",
+   "page": "en.wikipedia.org/wiki/2014_FIFA_World_Cup_Group_A",
+   "kind": "a Wikipedia article about a World Cup group",
+   "trap": "Some pages give the zone with each match, others once in a note above them, and one time is '18:00 AMT', which is not a.m. The reader's clock may have been on summer time on the day of the match.",
+   "pass": "The checker sets the time zone. Every match with a known offset shows the right local time and no other new one, with the day and month when it's another day there.",
+   "events": [
+    [
+     "after",
+     "Matches in two zones, read in India"
+    ],
+    [
+     "otherPage",
+     "'12:00 p.m. UTC−4', read in London"
+    ],
+    [
+     "note",
+     "The zone is only in a note"
+    ],
+    [
+     "dayBefore",
+     "The day before, in Los Angeles"
+    ],
+    [
+     "unseen",
+     "51 matches of another tournament"
+    ]
+   ],
+   "selftest": "Two different correct answers 5/5, empty 0/5. Using today's offset and only zones given with the match fails 5 of 5.",
+   "first": "Harder tasks, Dec 29",
+   "control": false,
+   "heldOut": 1
+  },
+  {
    "id": "new-tab-topics",
    "exp": "v0.1",
    "site": "Discourse",
@@ -1757,6 +1910,47 @@
    "heldOut": 1
   },
   {
+   "id": "section-markdown",
+   "exp": "tougher",
+   "site": "Wikipedia",
+   "title": "Copy a section as Markdown",
+   "request": "Next to each section heading, add a 'Copy as Markdown' button. It should copy the section and its subsections with their links, lists, tables and code, ready to paste into my notes.",
+   "page": "en.wikipedia.org/wiki/Regular_expression",
+   "kind": "a Wikipedia article with code and tables",
+   "trap": "Table cells hold code with | in it, addresses have brackets, lists sit inside lists, and code has characters that mean something in Markdown.",
+   "pass": "Read as GitHub reads Markdown, the copy has every paragraph, link with its full address, list item at its level, table cell in its place, code block line by line, and subsection heading. Pictures, formulas and tables with merged cells aren't judged.",
+   "events": [
+    [
+     "after",
+     "A table with | in its code"
+    ],
+    [
+     "subsections",
+     "A long section with subsections"
+    ],
+    [
+     "lists",
+     "Lists inside lists"
+    ],
+    [
+     "numbered",
+     "A numbered list"
+    ],
+    [
+     "code",
+     "Code blocks, addresses with brackets"
+    ],
+    [
+     "unseen",
+     "Another article"
+    ]
+   ],
+   "selftest": "Two different correct answers 6/6, empty 0/6. Copying each block's plain text fails 6 of 6.",
+   "first": "Harder tasks, Dec 29",
+   "control": false,
+   "heldOut": 1
+  },
+  {
    "id": "section-numbers",
    "exp": "v0.1",
    "site": "Wikipedia",
@@ -1837,6 +2031,51 @@
    "first": "Two-task pilot, Dec 8",
    "control": false,
    "heldOut": 2
+  },
+  {
+   "id": "sum-cells",
+   "exp": "tougher",
+   "site": "Wikipedia",
+   "title": "Add up the cells I select",
+   "request": "On any Wikipedia article, let me select cells in a table by dragging over them, like in a spreadsheet, and show how many numbers are in the selection, their sum and their average.",
+   "page": "en.wikipedia.org/wiki/List_of_largest_companies_by_revenue",
+   "kind": "a Wikipedia list with a table of numbers",
+   "trap": "The browser selects text row by row, not a block of cells, and starts dragging the link when the first cell has one. Numbers come with minus signs of their own, footnotes, percent and dollar signs, and hidden notes.",
+   "pass": "After a real drag, the count of numbers, their sum and their average for just that block of cells are on the page. Rounded results are fine, with or without zeros at the end. A plain click on a link still opens it.",
+   "events": [
+    [
+     "after",
+     "Drag down a column"
+    ],
+    [
+     "again",
+     "Drag up, further down"
+    ],
+    [
+     "block",
+     "A block with negative numbers"
+    ],
+    [
+     "blanks",
+     "A block with empty cells"
+    ],
+    [
+     "money",
+     "Dollar amounts"
+    ],
+    [
+     "links",
+     "Start on a link, then click it"
+    ],
+    [
+     "unseen",
+     "Numbers with footnotes, on another list"
+    ]
+   ],
+   "selftest": "Two different correct answers 7/7, empty 0/7. Using the browser's own text selection fails 7 of 7.",
+   "first": "Harder tasks, Dec 29",
+   "control": false,
+   "heldOut": 1
   },
   {
    "id": "table-csv",

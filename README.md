@@ -6,19 +6,19 @@ The tasks are packaged in [Harbor](https://harborframework.com) format. The resu
 
 ## At a glance
 
-As of Dec 28, 2026:
+As of Dec 30, 2026:
 
 | | |
 |---|---|
-| Tasks | 49 on 4 sites |
-| Controls | 2 of the 49, with no trap by design |
-| Events | 280 across the tasks, 4 to 9 per task |
+| Tasks | 55 on 4 sites: 49 main tasks and 6 tougher ones |
+| Controls | 2 of the main tasks, with no trap by design |
+| Events | 313 across the tasks, 4 to 9 per task |
 | Conditions | 2: snapshot (a saved copy of the page) and preview (the copy plus a tool that tests on the live page) |
-| Models | 13: 6 Claude models and 7 open-weight models |
-| Runs scored | 2,497 (runs that broke their condition's rules are left out) |
-| Events scored | 14,187 across those runs |
+| Models | 13: 6 Claude models and 7 open-weight models. 4 of the Claude models have run the tougher tasks |
+| Runs scored | 2,640 (runs that broke their condition's rules are left out) |
+| Events scored | 14,974 across those runs |
 | Runs per task | 1 to 3 for each model and condition. The leaderboard gives each rate a 95% range |
-| Reference answers | 98 oracle trials, one per task and condition, all passing |
+| Reference answers | 98 oracle trials, one per main task and condition, all passing. The tougher tasks' reference answers pass the self-test |
 
 Each run is one rollout: one model, one task, one condition, scored in Harbor. Results are on the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/).
 
@@ -52,13 +52,13 @@ Each generated task is a standard Harbor task:
 
 | Site | Tasks |
 |---|---|
-| Wikipedia | 14 |
+| Wikipedia | 18 |
 | Discourse | 18 |
-| GitHub | 12 |
-| MDN | 5 |
-| **Total** | **49** |
+| GitHub | 13 |
+| MDN | 6 |
+| **Total** | **55** |
 
-Each task asks for one edit to a public page and hides a trap that only shows up on the live site, except the controls. The [explorer's task list](https://anistark.github.io/userscript-arena/explorer/tasks/) has every task's request, trap and results, and its source is in `tasks/<id>/source.toml`.
+Each task asks for one edit to a public page and hides a trap that only shows up on the live site, except the controls. The [explorer's task list](https://anistark.github.io/userscript-arena/explorer/tasks/) has every task's request, trap and results, and its source is in `tasks/<id>/source.toml`. `tasks/` also has 21 newer tasks that aren't counted here: they pass the self-test and have too few model runs to show yet.
 
 ### Adding a task
 
@@ -107,7 +107,7 @@ uv tool install harbor
 just oracle snapshot
 ```
 
-The oracle writes each task's reference answer, so all 49 trials should score 1. If one doesn't, the site has changed or your machine can't reach it. The verifier needs internet access, since the tasks run on live sites.
+The oracle writes each task's reference answer, so every trial should score 1. If one doesn't, the site has changed or your machine can't reach it. The verifier needs internet access, since the tasks run on live sites.
 
 `just run` reads an Anthropic API key from `.env` at the repository root, which is gitignored. `just run-or` reads an OpenRouter key from the same file:
 
@@ -130,7 +130,7 @@ One trial of one task. The arguments go in order: condition (`snapshot` or `prev
 just run preview anthropic/claude-opus-5-6 "*" 3
 ```
 
-Every task, three samples each: 147 trials. Keep trials at once to 8 or fewer. GitHub and Discourse throttle more browsers than that, and a check whose page never loads is left out, so a throttled run tells you less.
+Every task, three samples each, so three trials per task. Keep trials at once to 8 or fewer. GitHub and Discourse throttle more browsers than that, and a check whose page never loads is left out, so a throttled run tells you less.
 
 **Open-weight models through OpenRouter.** `just run-or` runs any OpenRouter model with Harbor's own agent, `terminus-2`. It calls the model from your machine and drives a shell in the task's container, so the container keeps the task's network rules and only the model changes between runs:
 

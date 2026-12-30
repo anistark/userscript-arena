@@ -7,7 +7,9 @@ import type { Filters } from "./filters.ts";
 
 /** The model × task scoreboard and the pass@k metrics under it. A cell click lists its runs. */
 export function initScoreboard(onPick: (filters: Filters) => void): void {
-  let boardExp = Object.keys(M.exps)[0] ?? "";
+  // /leaderboard/?exp=<id> opens another task set's board
+  const asked = new URLSearchParams(location.search).get("exp") ?? "";
+  let boardExp = asked in M.exps ? asked : (Object.keys(M.exps)[0] ?? "");
   let boardMeasure: "perfect" | "events" = "perfect";
   let boardSite = "";
 
@@ -38,7 +40,7 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
     const control = (t: Task) => (t.control ? ' <span class="text-mute">(control)</span>' : "");
     const title = (t: Task) => t.title.replace(" (control)", "");
 
-    // A row per task, grouped by site, and a column per model: 49 tasks don't fit across
+    // A row per task, grouped by site, and a column per model: the main tasks don't fit across
     const cellOf = (t: Task, m: Model) => {
       const parts = conds.map((c) => cellScore(cellRuns(boardExp, t.id, m.id, c)));
       if (!parts.some(Boolean))
@@ -246,8 +248,19 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
       });
     }
   };
+  /** Only the sites this board has tasks on. A site it lacks falls back to all of them */
+  const drawSites = () => {
+    const sites = new Set(M.tasks.filter((t) => t.exp === boardExp).map((t) => t.site));
+    if (boardSite && !sites.has(boardSite)) boardSite = "";
+    for (const b of all<HTMLButtonElement>("button", byId("siteSeg"))) {
+      const v = b.dataset.v ?? "";
+      b.hidden = v !== "" && !sites.has(v);
+      b.setAttribute("aria-pressed", String(v === boardSite));
+    }
+  };
   segment("expSeg", (v) => {
     boardExp = v;
+    drawSites();
     drawBoard();
   });
   segment("siteSeg", (v) => {
@@ -259,5 +272,8 @@ export function initScoreboard(onPick: (filters: Filters) => void): void {
     drawBoard();
   });
 
+  for (const b of all<HTMLButtonElement>("button", byId("expSeg")))
+    b.setAttribute("aria-pressed", String(b.dataset.v === boardExp));
+  drawSites();
   drawBoard();
 }

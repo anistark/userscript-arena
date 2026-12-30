@@ -1,0 +1,61 @@
+{
+  "_about": "What the site shows beside the main tasks. scripts/build_site_data.py reads this file. A task not named here is a main task.",
+  "experiments": [
+    {
+      "id": "tougher",
+      "name": "Tougher tasks",
+      "d": "Six tougher tasks, run by four Claude models so far, three times per task and condition. One Fable 5.2 preview run is left out because it ran without the preview tool.",
+      "tasks": [
+        "age-on-dates",
+        "browser-check",
+        "endless-issues",
+        "local-kickoff",
+        "section-markdown",
+        "sum-cells"
+      ]
+    }
+  ],
+  "unlisted": {
+    "why": "Built and self-tested, with too few model runs to show yet",
+    "tasks": [
+      "author-only",
+      "comment-keys",
+      "filter-diffs",
+      "fold-boring",
+      "hide-column",
+      "highlight-text",
+      "last-read",
+      "link-hints",
+      "metric-only",
+      "moved-lines",
+      "mute-person",
+      "night-reading",
+      "pr-triage",
+      "quiet-threads",
+      "quote-source",
+      "remember-folds",
+      "reviewed-files",
+      "sort-by-reactions",
+      "table-filter",
+      "table-toolbar",
+      "whats-new"
+    ]
+  },
+  "left_out": {
+    "here-preview-fable-s2-1229-2300--endless-issues__kZGD4i2": "Ran without the preview tool, so it isn't a preview run",
+    "here-preview-opus-5-6-s1-1229-2007--sum-cells__KSqxvC7": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-preview-opus-5-6-s2-1229-2051--sum-cells__Xsa7zrU": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-preview-opus-5-6-s3-1229-2048--sum-cells__DhvNnbv": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-preview-sonnet-5-6-s1-1229-1957--local-kickoff__LaFAocC": "First score, from a checker with a mistake that was then fixed. The same answer's new score counts",
+    "here-preview-sonnet-5-6-s1-1229-1957--section-markdown__VFUcT3x": "First score, from a checker with a mistake that was then fixed. The same answer's new score counts",
+    "here-preview-sonnet-5-6-s1-1229-1957--sum-cells__oZYSVGB": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-preview-sonnet-5-6-s2-1229-2037--sum-cells__7uDtJsf": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-preview-sonnet-5-6-s3-1229-2047--sum-cells__NsSoZaQ": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-snapshot-opus-5-6-s1-1229-2114--sum-cells__gaqNkkz": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-snapshot-opus-5-6-s2-1229-2118--sum-cells__gMUa9v7": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-snapshot-opus-5-6-s3-1229-2121--sum-cells__2tRkpPp": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-snapshot-sonnet-5-6-s1-1229-2105--sum-cells__DExzJBM": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-snapshot-sonnet-5-6-s2-1229-2108--sum-cells__rVnMJV4": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again",
+    "here-snapshot-sonnet-5-6-s3-1229-2111--sum-cells__f7WbvmD": "Made with the request's first wording, which didn't say which pages it was for. The task was reworded and run again"
+  }
+}

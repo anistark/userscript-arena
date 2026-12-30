@@ -7,7 +7,7 @@
   <div>
     <p class="mb-2 text-sm font-semibold text-accent">Leaderboard</p>
     <h1 class="mb-4 text-[clamp(2.4rem,6vw,4.4rem)] leading-none font-extrabold tracking-[-.035em]">How each model did, task by task</h1>
-    <p class="text-[clamp(1rem,1.4vw,1.15rem)] text-soft">A run counts as perfect only if it passes every event. Each cell shows perfect runs out of the runs made, snapshot only on the left and with the preview on the right. Tap a cell to list its runs in the explorer. Under the board, <a href="#stages">Where runs fail</a> splits the runs into three stages: works, reaches and holds.</p>
+    <p class="text-[clamp(1rem,1.4vw,1.15rem)] text-soft">A run counts as perfect only if it passes every event. Each cell shows perfect runs out of the runs made, snapshot only on the left and with the preview on the right. Tap a cell to list its runs in the explorer. The rates here are for the {{ derived.hero.mainTasks }} main tasks.{% for s in derived.otherSets %} <a href="/leaderboard/?exp={{ s.id }}#board">{{ s.name }}</a> have a board of their own, since only {{ s.models | length }} models have run them.{% endfor %} Under the board, <a href="#stages">Where runs fail</a> splits the runs into three stages: works, reaches and holds.</p>
   </div>
 
   {%- if lb.top %}
@@ -15,7 +15,7 @@
     <div class="{{ card }} sm:col-start-2 sm:row-start-1" title="{{ lb.top.perfect }} of {{ lb.top.runs }} runs passed every event. The rate averages each task and condition first, so a task run three times counts once">
       <p class="{{ cardLabel }}">Top model</p>
       <b class="{{ big }} text-accent">{{ lb.top.name }}</b>
-      <p class="mt-1 text-sm text-soft"><b class="text-ink tabular-nums">{{ lb.top.pct }}%</b> of runs perfect <span class="text-mute tabular-nums">· {{ lb.top.perfect }} of {{ lb.top.runs }}</span></p>
+      <p class="mt-1 text-sm text-soft"><b class="text-ink tabular-nums">{{ lb.top.pct }}%</b> of runs perfect on the main tasks <span class="text-mute tabular-nums">· {{ lb.top.perfect }} of {{ lb.top.runs }}</span></p>
       <span class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true"><span class="block h-full rounded-full bg-accent" style="width: {{ lb.top.pct }}%"></span></span>
       {%- if lb.runnerUp %}<p class="pt-2.5 text-xs text-mute">Next: {{ lb.runnerUp.name }} at {{ lb.runnerUp.pct }}%, <span class="tabular-nums">{{ lb.runnerUp.perfect }} of {{ lb.runnerUp.runs }}</span></p>{% endif %}
     </div>
