@@ -2,6 +2,8 @@
 
 A benchmark for AI models that edit web pages they don't own, the way userscripts and browser extensions do. The edit has to work, leave the rest of the page alone, and keep working while the site reloads, scrolls, re-renders and navigates in-app.
 
+**What we found so far:** the best models can do this when they can test the edit on the live page, and most models can't do it reliably yet. The top four (Opus 5.6, Opus 5.5, Fable 5.2 and Sonnet 5.6) get 88% of runs on the hard main tasks fully right with testing, and the other nine get 40%. When an edit from the top four fails, it is mostly right on the first page and then missing somewhere else. The [overview](https://anistark.github.io/userscript-arena/#answer) has the details and what this doesn't show.
+
 The tasks are packaged in [Harbor](https://harborframework.com) format. The results, every task and every run are on the website: [anistark.github.io/userscript-arena/](https://anistark.github.io/userscript-arena/).
 
 ## At a glance
@@ -66,7 +68,7 @@ Add a folder in `tasks/` as [Adding a task](CONTRIBUTING.md#adding-a-task) descr
 
 ## How it works
 
-Each task runs in two conditions. In **snapshot** the agent gets a trimmed DOM snapshot of the page and no network. In **preview** it also gets a tool that tests drafts on the live page, except the pages each task holds out for grading. The tool runs in a container of its own: the agent's container can reach only the tool, and the tool only the page's site. The agent hands in one script. The verifier injects it the way a browser extension would and replays the task's events on the live site. The [environment page](https://anistark.github.io/userscript-arena/explorer/environment/) covers the conditions, the injection and the reward in full, and the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) explains its Works, Reaches and Holds stages.
+Each task runs in two conditions. In **snapshot** the agent gets a trimmed DOM snapshot of the page and no network. In **preview** it also gets a tool that tests drafts on the live page, except the pages each task holds out for grading. The tool runs in a container of its own: the agent's container can reach only the tool, and the tool only the page's site. It runs a draft only on pages the draft's `match` covers. Every published preview run was made before that was fixed on Dec 30, 2026, when the tool ran a draft on any page. The agent hands in one script. The verifier injects it the way a browser extension would and replays the task's events on the live site. The [environment page](https://anistark.github.io/userscript-arena/explorer/environment/) covers the conditions, the injection and the reward in full, and the [leaderboard](https://anistark.github.io/userscript-arena/leaderboard/) explains its Works, Reaches and Holds stages.
 
 What the verifier reads and writes, for anyone running the datasets:
 
@@ -160,13 +162,13 @@ harbor run -p datasets/userscript-arena-preview -a codex -m <model> --ak disable
 
 For an OpenRouter model in another agent, `just run-agent` wraps the same call, for example `just run-agent opencode preview qwen/qwen4-35b-a3b`. A model run through an agent other than `terminus-2` or Claude Code shows on the site as its own entry, such as "Qwen4 35B A3B · OpenCode".
 
-**Without an API key, from a Claude Code session.** `.claude/agents/` defines two subagent types, `arena-snapshot` and `arena-preview`, limited to the tools a Harbor task offers. In a Claude Code session in this repository:
+**Without an API key, from a Claude Code session.** `.claude/agents/` defines two subagent types, `arena-snapshot` and `arena-preview`, limited to the tools a Harbor task offers. Each also has a version pinned to Opus 5.5 and one pinned to Sonnet 5.5, such as `arena-snapshot-opus-5-5`. In a Claude Code session in this repository:
 
 ```sh
 just here-stage snapshot haiku width 1
 ```
 
-That sets up a run folder and prints the prompt. Ask Claude to run the prompt with an `arena-snapshot` subagent on that model. The model names are `opus-5-6`, `sonnet-5-6`, `haiku` and `fable`, and the subagent's model is the family: `opus` for `opus-5-6`. When it's done:
+That sets up a run folder and prints the prompt. Ask Claude to run the prompt with an `arena-snapshot` subagent on that model. The model names are `opus-5-6`, `opus-5-5`, `sonnet-5-6`, `sonnet-5-5`, `haiku` and `fable`. The subagent's model is the family, `opus` for `opus-5-6`, except that `opus-5-5` and `sonnet-5-5` use their pinned subagent. When it's done:
 
 ```sh
 just here-collect snapshot-haiku-s1 width

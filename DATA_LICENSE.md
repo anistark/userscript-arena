@@ -18,9 +18,16 @@ You may share and adapt it for any purpose, commercial included, as long as you 
 
 | Source | Tasks | License |
 |---|---|---|
-| Wikipedia | copylink, sticky, width | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Share-alike: copies and adaptations of these snapshots stay under CC BY-SA 4.0. Attribute the article and its history. |
-| meta.discourse.org | author-highlight, dates, hide-suggested, jump | The site's terms of service. The posts belong to their authors. Check those terms before redistributing the snapshots outside this project. |
-| GitHub | github-sidebar | A GitHub page. The repository shown, greasemonkey/greasemonkey, is MIT licensed. GitHub's own page markup is GitHub's. |
+| Wikipedia | 26 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Share-alike: copies and adaptations of these snapshots stay under CC BY-SA 4.0. Attribute the article and its history. |
+| MDN Web Docs | 6 | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) for the prose, by Mozilla Contributors. Share-alike, like Wikipedia. Attribute the page and its contributors. Code samples are in the public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). |
+| meta.discourse.org | 21 | The site's terms of service. The posts belong to their authors. Check those terms before redistributing the snapshots outside this project. |
+| GitHub | 23 | GitHub's own page markup is GitHub's. Comments and issue titles belong to their authors. Files shown from a repository keep its license: MIT for greasemonkey/greasemonkey and violentmonkey/violentmonkey, BSD-3-Clause for golang/go. |
+
+The counts cover every folder in `tasks/`, including tasks that aren't on the site yet. To list each task's page and license:
+
+```sh
+grep -E '^(url|snapshot_license) =' tasks/*/source.toml
+```
 
 New tasks should use live, public pages whose content can be redistributed: Wikipedia or other openly licensed sites. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
