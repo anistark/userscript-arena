@@ -42,6 +42,10 @@ const LIB = `
 // Where to point: the column's heading, brought into view
 const POINT = (name) => `(async () => { ${LIB} const n = longest(), h = window.__uaT[n].heads.find(x => x[1].startsWith(${JSON.stringify(name)})); if (!h) return null; const e = headOf(n, h[0]); if (!e) return null;
   e.scrollIntoView({ block: 'center', behavior: 'instant' }); await nap(500); const r = e.getBoundingClientRect(); return { n, col: h[0], x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`;
+// Where to click to sort: the heading's middle, or the nearest part of it that is the page's own if the script's × is there
+const SORTER = (n, c) => `(() => { ${LIB} const h = headOf(${n}, ${c}), r = h.getBoundingClientRect(), mx = r.left + r.width / 2, my = r.top + r.height / 2; const at = [];
+  for (let x = r.left + 4; x < r.right - 3; x += 4) for (let y = r.top + 4; y < r.bottom - 3; y += 4) at.push([x, y]); at.sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my));
+  const own = ([x, y]) => { const e = document.elementFromPoint(Math.round(x), Math.round(y)); return e && h.contains(e) && e.hasAttribute('data-ua-base') && !e.closest('a, button'); }; const [x, y] = [[mx, my], ...at].find(own) || [mx, my]; return { x: Math.round(x), y: Math.round(y) }; })()`;
 // The script's × in that heading: its own clickable element, one labelled like a × or 'hide' first, then the smallest
 const CROSS = (n, c) => `(() => { ${LIB} const r = headOf(${n}, ${c}).getBoundingClientRect(); const label = (e) => [e.textContent, e.title, e.getAttribute('aria-label')].join(' ');
   const l = [...document.querySelectorAll('html > :not(head), html > :not(head) *')].filter(e => { if (e.hasAttribute('data-ua-base')) return false; const q = e.getBoundingClientRect(), s = getComputedStyle(e); const x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2; return q.width > 0 && q.height > 0 && s.visibility === 'visible' && (e.matches('button, a, [role=button]') || s.cursor === 'pointer') && x > r.left - 3 && x < r.right + 3 && y > r.top - 3 && y < r.bottom + 3; });
@@ -67,9 +71,9 @@ export default async (t) => {
   // Sort by a column with the page's own arrows: Wikipedia then splits merged cells into one per row
   const sort = async (name, hidden) => {
     const at = await t.evaluate(POINT(name)); if (!at) return { pass: null, invalid: `no '${name}' heading` };
-    const order = await t.evaluate(ORDER(at.n));
-    await t.clickAt(at.x, at.y); await t.sleep(1500);
-    if ((await t.evaluate(ORDER(at.n))) === order) { await t.clickAt(at.x, at.y); await t.sleep(1500); }
+    const order = await t.evaluate(ORDER(at.n)), to = await t.evaluate(SORTER(at.n, at.col));
+    await t.clickAt(to.x, to.y); await t.sleep(1500);
+    if ((await t.evaluate(ORDER(at.n))) === order) { await t.clickAt(to.x, to.y); await t.sleep(1500); }
     if ((await t.evaluate(ORDER(at.n))) === order) return { pass: false, why: 'the table no longer sorts' };
     return t.check(CHECK(at.n, hidden));
   };

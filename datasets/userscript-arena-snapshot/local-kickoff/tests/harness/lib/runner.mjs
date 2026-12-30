@@ -23,6 +23,8 @@ export async function runTask(task, bundle, opts = {}) {
   let ctx = null; // the content script's isolated world in the current document
   const covers = (url) => (bundle.match || []).some((p) => matches(p, url));
   const fresh = async () => {
+    // Chrome runs a content script once the document is parsed. After a script's own page change the new one may not be yet.
+    for (let i = 0; i < 100 && (await b.evaluate('document.readyState')) === 'loading'; i++) await sleep(100);
     await b.evaluate(MARK);
     if (opts.baseline) await b.evaluate(opts.baseline);
     ctx = null;

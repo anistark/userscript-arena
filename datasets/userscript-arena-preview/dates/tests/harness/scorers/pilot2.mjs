@@ -60,7 +60,7 @@ const CHECK_STICKY = `(async () => {
     const nextOnTop = [...document.querySelectorAll('#mw-content-text table')].some(o => { if (o === t || ![...o.rows].some(row => [...row.cells].some(c => c.tagName === 'TD'))) return false; const r = o.getBoundingClientRect(); return r.top < 80 && r.bottom > 80; }); /* another long table now fills the top band: its own headings may legitimately show there, even if they repeat this table's names */
     const gone = nextOnTop ? true : after.every(y => y === -1);
     scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - 200)); await wait(300);
-    const body0 = t.rows[hdr.length]; const inPlace = !!body0 && Math.abs(hdr[hdr.length - 1].getBoundingClientRect().bottom - body0.getBoundingClientRect().top) < 3;
+    const body0 = [...t.rows].slice(hdr.length).find(r => r.getBoundingClientRect().height > 0); /* the page can have empty rows, which don't show and can sort to the top */ const inPlace = !!body0 && Math.abs(hdr[hdr.length - 1].getBoundingClientRect().bottom - body0.getBoundingClientRect().top) < 3;
     res.push({ rows: t.rows.length, headRows: hdr.length, midVisible: mid, order, goneAfter: gone, inPlaceBefore: inPlace, detail: rows.map(r => r.found + '/' + r.of) });
   }
   scrollTo(0, 0);
