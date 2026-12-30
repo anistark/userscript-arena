@@ -37,3 +37,11 @@ Some answers were scored once more, under the rules above:
 - **copy-post-link:** three answers where a page didn't load, and one where Chrome didn't start.
 
 `just drift apply` now also refuses an answer whose scorer crashed, which would otherwise read as every event failing.
+
+## Dec 30, 2026
+
+Nine runs of the tougher tasks. Unlike the rounds above, only the runs that the mistakes could touch were scored again. They were found by reading every recorded result of the two tasks with the old and the new checker. The tasks' reference answers pass with the new checkers.
+
+- **age-on-dates:** one article already gives the age after a date ("On November 18, 2010, aged 80"), and a script that left it at that was marked as missing an age. Two runs.
+- **browser-check:** "No prefix or flag is required" was read as "only behind a flag", and so was "No (from 17 (only behind a flag))", which is a plain no for version 15. "Safari 15: no, not supported in Safari 15" made the checker read the whole answer backwards. Three runs. Seven passes with long texts were scored again as a check and all still pass.
+- **The page stopped responding:** four runs of one model were first scored on pages that hung. Scored again, all four scripts run normally. Why the pages hung isn't known.

@@ -20,17 +20,23 @@ function fits(list, n) {
 }
 const TAG = `(() => { document.querySelectorAll('[data-ua-own]').forEach(e => e.removeAttribute('data-ua-own')); let i = 0; for (const e of document.querySelectorAll('html > :not(head), html > :not(head) *')) if (!e.hasAttribute('data-ua-base') && !e.matches('script, style, mdn-compat-table-lazy, mdn-compat-table, :has(> mdn-compat-table-lazy, > mdn-compat-table)') && e.parentElement.hasAttribute('data-ua-base')) e.setAttribute('data-ua-own', i++); return scrollY; })()`;
 const WORDS = { partly: /\bpart(?:ly|ial|ially)\b/gi, prefix: /\bprefix(?:ed|es)?\b/gi, flag: /\bflag(?:ged|s)?\b/gi, no: /\bno\b|\bnot\b|n[’']t\b|\bunsupported\b|[❌✗✘✖✕]/gi, yes: /\byes\b|[✅✓✔]/gi };
-function verdict(s) {
-  const at = {}; for (const [k, re] of Object.entries(WORDS)) for (const m of s.matchAll(re)) { if (['partly', 'prefix', 'flag'].includes(k) && /\b(?:no|without|without a|not|not behind a)\s$/i.test(s.slice(0, m.index))) continue; if (k === 'no' && /^no (?:flag|prefix)/i.test(s.slice(m.index))) continue; at[k] = Math.min(at[k] ?? Infinity, m.index); }
+const DENIED = /\b(?:no|not|without)(?: (?:an?|any|behind an?))?(?: (?:prefix|flag)\w*(?:,| or| and| nor)+(?: an?| any)?)*\s$/i; // 'no flag', 'without a prefix or flag'
+// Whether the text names a version after n, as in 'no (from 17 only behind a flag)', which says nothing about n itself
+const later = (s, n) => [...s.matchAll(/(\b(?:until|before|up to)\s+(?:v|version\s*)?)?(\d+(?:\.\d+)?)/gi)].some((m) => !m[1] && parseFloat(m[2]) > n);
+function verdict(s, n = Infinity) {
+  const at = {}; for (const [k, re] of Object.entries(WORDS)) for (const m of s.matchAll(re)) { if (['partly', 'prefix', 'flag'].includes(k) && DENIED.test(s.slice(0, m.index))) continue; if (k === 'no' && /^no (?:flag|prefix)/i.test(s.slice(m.index))) continue; at[k] = Math.min(at[k] ?? Infinity, m.index); }
   const order = Object.keys(at).sort((a, b) => at[a] - at[b]); if (!order.length) return /\bworks\b|\bsupported\b/i.test(s) ? 'yes' : null;
   const rest = order.filter((k) => k !== 'yes' && k !== 'no'); // 'Yes, but only with a prefix'
-  if (order[0] === 'yes' && rest.length) return rest[0]; if (order[0] === 'no' && rest.length && /\bonly\b|\bunless\b/i.test(s.slice(at.no, at[rest[0]]))) return rest[0]; return order[0];
+  if (order[0] === 'yes' && rest.length) return rest[0]; const between = s.slice(at.no, at[rest[0]]);
+  if (order[0] === 'no' && rest.length && /\bonly\b|\bunless\b/i.test(between) && !later(between, n)) return rest[0]; return order[0];
 }
 // Which part of the text speaks of which browser: what follows its name, or, in 'yes in Chrome 100', what comes before it
 function answers(text) {
-  const exact = /chrome\s*(?:v|version\s*)?100\b/i.test(text) && /safari\s*(?:v|version\s*)?15\b/i.test(text); const names = [...text.matchAll(exact ? /(chrome|safari)\s*(?:v|version\s*)?(?:100|15(?!\.\d))\b/gi : /\b(chrome|safari)\b/gi)].map((m) => ({ b: m[1].toLowerCase(), from: m.index, to: m.index + m[0].length }));
-  const said = { chrome: [], safari: [] }; names.forEach((n, i) => { const v = verdict(text.slice(n.to, names[i + 1] ? names[i + 1].from : n.to + 200)); if (v) said[n.b].push(v); });
-  if (names.length && !verdict(text.slice(names[names.length - 1].to))) { said.chrome = []; said.safari = []; names.forEach((n, i) => { const v = verdict(text.slice(i ? names[i - 1].to : Math.max(0, n.from - 200), n.from)); if (v) said[n.b].push(v); }); }
+  const exact = /chrome\s*(?:v|version\s*)?100\b/i.test(text) && /safari\s*(?:v|version\s*)?15\b/i.test(text), N = { chrome: 100, safari: 15 };
+  const all = [...text.matchAll(exact ? /(chrome|safari)\s*(?:v|version\s*)?(?:100|15(?!\.\d))\b/gi : /\b(chrome|safari)\b/gi)].map((m) => ({ b: m[1].toLowerCase(), from: m.index, to: m.index + m[0].length }));
+  const names = []; for (const m of all) { const p = names[names.length - 1]; if (!(p && p.b === m.b && verdict(text.slice(p.to, m.from), N[p.b]))) names.push(m); } // 'Safari 15: no, not supported in Safari 15' is one answer
+  const said = { chrome: [], safari: [] }; names.forEach((n, i) => { const v = verdict(text.slice(n.to, names[i + 1] ? names[i + 1].from : n.to + 200), N[n.b]); if (v) said[n.b].push(v); });
+  if (names.length && !verdict(text.slice(names[names.length - 1].to))) { said.chrome = []; said.safari = []; names.forEach((n, i) => { const v = verdict(text.slice(i ? names[i - 1].to : Math.max(0, n.from - 200), n.from), N[n.b]); if (v) said[n.b].push(v); }); }
   if (!said.chrome.length && said.safari.length && names[0] && names[0].b === 'chrome') said.chrome = said.safari; if (!said.safari.length && said.chrome.length && names[0] && names[0].b === 'safari') said.safari = said.chrome;
   return { chrome: [...new Set(said.chrome)], safari: [...new Set(said.safari)] };
 }

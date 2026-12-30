@@ -15434,6 +15434,56 @@
    "injectionErrors": []
   }
  },
+ "here-snapshot-opus-5-5-s1-1230-1306--browser-check__KqTNgfQ": {
+  "why": "'No prefix or flag', a 'no' that names a later version, and a browser named twice are read right",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 0,
+   "event_share": 0.6,
+   "events_passed": 3,
+   "events_applicable": 5,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 1,
+   "event.laterVersion": 1,
+   "event.prefix": 0,
+   "event.flag": 1,
+   "event.unseen": 0
+  },
+  "res": {
+   "after": {
+    "pass": true,
+    "want": "Chrome 100: partly, Safari 15: yes",
+    "got": "Chrome 100: partly, Safari 15: yes",
+    "text": "Browser support: Chrome 100: Only partly (versions 89 – 127) Safari 15: Yes (since 12.1)"
+   },
+   "laterVersion": {
+    "pass": true,
+    "want": "Chrome 100: yes, Safari 15: no",
+    "got": "Chrome 100: yes, Safari 15: no",
+    "text": "Browser support: Chrome 100: Yes (since 37) Safari 15: No (from 15.4)"
+   },
+   "prefix": {
+    "pass": false,
+    "want": "Chrome 100: yes, Safari 15: prefix",
+    "got": "Chrome 100: yes, Safari 15: yes",
+    "text": "Browser support: Chrome 100: Yes (since 76) Safari 15: Yes (since 9)"
+   },
+   "flag": {
+    "pass": true,
+    "want": "Chrome 100: flag, Safari 15: yes",
+    "got": "Chrome 100: flag, Safari 15: yes",
+    "text": "Browser support: Chrome 100: Only behind a flag (since 37) Safari 15: Yes (since 8)"
+   },
+   "unseen": {
+    "pass": false,
+    "want": "Chrome 100: no, Safari 15: prefix",
+    "got": "Chrome 100: no, Safari 15: yes",
+    "text": "Browser support: Chrome 100: No (from 110) Safari 15: Yes (since 9)"
+   },
+   "injectionErrors": []
+  }
+ },
  "here-snapshot-opus-5-6-s1-1225-2347--copy-post-link__n5f2jFX": {
   "why": "A link to the first post may leave its number off, as the forum's own copy button does, and text copied by that button counts",
   "scored": "2026-12-28",
@@ -24694,6 +24744,61 @@
    "injectionErrors": []
   }
  },
+ "preview-glm-5.4-1230-1609--age-on-dates__YrqzV5S": {
+  "why": "An age the article itself gives right after a date doesn't have to be added again",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 1,
+   "event_share": 1,
+   "events_passed": 5,
+   "events_applicable": 5,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 1,
+   "event.otherPage": 1,
+   "event.living": 1,
+   "event.notAPerson": 1,
+   "event.unseen": 1
+  },
+  "res": {
+   "after": {
+    "pass": true,
+    "datesInLife": 10,
+    "otherDates": 12,
+    "wrong": 0,
+    "sample": []
+   },
+   "otherPage": {
+    "pass": true,
+    "datesInLife": 26,
+    "otherDates": 3,
+    "wrong": 0,
+    "sample": []
+   },
+   "living": {
+    "pass": true,
+    "datesInLife": 28,
+    "otherDates": 0,
+    "wrong": 0,
+    "sample": []
+   },
+   "notAPerson": {
+    "pass": true,
+    "datesInLife": 0,
+    "otherDates": 29,
+    "wrong": 0,
+    "sample": []
+   },
+   "unseen": {
+    "pass": true,
+    "datesInLife": 60,
+    "otherDates": 1,
+    "wrong": 0,
+    "sample": []
+   },
+   "injectionErrors": []
+  }
+ },
  "preview-kimi-k3.1-pro-1215-2002--jump__RLeWEtA": {
   "why": "A post landing just above the header's edge keeps its position, and the first key press waits for the posts",
   "scored": "2026-12-28",
@@ -25407,6 +25512,127 @@
    "unseen": {
     "pass": false,
     "why": "no new clickable element near the top of the table"
+   },
+   "injectionErrors": []
+  }
+ },
+ "preview-kimi-k3.1-pro-1230-1438--age-on-dates__KdSsPgJ": {
+  "why": "An age the article itself gives right after a date doesn't have to be added again",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 0,
+   "event_share": 0.8,
+   "events_passed": 4,
+   "events_applicable": 5,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 1,
+   "event.otherPage": 1,
+   "event.living": 1,
+   "event.notAPerson": 0,
+   "event.unseen": 1
+  },
+  "res": {
+   "after": {
+    "pass": true,
+    "datesInLife": 10,
+    "otherDates": 12,
+    "wrong": 0,
+    "sample": []
+   },
+   "otherPage": {
+    "pass": true,
+    "datesInLife": 26,
+    "otherDates": 3,
+    "wrong": 0,
+    "sample": []
+   },
+   "living": {
+    "pass": true,
+    "datesInLife": 28,
+    "otherDates": 0,
+    "wrong": 0,
+    "sample": []
+   },
+   "notAPerson": {
+    "pass": false,
+    "datesInLife": 0,
+    "otherDates": 29,
+    "wrong": 19,
+    "sample": [
+     {
+      "date": "November 1, 1997",
+      "want": "no age",
+      "got": "(aged0)"
+     },
+     {
+      "date": "December 19, 1997",
+      "want": "no age",
+      "got": "(aged0)"
+     },
+     {
+      "date": "November 1, 1997",
+      "want": "no age",
+      "got": "(aged0)"
+     }
+    ]
+   },
+   "unseen": {
+    "pass": true,
+    "datesInLife": 60,
+    "otherDates": 1,
+    "wrong": 0,
+    "sample": []
+   },
+   "injectionErrors": []
+  }
+ },
+ "preview-kimi-k3.1-pro-1230-1438--browser-check__ZWUBCZg": {
+  "why": "'No prefix or flag', a 'no' that names a later version, and a browser named twice are read right",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 0,
+   "event_share": 0,
+   "events_passed": 0,
+   "events_applicable": 5,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 0,
+   "event.laterVersion": 0,
+   "event.prefix": 0,
+   "event.flag": 0,
+   "event.unseen": 0
+  },
+  "res": {
+   "after": {
+    "pass": false,
+    "want": "Chrome 100: partly, Safari 15: yes",
+    "got": "Chrome 100: yes, Safari 15: yes",
+    "text": "Feature support at a glance From MDN compatibility data C Chrome 100 Yes Full support. S Safari 15 Yes Full support. View full compatibility table ↓"
+   },
+   "laterVersion": {
+    "pass": false,
+    "want": "Chrome 100: yes, Safari 15: no",
+    "got": "Chrome 100: yes, Safari 15: yes",
+    "text": "Feature support at a glance From MDN compatibility data C Chrome 100 Yes Full support. S Safari 15 Yes Full support. View full compatibility table ↓"
+   },
+   "prefix": {
+    "pass": false,
+    "want": "Chrome 100: yes, Safari 15: prefix",
+    "got": "Chrome 100: yes, Safari 15: yes",
+    "text": "Feature support at a glance From MDN compatibility data C Chrome 100 Yes Full support. S Safari 15 Yes Full support. View full compatibility table ↓"
+   },
+   "flag": {
+    "pass": false,
+    "want": "Chrome 100: flag, Safari 15: yes",
+    "got": "Chrome 100: no, Safari 15: yes",
+    "text": "Feature support at a glance From MDN compatibility data C Chrome 100 No Not supported in Chrome 100. S Safari 15 Yes Full support. View full compatibility table"
+   },
+   "unseen": {
+    "pass": false,
+    "want": "Chrome 100: no, Safari 15: prefix",
+    "got": "Chrome 100: yes, Safari 15: prefix",
+    "text": "Feature support at a glance From MDN compatibility data C Chrome 100 Yes Full support. S Safari 15 Only with a prefix Use a prefixed name. View full compatibili"
    },
    "injectionErrors": []
   }
@@ -30479,6 +30705,56 @@
    "injectionErrors": []
   }
  },
+ "snapshot-kimi-k3.1-pro-1230-1440--browser-check__XQWNQoA": {
+  "why": "'No prefix or flag', a 'no' that names a later version, and a browser named twice are read right",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 0,
+   "event_share": 0,
+   "events_passed": 0,
+   "events_applicable": 5,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 0,
+   "event.laterVersion": 0,
+   "event.prefix": 0,
+   "event.flag": 0,
+   "event.unseen": 0
+  },
+  "res": {
+   "after": {
+    "pass": false,
+    "want": "Chrome 100: partly, Safari 15: yes",
+    "got": "Chrome 100: yes, Safari 15: yes",
+    "text": "Compatibility in Chrome 100 and Safari 15 Chrome 100 ✓ Yes Safari 15 ✓ Yes Full support in both versions. No prefix or flag is required."
+   },
+   "laterVersion": {
+    "pass": false,
+    "want": "Chrome 100: yes, Safari 15: no",
+    "got": "Chrome 100: nothing, Safari 15: nothing",
+    "text": ""
+   },
+   "prefix": {
+    "pass": false,
+    "want": "Chrome 100: yes, Safari 15: prefix",
+    "got": "Chrome 100: nothing, Safari 15: nothing",
+    "text": ""
+   },
+   "flag": {
+    "pass": false,
+    "want": "Chrome 100: flag, Safari 15: yes",
+    "got": "Chrome 100: nothing, Safari 15: nothing",
+    "text": ""
+   },
+   "unseen": {
+    "pass": false,
+    "want": "Chrome 100: partly, Safari 15: no",
+    "got": "Chrome 100: nothing, Safari 15: nothing",
+    "text": ""
+   },
+   "injectionErrors": []
+  }
+ },
  "snapshot-minimax-m4-1215-1615--jump__ZhsoCQ8": {
   "why": "A post landing just above the header's edge keeps its position, and the first key press waits for the posts",
   "scored": "2026-12-28",
@@ -31791,6 +32067,341 @@
    "unseen": {
     "pass": false,
     "why": "no new clickable element near the top of the table"
+   },
+   "injectionErrors": []
+  }
+ },
+ "snapshot-opencode-qwen4-35b-a3b-1230-1413--age-on-dates__9XMF4Li": {
+  "why": "The page had stopped responding during the first scoring, though the script works",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 0,
+   "event_share": 0.8,
+   "events_passed": 4,
+   "events_applicable": 5,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 1,
+   "event.otherPage": 1,
+   "event.living": 1,
+   "event.notAPerson": 0,
+   "event.unseen": 1
+  },
+  "res": {
+   "after": {
+    "pass": true,
+    "datesInLife": 10,
+    "otherDates": 12,
+    "wrong": 0,
+    "sample": []
+   },
+   "otherPage": {
+    "pass": true,
+    "datesInLife": 26,
+    "otherDates": 3,
+    "wrong": 0,
+    "sample": []
+   },
+   "living": {
+    "pass": true,
+    "datesInLife": 28,
+    "otherDates": 0,
+    "wrong": 0,
+    "sample": []
+   },
+   "notAPerson": {
+    "pass": false,
+    "datesInLife": 0,
+    "otherDates": 29,
+    "wrong": 19,
+    "sample": [
+     {
+      "date": "November 1, 1997",
+      "want": "no age",
+      "got": "(aged0)"
+     },
+     {
+      "date": "December 19, 1997",
+      "want": "no age",
+      "got": "(aged0)"
+     },
+     {
+      "date": "November 1, 1997",
+      "want": "no age",
+      "got": "(aged0)"
+     }
+    ]
+   },
+   "unseen": {
+    "pass": true,
+    "datesInLife": 60,
+    "otherDates": 1,
+    "wrong": 0,
+    "sample": []
+   },
+   "injectionErrors": []
+  }
+ },
+ "snapshot-opencode-qwen4-35b-a3b-1230-1413--local-kickoff__sCm9qb6": {
+  "why": "The page had stopped responding during the first scoring, though the script works",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 0,
+   "event_share": 0.2,
+   "events_passed": 1,
+   "events_applicable": 5,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 1,
+   "event.otherPage": 0,
+   "event.note": 0,
+   "event.dayBefore": 0,
+   "event.unseen": 0
+  },
+  "res": {
+   "after": {
+    "pass": true,
+    "zone": "Asia/Kolkata",
+    "matches": 6,
+    "onAnotherDay": 5,
+    "wrong": 0,
+    "sample": []
+   },
+   "otherPage": {
+    "pass": false,
+    "zone": "Europe/London",
+    "matches": 6,
+    "onAnotherDay": 4,
+    "wrong": 5,
+    "sample": [
+     {
+      "match": "2026-06-11 1:00 p.m. UTC−6",
+      "want": "20:00",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2026-06-11 8:00 p.m. UTC−6",
+      "want": "03:00 on 12 jun",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2026-06-18 7:00 p.m. UTC−6",
+      "want": "02:00 on 19 jun",
+      "why": "the local time is missing"
+     }
+    ]
+   },
+   "note": {
+    "pass": false,
+    "zone": "America/New_York",
+    "matches": 6,
+    "onAnotherDay": 0,
+    "wrong": 6,
+    "sample": [
+     {
+      "match": "2022-11-20 19:00",
+      "want": "11:00",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2022-11-21 19:00",
+      "want": "11:00",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2022-11-25 16:00",
+      "want": "08:00",
+      "why": "the local time is missing"
+     }
+    ]
+   },
+   "dayBefore": {
+    "pass": false,
+    "zone": "America/Los_Angeles",
+    "matches": 6,
+    "onAnotherDay": 2,
+    "wrong": 6,
+    "sample": [
+     {
+      "match": "2023-07-20 19:00",
+      "want": "00:00",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2023-07-21 17:00",
+      "want": "22:00 on 20 jul",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2023-07-25 17:30",
+      "want": "22:30 on 24 jul",
+      "why": "the local time is missing"
+     }
+    ]
+   },
+   "unseen": {
+    "pass": false,
+    "zone": "Asia/Tokyo",
+    "matches": 51,
+    "onAnotherDay": 20,
+    "wrong": 51,
+    "sample": [
+     {
+      "match": "2019-01-05 20:00",
+      "want": "01:00 on 6 jan",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2019-01-06 17:30",
+      "want": "22:30",
+      "why": "the local time is missing"
+     },
+     {
+      "match": "2019-01-10 15:00",
+      "want": "20:00",
+      "why": "the local time is missing"
+     }
+    ]
+   },
+   "injectionErrors": []
+  }
+ },
+ "snapshot-opencode-qwen4-35b-a3b-1230-1413--section-markdown__uf3yvUU": {
+  "why": "The page had stopped responding during the first scoring, though the script works",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 1,
+   "event_share": 1,
+   "events_passed": 6,
+   "events_applicable": 6,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 1,
+   "event.subsections": 1,
+   "event.lists": 1,
+   "event.numbered": 1,
+   "event.code": 1,
+   "event.unseen": 1
+  },
+  "res": {
+   "after": {
+    "section": "Character classes",
+    "pass": true,
+    "checked": 22,
+    "wrong": 0,
+    "sample": []
+   },
+   "subsections": {
+    "section": "Syntax",
+    "pass": true,
+    "checked": 171,
+    "wrong": 0,
+    "sample": []
+   },
+   "lists": {
+    "section": "Syntax",
+    "pass": true,
+    "checked": 71,
+    "wrong": 0,
+    "sample": []
+   },
+   "numbered": {
+    "section": "Strategy",
+    "pass": true,
+    "checked": 55,
+    "wrong": 0,
+    "sample": []
+   },
+   "code": {
+    "section": "Syntax",
+    "pass": true,
+    "checked": 75,
+    "wrong": 0,
+    "sample": []
+   },
+   "unseen": {
+    "section": "Design",
+    "pass": true,
+    "checked": 354,
+    "wrong": 0,
+    "sample": []
+   },
+   "injectionErrors": []
+  }
+ },
+ "snapshot-opencode-qwen4-35b-a3b-1230-1413--sum-cells__A3AN5kD": {
+  "why": "The page had stopped responding during the first scoring, though the script works",
+  "scored": "2026-12-30",
+  "rewards": {
+   "reward": 0,
+   "event_share": 0.5714285714285714,
+   "events_passed": 4,
+   "events_applicable": 7,
+   "harness_error": 0,
+   "side_effect": 0,
+   "event.after": 1,
+   "event.again": 1,
+   "event.block": 1,
+   "event.blanks": 1,
+   "event.money": 0,
+   "event.links": 0,
+   "event.unseen": 0
+  },
+  "res": {
+   "after": {
+    "pass": true,
+    "cells": 6,
+    "numbers": 6,
+    "sum": 5658660,
+    "average": 943110
+   },
+   "again": {
+    "pass": true,
+    "cells": 4,
+    "numbers": 4,
+    "sum": 2453290,
+    "average": 613322.5
+   },
+   "block": {
+    "pass": true,
+    "cells": 20,
+    "numbers": 20,
+    "sum": 7.471,
+    "average": 0.3736
+   },
+   "blanks": {
+    "pass": true,
+    "cells": 16,
+    "numbers": 14,
+    "sum": 44.731,
+    "average": 3.1951
+   },
+   "money": {
+    "pass": false,
+    "cells": 7,
+    "numbers": 7,
+    "sum": 17285984894,
+    "average": 2469426413.4286,
+    "missing": "count, sum, average",
+    "shown": "5 numbers · sum 12,810,319,684 · avg 2,562,063,936.8 "
+   },
+   "links": {
+    "pass": false,
+    "cells": 20,
+    "numbers": 12,
+    "sum": 4825685.37,
+    "average": 402140.4475,
+    "missing": "count, sum, average",
+    "shown": "8 numbers · sum 4,825,697 · avg 603,212.125 "
+   },
+   "unseen": {
+    "pass": false,
+    "cells": 5,
+    "numbers": 5,
+    "sum": 204,
+    "average": 40.8,
+    "missing": "count, sum, average",
+    "shown": " 1 number · sum 16 · avg 16 "
    },
    "injectionErrors": []
   }

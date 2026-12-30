@@ -26,8 +26,8 @@ events = ["after", "otherPage", "living", "notAPerson", "unseen"]
 
 [metadata]
 trap = "The birthday may not have come yet that year, dates come day first or month first, and many lie outside the person's life. Film articles tag their release dates the way biographies tag birthdays."
-pass_rule = "Every full date in a paragraph, from birth to death, is followed by the person's age that day. Dates outside their life have none, and neither do the dates of a film article. Ranges of days aren't judged."
-checker_selftest = "Two different correct answers 5/5, empty 1/5 (a film article should not change). Subtracting the years fails 5 of 5."
+pass_rule = "Every full date in a paragraph, from birth to death, is followed by the person's age that day. Dates outside their life have none, and neither do the dates of a film article. Where the article gives the age itself, right after the date, none has to be added. Ranges of days aren't judged."
+checker_selftest = "Three different correct answers 5/5, empty 1/5 (a film article should not change). Subtracting the years fails 5 of 5."
 first_reported = "Harder tasks, Dec 29"
 # Task ids for this task in the run explorer data (site/src/_data)
 explorer_ids = ["age-on-dates"]
@@ -37,6 +37,7 @@ control = false
 [answers]
 reference = "perfect"
 css-label = "perfect"
+given-age = "perfect"
 naive = "not-perfect"
 empty = "not-perfect"
 

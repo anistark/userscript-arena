@@ -2,6 +2,7 @@
 // The dates are found in each paragraph's own text, before the script runs. Afterwards the paragraph is read as Chrome laid it out,
 // so an age drawn with CSS counts, and whatever stands between the date and the words that followed it is what the script added.
 // Its first number must be the age. A reference mark or a comma right after the date may come first.
+// Where the article itself gives the age right after the date ('On November 18, 2010, aged 80'), the script may leave it at that.
 // Not judged: dates outside the paragraphs, ranges of days, and the days of birth and death themselves.
 const TURING = 'https://en.wikipedia.org/wiki/Alan_Turing'; // dates before his birth and long after his death
 const JOBS = 'https://en.wikipedia.org/wiki/Steve_Jobs'; // month first
@@ -37,6 +38,9 @@ function added(was, now, d, next) {
   return '';
 }
 
+// The age the article itself gives right after a date, if any
+const given = (was, d) => { const m = was.slice(d.end).match(/^(?:\[[^\]]{1,20}\]|[,(])*(?:at(?:the)?)?aged?(?:of)?(\d{1,3})(?!\d)/i); return m ? +m[1] : null; };
+
 export default async (t) => {
   const view = async (url, born, died) => {
     await t.goto(url, 3500); await t.sleep(1200);
@@ -50,6 +54,7 @@ export default async (t) => {
           const got = added(w, n, d, l[k + 1] ? l[k + 1].end : undefined), first = got && got.match(/\d+/);
           const want = !born || d.key < born || (died && d.key > died) ? null : Math.floor((d.key - born) / 10000);
           if (want === null) none++; else ages++;
+          if (got === '' && want !== null && given(w, d) === want) return;
           if (got === null || (want === null ? !!first : !first || +first[0] !== want)) bad.push({ date: d.text, want: want === null ? 'no age' : want, got: got === null ? 'the date is gone' : got.slice(0, 30) || 'nothing' });
         });
       }
