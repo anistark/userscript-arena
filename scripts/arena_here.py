@@ -36,7 +36,8 @@ WORK = pathlib.Path(os.environ.get("ARENA_WORK") or pathlib.Path(tempfile.gettem
 PROJECTS = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude").expanduser() / "projects"
 # Name in the group folder -> the model a run must have used. Claude Code's opus and sonnet aliases move to each new
 # release, so those names carry the version. Groups named plain opus or sonnet are Opus 5.5 and Sonnet 5.5, made before 5.6
-MODELS = {"opus-5-6": "claude-opus-5-6", "sonnet-5-6": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5", "fable": "claude-fable-5-2"}
+# Opus 5.5 and Sonnet 5.5 now run through agents pinned to them: .claude/agents/arena-<condition>-<model>.md
+MODELS = {"opus-5-6": "claude-opus-5-6", "sonnet-5-6": "claude-sonnet-5-6", "opus-5-5": "claude-opus-5-5", "sonnet-5-5": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5", "fable": "claude-fable-5-2"}
 HARBOR_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "Bash", "NotebookEdit", "TodoWrite", "ToolSearch"}
 PREVIEW_WRAPPER = """#!/bin/bash
 # The preview tool, capped at 20 calls per run and refusing the task's held-out pages, as in the Harbor task
