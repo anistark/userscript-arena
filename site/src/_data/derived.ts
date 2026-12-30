@@ -554,8 +554,31 @@ const answer = (() => {
   };
 })();
 
+/** Main-task cells (a model, a task and a condition) with more than one run, and how many of them had perfect and
+    imperfect runs side by side: how much a single run can mislead */
+const variance = (() => {
+  const cells = groupBy(mainRuns, (r) => `${r.model} ${r.task} ${r.cond}`).filter(
+    (g) => g.length > 1,
+  );
+  return {
+    cells: cells.length,
+    mixed: cells.filter((g) => new Set(g.map((r) => r.perfect)).size > 1).length,
+  };
+})();
+
+/** The lowest and highest median of tool calls per run, over every model and condition */
+const toolCalls = (() => {
+  const medians = groupBy(runs, (r) => `${r.model} ${r.cond}`).map((g) => {
+    const calls = g.map((r) => r.tools ?? 0).sort((a, b) => a - b);
+    return calls[Math.floor((calls.length - 1) / 2)] ?? 0;
+  });
+  return { low: Math.min(...medians), high: Math.max(...medians) };
+})();
+
 export default {
   answer,
+  variance,
+  toolCalls,
   otherSets,
   stages,
   sideEffects,

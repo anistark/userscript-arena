@@ -61,6 +61,7 @@
       {%- if a.sameAgent | length %}
       <li><b class="text-ink">Not purely the model.</b> The open-weight models ran in different agents. Still, {% for m in a.sameAgent %}{{ " and " if not loop.first }}{{ m.name }}{% endfor %} ran in the same one as the top {{ top }} and got {% for m in a.sameAgent %}{{ " and " if not loop.first }}{{ m.preview }}%{% endfor %}.</li>
       {%- endif %}
+      <li><b class="text-ink">Not all that testing can do.</b> The tool these runs tested with ignored which addresses a script loads on, so it couldn't show a script loading on too few pages. It is fixed now, and <a class="text-accent hover:text-ink" href="/log/harness/">the log</a> has the details.</li>
     </ul>
   </div>
 </div>
